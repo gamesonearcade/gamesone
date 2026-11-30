@@ -1,6 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
+<style id="side-ads">
+.g1-side{position:fixed;top:250px;width:var(--sw,240px);z-index:3;display:none;flex-direction:column;gap:10px;font-family:"Fredoka",Nunito,system-ui,sans-serif}
+.g1-side.l{left:calc((100vw - 1200px)/4 - var(--sw,240px)/2)}.g1-side.r{right:calc((100vw - 1200px)/4 - var(--sw,240px)/2)}
+@media (min-width:1640px){body:not(.k-fson):not(.k-solo) .g1-side{display:flex}}
+.g1-ad{position:relative;border-radius:20px;overflow:hidden;color:#fff;padding:14px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.18);cursor:pointer;transition:transform .2s}
+.g1-ad:hover{transform:translateY(-3px) scale(1.01)}
+.g1-ad::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20%,rgba(255,255,255,.14) 25%,transparent 30% 70%,rgba(255,255,255,.1) 75%,transparent 80%);animation:g1spin 12s linear infinite;pointer-events:none}
+@keyframes g1spin{to{transform:rotate(360deg)}}
+.g1-tags{display:flex;gap:6px;flex-wrap:wrap;position:relative}
+.g1-tag{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:#1b1f27}
+.g1-tag.p{background:#1b1f27;color:#ffd23f;box-shadow:inset 0 0 0 2px #ffd23f}
+.g1-ico{position:relative;width:96px;height:96px;margin:14px auto 6px;border-radius:24px;background:rgba(255,255,255,.16);display:grid;place-items:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15);animation:g1bob 3s ease-in-out infinite}
+.g1-ico svg{width:78px;height:78px}
+@keyframes g1bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.g1-name{position:relative;text-align:center;font-size:26px;font-weight:700;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.g1-line{position:relative;text-align:center;font-size:14px;font-weight:600;opacity:.95;margin:6px 0 10px}
+.g1-list{position:relative;list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.g1-list li{background:rgba(0,0,0,.18);border-radius:10px;padding:6px 9px;font-size:13px;font-weight:600;line-height:1.25}
+.g1-cta{position:relative;display:block;width:100%;border:0;border-radius:14px;padding:10px 0;font:700 17px "Fredoka",Nunito,sans-serif;background:#ffd23f;color:#2a1a08;box-shadow:0 4px 0 #b88a10;cursor:pointer}
+.g1-cta:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a10}
+.g1-small{position:relative;text-align:center;font-size:11px;opacity:.8;margin-top:8px;font-weight:600;letter-spacing:.5px}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -7202,6 +7224,49 @@ if(window.KA_SOLO)document.body.classList.add("k-solo");
 let isTouch=matchMedia("(pointer: coarse)").matches;
 addEventListener("touchstart",()=>{if(!isTouch){isTouch=true;}},{passive:true});
 TABS.forEach(([id,label])=>{const b=document.createElement("button");b.className="k-tab";b.textContent=label;b.dataset.t=id;b.onclick=()=>showTab(id);$("tabs").appendChild(b);});
+
+// ================= SIDE BANNERS: ads for our own games in the empty space beside the player =================
+(function(){
+ const PROMO={
+  deep:["Dig deep. Survive the night.",["Every sparkling block hides a find","1 in a BILLION secret treasures","Defend your pit when monsters climb"]],
+  cage:["Step into the octagon.",["Strikes, takedowns and ground and pound","Win on points or by knockout","Climb a six-fight ladder"]],
+  turbo:["Rocket-powered car soccer.",["Boost, flip and fly for the ball","Aerial goals and replays","Climb the ranks"]],
+  hook:["Swing over the lava.",["Grapple, swing and fly","Beat your best distance","Unlock new skins"]],
+  moth:["Light up the night grove.",["Guide your glow through the dark","Grow your grove","Survive longer every night"]],
+  fp:["Flap, dodge, collect.",["One-tap flying","Open packs for new birds","Beat your friends' scores"]],
+  cookie:["Click. Bake. Repeat.",["Millions of cookies","Upgrades that bake for you","Never stops growing"]],
+  getaway:["Outrun the cops.",["Chases through town","Pick up the loot","Lose them in the alleys"]],
+  hollow:["Ring the old bells.",["A big adventure with quests","Gear up and explore the map","Break the curse"]],
+  storm:["Last one standing wins.",["Drop onto the island","Loot and survive the storm","Count your kills"]],
+  crown:["Take the crown.",["Build, defend, attack","Outsmart the other kingdoms","Rule the realm"]],
+  night:["How many nights can you last?",["Board up the outpost","Zombies get tougher each night","Beat your best night"]],
+  sk:["Bash your way to first.",["Kart racing with bumps and boosts","Smash rivals off the track","Unlock faster karts"]],
+  soccer:["Score the winner.",["Quick matches","Collect players and balls","Rack up the wins"]],
+  hoop:["Nothing but net.",["Flick to shoot","Streaks for bonus points","Beat your best"]],
+  cube:["Jump to the beat.",["Fast reflex runs","Spikes, gaps and portals","One more try"]],
+  wobble:["Wobbly jelly chaos.",["Silly party games","Bounce, push and wobble","Last jelly standing"]],
+  hop:["How high can you go?",["Jump from cloud to cloud","Springs and power-ups","Don't look down"]],
+  dash:["Why did the chicken cross?",["Dodge cars and trains","Collect coins and heroes","Go further every run"]],
+  snow:["Downhill and fast.",["Sled through the snow","Grab the gifts","Unlock new sleds"]],
+  rivals:["Aim. Fire. Win.",["Fast arena battles","Sharp shooting","Top the leaderboard"]]
+ };
+ const PROTO=new Set(["deep","cage"]);           // games still in prototype
+ const mk=()=>{const d=document.createElement("div");d.className="g1-side";document.body.appendChild(d);return d;};
+ const L=mk(),R=mk();L.classList.add("l");R.classList.add("r");
+ let rot=0,lastTab=null,lastSwap=0;
+ function card(id,mode){const t=TABS.find(x=>x[0]===id);if(!t)return"";const name=t[1].replace(/^\S+\s/,""),bg=(typeof GI_BG!=="undefined"&&GI_BG[id])||["#5a6aff","#1f1f6a"],ic=(typeof GI_SVG!=="undefined"&&GI_SVG[id])||"",p=PROMO[id]||["A GamesOne game.",["Free to play","Saves in your browser","Play with friends"]];
+  return `<div class="g1-ad" data-g="${id}" style="background:linear-gradient(160deg,${bg[0]},${bg[1]})"><div class="g1-tags"><span class="g1-tag">⭐ Original</span>${PROTO.has(id)?'<span class="g1-tag p">🧪 Prototype</span>':''}</div>
+   <div class="g1-ico"><svg viewBox="0 0 64 64">${ic}</svg></div><div class="g1-name">${name}</div><div class="g1-line">${p[0]}</div><ul class="g1-list">${p[1].map(x=>`<li>${x}</li>`).join("")}</ul>
+   <button class="g1-cta">${mode==="now"?"▶ Playing now":"▶ Play "+name}</button><div class="g1-small">${mode==="now"?"Made by GamesOne":"Only on GamesOne"}</div></div>`;}
+ function others(cur){return TABS.map(x=>x[0]).filter(x=>x!==cur&&PROMO[x]);}
+ function render(force){const cur=window.KA_TAB||TABS[0][0],now=Date.now();if(!force&&cur===lastTab&&now-lastSwap<9000)return;lastSwap=now;lastTab=cur;
+  const o=others(cur);rot=(rot+1)%Math.max(1,o.length);
+  L.innerHTML=card(cur,"now");R.innerHTML=card(o[rot%o.length],"next");
+  const sw=Math.max(170,Math.min(260,(innerWidth-1200)/2-48));document.documentElement.style.setProperty("--sw",sw+"px");
+  [L,R].forEach(box=>box.querySelectorAll(".g1-ad").forEach(a=>a.onclick=()=>{const g=a.dataset.g;try{window.posthog&&posthog.capture("side_ad_click",{game:g});}catch(e){}if(g!==window.KA_TAB&&typeof showTab==="function")showTab(g);}));}
+ addEventListener("resize",()=>render(true));
+ setInterval(()=>render(false),1000);setTimeout(()=>render(true),300);
+})();
 // ================= GAMESONE LOOK: app-style game icons, levels and daily streak =================
 const GI_BG={deep:["#ffc85a","#5a2e12"],cage:["#e0384c","#1b1f27"],turbo:["#2f9bff","#ff8a2b"],rivals:["#ff5a4a","#2a3a6a"],cube:["#ffd23f","#ff4fd8"],cannon:["#5aa0ff","#d6382c"],fp:["#5ec8ff","#3a7de0"],cookie:["#ffb36b","#e0743a"],tycoon:["#7ee08a","#2fa36b"],hollow:["#b98cff","#6a3fd6"],odyssey:["#ff7ab8","#b13fd6"],storm:["#5fe0d0","#2a8ad6"],crown:["#ffd84a","#e08a1f"],night:["#7a6a9a","#2a1f44"],
  sk:["#ff6f6f","#d6303f"],soccer:["#8be04e","#2f9a4a"],wobble:["#ff9ad8","#d64fa8"],justup:["#8a9bff","#3f3fb8"],hop:["#ffe066","#f0a21f"],dash:["#a6e86f","#4fb83a"],snow:["#c8ecff","#6fb0ff"],
