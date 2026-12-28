@@ -81,11 +81,12 @@ button.small{font-size:11px;padding:8px 12px}
 #mcard{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:7;text-align:center;pointer-events:none;opacity:0;padding:26px 20px 30px}
 #mcard .band{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(4,6,9,.78) 18%,rgba(4,6,9,.78) 82%,transparent);transform:scaleX(0);transform-origin:center}
 #mcard h2{position:relative;margin:0;font:800 clamp(46px,9vw,108px)/1 'RW Display',sans-serif;letter-spacing:.06em;font-style:italic;transform:skewX(-6deg);
-  background:linear-gradient(180deg,#fff 0%,#f4efe6 45%,#b8b2a6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(0,0,0,.4))}
+  background:linear-gradient(180deg,#fff 0%,#f4efe6 45%,#b8b2a6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #mcard.pass h2{background-image:linear-gradient(180deg,#fff7c9 0%,#ffd34d 48%,#d98a12 100%)}
 #mcard.fail h2{background-image:linear-gradient(180deg,#ffd2c6 0%,#ff5a36 50%,#a51d0b 100%)}
 #mcard p{position:relative;margin:14px auto 0;max-width:760px;font:600 19px/1.4 system-ui,-apple-system,sans-serif;text-shadow:0 2px 4px #000}
 #mcard .who{color:#e8622a;font-weight:800}#mcard .tm{font:800 40px 'RW Display',sans-serif;letter-spacing:.08em;color:#f4efe6}
+#mcard h2::before{content:attr(data-t);position:absolute;left:0;right:0;top:4px;z-index:-1;color:rgba(0,0,0,.55);-webkit-text-fill-color:rgba(0,0,0,.55);background:none}
 #mcard.show{animation:mcIn .6s cubic-bezier(.2,.9,.25,1) forwards}#mcard.show .band{animation:mbIn .45s cubic-bezier(.2,.9,.25,1) forwards}#mcard.show h2{animation:mhIn .7s cubic-bezier(.2,.9,.25,1) both}
 @keyframes mcIn{from{opacity:0}to{opacity:1}}@keyframes mbIn{to{transform:scaleX(1)}}@keyframes mhIn{from{letter-spacing:.5em;opacity:0;transform:skewX(-6deg) scale(1.15)}to{letter-spacing:.06em;opacity:1;transform:skewX(-6deg) scale(1)}}
 #tDrop{position:fixed;right:calc(92px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;background:rgba(127,224,143,.55);border:2px solid #7fe08f;font:800 18px 'RW Display',sans-serif;letter-spacing:.1em;z-index:5;pointer-events:auto}
@@ -2092,7 +2093,7 @@ const MI = (() => {
     card(m.name, `<span class="who">${m.who}:</span> ${m.line}`, 'intro', 3.6);
     sub(m.pay); AUD.start();
   }
-  function card(h, p, cls, t) { const c = $m('mcard'); c.querySelector('h2').textContent = h; c.querySelector('p').innerHTML = p; c.className = 'show ' + cls; cardT = t; $m('mbars').classList.add('on'); }
+  function card(h, p, cls, t) { const c = $m('mcard'); c.querySelector('h2').textContent = h; c.querySelector('h2').dataset.t = h; c.querySelector('p').innerHTML = p; c.className = 'show ' + cls; cardT = t; $m('mbars').classList.add('on'); }
   function sub(t) { $m('mobj').innerHTML = t; }
   function pass() {
     if (!M || M.over) return; M.over = 'pass'; const s = S(), prev = s[M.id]; const t = M.t; s[M.id] = { done: 1, best: prev && prev.best ? Math.min(prev.best, t) : t }; persist();
