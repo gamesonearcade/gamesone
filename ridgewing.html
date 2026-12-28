@@ -729,9 +729,10 @@ void main(){
   float z = clamp(-vP.y+0.5,0.,1.);              // 0 at the nozzle .. 1 at the tip
   float core = pow(abs(dot(normalize(vN),vV)),1.5);
   float dia = 0.6+0.4*sin(z*38.-uTime*30.);       // shock diamonds
-  vec3 c = mix(vec3(1.4,1.8,3.2), vec3(4.,1.6,0.4), smoothstep(0.1,0.7,z));
-  float a = (1.-z)*core*uPow*(0.75+0.25*dia)*(0.85+0.15*sin(uTime*60.));
-  gl_FragColor = vec4(c*a*6., a);
+  vec3 c = mix(vec3(0.55,0.75,1.6), vec3(2.2,0.85,0.22), smoothstep(0.05,0.55,z));
+  c = mix(c, vec3(1.8,1.6,1.4), (1.-smoothstep(0.,0.12,z))*core);
+  float a = pow(1.-z,1.4)*pow(core,1.3)*uPow*(0.7+0.3*dia)*(0.85+0.15*sin(uTime*60.));
+  gl_FragColor = vec4(c*a*4.5, a);
 }
 `;
 
@@ -1619,15 +1620,25 @@ function toTitle() { state = 'title'; showScreen('title'); attractT = 0; RINGS.f
 
 // ---------------- audio (synthesised jet) ----------------
 const AUD = (() => {
-  let ctx = null, master, roar = {}, whine = {}, ab = {}, wind = {}, stallG, muted = !SAVE.sound;
+  let ctx = null, master, comp, rev, revIn, roar = {}, whine = {}, ab = {}, wind = {}, rumble = {}, stallG, muted = !SAVE.sound, nbuf = null;
   function noiseBuf() { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5 + w * 0.15; } return b; }
   function src(nb, type, f, q) { const n = ctx.createBufferSource(); n.buffer = nb; n.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; n.connect(fl); fl.connect(g); g.connect(master); n.start(); return { n, f: fl, g }; }
   function unlock() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.7; master.connect(ctx.destination);
-    const nb = noiseBuf();
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.7;
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ctx.destination);
+    // canyon echo: a long reverb built from decaying noise with a few hard reflections off the walls
+    rev = ctx.createConvolver(); const ir = ctx.createBuffer(2, ctx.sampleRate * 3.5, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) { const t = i / ctx.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t / 3.5, 3.2) * 0.5; }
+      for (const e of [0.21, 0.47, 0.83, 1.3]) { const k = Math.floor((e + c * 0.013) * ctx.sampleRate); for (let j = 0; j < 400; j++) d[k + j] += (Math.random() * 2 - 1) * (1 - j / 400) * 0.9 * (1.4 - e); } }
+    rev.buffer = ir; revIn = ctx.createGain(); revIn.gain.value = 0.35; revIn.connect(rev); rev.connect(master);
+    const nb = noiseBuf(); nbuf = nb;
     roar = src(nb, 'lowpass', 700, 0.7); ab = src(nb, 'lowpass', 160, 1.2); wind = src(nb, 'bandpass', 900, 0.6);
+    roar.g.connect(revIn); ab.g.connect(revIn);
+    // deep turbine rumble you feel more than hear
+    rumble.o = ctx.createOscillator(); rumble.o.type = 'sine'; rumble.o2 = ctx.createOscillator(); rumble.o2.type = 'triangle'; rumble.g = ctx.createGain(); rumble.g.gain.value = 0;
+    rumble.o.connect(rumble.g); rumble.o2.connect(rumble.g); rumble.g.connect(master); rumble.o.start(); rumble.o2.start();
     whine.o = ctx.createOscillator(); whine.o.type = 'sine'; whine.g = ctx.createGain(); whine.g.gain.value = 0; whine.o.connect(whine.g); whine.g.connect(master); whine.o.start();
     whine.o2 = ctx.createOscillator(); whine.o2.type = 'triangle'; whine.o2.connect(whine.g); whine.o2.start();
     const so = ctx.createOscillator(); so.type = 'square'; so.frequency.value = 620; stallG = ctx.createGain(); stallG.gain.value = 0; so.connect(stallG); stallG.connect(master); so.start();
@@ -1637,6 +1648,9 @@ const AUD = (() => {
     const t = ctx.currentTime, thr = active ? P.thr : 0, abOn = active && P.thr > 0.96;
     roar.g.gain.setTargetAtTime(active ? 0.12 + thr * 0.28 : 0, t, 0.2); roar.f.frequency.setTargetAtTime(380 + thr * 1500, t, 0.2);
     ab.g.gain.setTargetAtTime(abOn ? 0.75 : 0, t, 0.25);
+    rumble.o.frequency.setTargetAtTime(34 + thr * 26, t, 0.3); rumble.o2.frequency.setTargetAtTime(51 + thr * 39, t, 0.3); rumble.g.gain.setTargetAtTime(active ? 0.05 + thr * 0.12 + (abOn ? 0.1 : 0) : 0, t, 0.3);
+    // afterburner crackle: short random pops from the exhaust
+    if (abOn && Math.random() < dt * 28) { const s2 = ctx.createBufferSource(); s2.buffer = nbuf; const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 900 + Math.random() * 2200; f2.Q.value = 1.4; const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.12 + Math.random() * 0.15, t + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.03 + Math.random() * 0.04); s2.connect(f2); f2.connect(g2); g2.connect(master); g2.connect(revIn); s2.start(t, Math.random()); s2.stop(t + 0.1); }
     whine.o.frequency.setTargetAtTime(1900 + thr * 1900, t, 0.4); whine.o2.frequency.setTargetAtTime(950 + thr * 950, t, 0.4); whine.g.gain.setTargetAtTime(active ? 0.008 + thr * 0.012 : 0, t, 0.3);
     const ws = clamp(P.speed / 260, 0, 1.3);
     wind.g.gain.setTargetAtTime(active ? ws * ws * 0.28 + (inCloud ? 0.08 : 0) : 0, t, 0.2); wind.f.frequency.setTargetAtTime(400 + ws * 1800, t, 0.2);
@@ -1650,7 +1664,7 @@ const AUD = (() => {
   function crash(kind) {
     if (!ctx) return; const t = ctx.currentTime;
     const n = ctx.createBufferSource(); n.buffer = noiseBuf(); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(kind === 'splash' ? 2500 : 1800, t); f.frequency.exponentialRampToValueAtTime(100, t + 2);
-    const g = ctx.createGain(); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 2.5); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 2.6);
+    const g = ctx.createGain(); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 2.5); n.connect(f); f.connect(g); g.connect(master); g.connect(revIn); n.start(t); n.stop(t + 2.6);
     const o = ctx.createOscillator(); o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(25, t + 0.7); const og = ctx.createGain(); og.gain.setValueAtTime(0.7, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.9); o.connect(og); og.connect(master); o.start(t); o.stop(t + 1);
   }
   return { unlock, update, chime, crash, start() { unlock(); }, mute(m) { muted = m; if (master) master.gain.setTargetAtTime(m ? 0 : 0.7, ctx.currentTime, 0.05); }, setPaused(p) { if (ctx) { if (p) ctx.suspend(); else ctx.resume(); } } };
@@ -1802,7 +1816,7 @@ function step(dt) {
     JETU.uJetInv.value.copy(jet.matrixWorld).invert();
     const abp = state === 'title' ? 0 : clamp((P.thr - 0.9) * 10, 0, 1);
     flameU.uPow.value += (abp - flameU.uPow.value) * Math.min(1, dt * 8); flame.visible = flameU.uPow.value > 0.02;
-    flame.scale.set(1, 3.2 + 1.8 * flameU.uPow.value + Math.random() * 0.2, 1);
+    flame.scale.set(0.9, 4.2 + 2.2 * flameU.uPow.value + Math.random() * 0.3, 0.9);
   }
   RINGS.forEach((r, i) => {
     const pulse = 0.75 + 0.25 * Math.sin(simT * 4);
@@ -1817,6 +1831,7 @@ function step(dt) {
 const _m1 = new V3(), _m2 = new V3(), _m3 = new V3();
 function render(dt) {
   updateCamera(dt);
+  if (window.__RW_CAMHOOK) window.__RW_CAMHOOK(camera, dt);
   camera.updateMatrixWorld();
   sunLight.position.copy(P.pos).addScaledVector(SUN, 400); sunLight.target.position.copy(P.pos); sunLight.target.updateMatrixWorld();
   renderer.shadowMap.needsUpdate = true;
@@ -1856,7 +1871,7 @@ function render(dt) {
   GT.begin('motion blur+grade');
   curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   postU.uVol.value = dst.texture; postU.uInvViewProj.value.copy(curVP).invert(); postU.uPrevViewProj.value.copy(prevVP);
-  postU.uBlurN.value = state === 'title' ? 0 : Q.blur; postU.uBlur.value = clamp((1 / 60) / Math.max(dt, 1e-3), 0.3, 1.5) * 0.5;
+  postU.uBlurN.value = state === 'title' ? 0 : Q.blur; postU.uBlur.value = window.__RW_BLUR || clamp((1 / 60) / Math.max(dt, 1e-3), 0.3, 1.5) * 0.5;
   postU.uTime.value = simT; postU.uFlash.value = flash; postU.uSpeedFx.value = clamp((P.speed - 150) / 120, 0, 1);
   postU.uGfx.value += (clamp((P.g - 5) / 4, 0, 0.6) - postU.uGfx.value) * Math.min(1, dt * 3);
   renderer.setRenderTarget(null); renderer.render(postPass.s, fsCam);
@@ -1875,7 +1890,7 @@ function render(dt) {
     ready = true; state = 'title'; showScreen('title'); $('loading').hidden = true;
     requestAnimationFrame(tick);
     window.RW = { get nextRing() { return nextRing; }, get runT() { return runT; }, ROUTE_LEN: () => ROUTE_LEN, bankAngle, renderer, skyRT, P, U, volU, postU, startGame, placeAt, RINGS, BLOBS,
-      get state() { return state; }, set camMode(v) { camMode = v; }, step, render, HS, CLOUD, get START() { return START; }, SUN, GT, Q: () => Q };
+      get state() { return state; }, set camMode(v) { camMode = v; }, step, render, HS, CLOUD, get START() { return START; }, SUN, GT, Q: () => Q, coverageAt, camera, get camOff() { return camOff; } };
   } catch (e) {
     console.error(e); loadMsg('Sorry — this browser could not start the game (' + e.message + ').');
   }

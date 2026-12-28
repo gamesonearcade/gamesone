@@ -1702,7 +1702,14 @@ function patchPaint(mat, livery, bodyU, accent = [1.0, 0.55, 0.08]) {
         rtWin = win;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012,0.014,0.016), win);
         float mud = smoothstep(0.62,0.42, vBP.y + mn*0.35 - 0.1)*(1.-win);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2,0.13,0.075)*(0.7+0.6*mn), mud*0.85);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2,0.13,0.075)*(0.7+0.6*mn), mud*0.85);
+        ${L ? `
+        vec2 scp = vec2(vBP.z + vBP.y*0.6, vBP.y*3. - vBP.z*0.25);
+        float scl = abs(fract(scp.y*6. + bpN(vec3(scp*2.,1.))*1.6)-0.5);
+        float scr = (1.-smoothstep(0.,0.035,scl)) * smoothstep(0.62,0.76,bpN(vBP*vec3(1.2,4.,1.2)+5.)) * step(0.5,vBP.y) * (1.-win) * (1.-mud);
+        float chipC = smoothstep(0.76,0.82, bpN(vBP*14.)*0.6 + bpN(vBP*5.)*0.4) * step(0.45,vBP.y) * (1.-win) * (1.-mud);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5,0.51,0.53), scr*0.55);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06,0.06,0.065), chipC*0.75);` : ''}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(mix(roughnessFactor, 0.93, mud), 0.04, rtWin); rtGloss = (1.-mud)*(' + (L ? '1.' : '0.35') + ');')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(mix(metalnessFactor, 0.0, mud), 0., rtWin);')
       .replace('#include <opaque_fragment>', RT_APPLY + '#include <opaque_fragment>')
@@ -2164,16 +2171,27 @@ $('keysHelp').textContent = IS_TOUCH ? 'Thumb stick: drive & steer (in the air: 
 
 // ---------------- audio: V8, crunches, crowd ----------------
 const AUD = (() => {
-  let ctx = null, master, eng = {}, roll = {}, muted = !SAVE.sound, crowdBuf = null;
+  let ctx = null, master, comp, rev, revIn, eng = {}, roll = {}, ai = {}, muted = !SAVE.sound, crowdBuf = null;
   function noiseBuf(sec = 2) { const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5 + w * 0.15; } return b; }
   function unlock() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.75; master.connect(ctx.destination);
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.75;
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ctx.destination);
+    // open-air arena: short slap back off the barriers, then a long canyon tail
+    rev = ctx.createConvolver(); const ir = ctx.createBuffer(2, ctx.sampleRate * 2.6, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) { const t = i / ctx.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t / 2.6, 3) * 0.45; }
+      for (const e of [0.09, 0.17, 0.42]) { const k = Math.floor((e + c * 0.011) * ctx.sampleRate); for (let j = 0; j < 300; j++) d[k + j] += (Math.random() * 2 - 1) * (1 - j / 300) * (1 - e); } }
+    rev.buffer = ir; revIn = ctx.createGain(); revIn.gain.value = 0.3; revIn.connect(rev); rev.connect(master);
     eng.o1 = ctx.createOscillator(); eng.o1.type = 'sawtooth'; eng.o2 = ctx.createOscillator(); eng.o2.type = 'sawtooth';
     eng.lp = ctx.createBiquadFilter(); eng.lp.type = 'lowpass'; eng.lp.Q.value = 3; eng.g = ctx.createGain(); eng.g.gain.value = 0;
     eng.am = ctx.createGain(); eng.am.gain.value = 0.7; eng.lfo = ctx.createOscillator(); const lg = ctx.createGain(); lg.gain.value = 0.3; eng.lfo.connect(lg); lg.connect(eng.am.gain);
-    eng.o1.connect(eng.lp); const g2 = ctx.createGain(); g2.gain.value = 0.6; eng.o2.connect(g2); g2.connect(eng.lp); eng.lp.connect(eng.am); eng.am.connect(eng.g); eng.g.connect(master);
+    eng.o1.connect(eng.lp); const g2 = ctx.createGain(); g2.gain.value = 0.6; eng.o2.connect(g2); g2.connect(eng.lp); eng.lp.connect(eng.am); eng.am.connect(eng.g); eng.g.connect(master); eng.g.connect(revIn);
+    // sub-octave thump of a big-block V8, and the blower's whine on top
+    eng.o3 = ctx.createOscillator(); eng.o3.type = 'square'; const g3 = ctx.createGain(); g3.gain.value = 0.35; eng.o3.connect(g3); g3.connect(eng.lp); eng.o3.start();
+    eng.sc = ctx.createOscillator(); eng.sc.type = 'sine'; eng.scg = ctx.createGain(); eng.scg.gain.value = 0; eng.sc.connect(eng.scg); eng.scg.connect(master); eng.sc.start();
+    // the other trucks: one shared engine voice that follows the nearest rival
+    ai.o = ctx.createOscillator(); ai.o.type = 'sawtooth'; ai.lp = ctx.createBiquadFilter(); ai.lp.type = 'lowpass'; ai.lp.frequency.value = 500; ai.g = ctx.createGain(); ai.g.gain.value = 0; ai.o.connect(ai.lp); ai.lp.connect(ai.g); ai.g.connect(master); ai.g.connect(revIn); ai.o.start();
     const n = ctx.createBufferSource(); n.buffer = noiseBuf(); n.loop = true; roll.f = ctx.createBiquadFilter(); roll.f.type = 'lowpass'; roll.f.frequency.value = 400; roll.g = ctx.createGain(); roll.g.gain.value = 0; n.connect(roll.f); roll.f.connect(roll.g); roll.g.connect(master);
     [eng.o1, eng.o2, eng.lfo, n].forEach(o => o.start()); crowdBuf = noiseBuf(3);
   }
@@ -2184,15 +2202,24 @@ const AUD = (() => {
     const f = rpm / 60 * 4;
     eng.o1.frequency.setTargetAtTime(Math.max(20, f), t, 0.05); eng.o2.frequency.setTargetAtTime(Math.max(10, f * 0.5), t, 0.05); eng.lfo.frequency.setTargetAtTime(Math.max(5, f / 8), t, 0.05);
     eng.lp.frequency.setTargetAtTime(300 + Math.abs(CTRL.thr) * 1800 + rpm * 0.2, t, 0.06); eng.g.gain.setTargetAtTime(active ? 0.1 + Math.abs(CTRL.thr) * 0.16 : 0, t, 0.08);
+    eng.o3.frequency.setTargetAtTime(Math.max(8, f * 0.25), t, 0.05);
+    eng.sc.frequency.setTargetAtTime(300 + rpm * 0.9, t, 0.08); eng.scg.gain.setTargetAtTime(active ? 0.004 + Math.abs(CTRL.thr) * 0.012 * clamp(rpm / 3000, 0, 1) : 0, t, 0.1);
+    { let near = null, nd = 1e9; for (const o of TRUCKS) { if (o.isPlayer || o.out) continue; const d = o.B.pos.distanceTo(B.pos); if (d < nd) { nd = d; near = o; } }
+      const av = near ? near.B.vel.length() : 0, ag = active && near ? clamp(1 - nd / 120, 0, 1) * 0.07 * (0.4 + Math.abs(near.CTRL.thr) * 0.6) : 0;
+      ai.o.frequency.setTargetAtTime(30 + clamp(av / 30, 0, 1) * 60 + Math.abs(near ? near.CTRL.thr : 0) * 20, t, 0.1); ai.g.gain.setTargetAtTime(ag, t, 0.15); }
     roll.g.gain.setTargetAtTime(active && B.grounded ? clamp(v / 25, 0, 1) * 0.35 : 0, t, 0.1); roll.f.frequency.setTargetAtTime(200 + v * 25, t, 0.1);
   }
   function burst(type, f0, f1, dur, vol, q = 1) {
     if (!ctx) return; const t = ctx.currentTime, n = ctx.createBufferSource(); n.buffer = noiseBuf(1); const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(fl); fl.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.05);
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(fl); fl.connect(g); g.connect(master); if (revIn) g.connect(revIn); n.start(t); n.stop(t + dur + 0.05);
   }
-  function thud(k) { burst('lowpass', 500, 60, 0.5, 0.9 * k); if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.35); g.gain.setValueAtTime(0.7 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.45); }
+  function thud(k) { burst('lowpass', 500, 60, 0.5, 0.9 * k); if (ctx && k > 0.3) { const t0 = ctx.currentTime, n = ctx.createBufferSource(); n.buffer = crowdBuf; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 300; const g = ctx.createGain(); g.gain.setValueAtTime(0.5 * k, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5); n.connect(fl); fl.connect(g); g.connect(revIn); n.start(t0); n.stop(t0 + 0.6); } if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.35); g.gain.setValueAtTime(0.7 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.45); }
   function crunch(big) {
     burst('bandpass', 1800, 300, 0.5, 1.2, 1.5); burst('highpass', 4000, 2500, 0.25, 0.4, 0.7);
+    if (ctx) { const t0 = ctx.currentTime;
+      // sheet metal ringing as it folds, then glass showering down
+      for (const fr of big ? [180, 410, 690] : [320, 760, 1240]) { const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t0); o.frequency.exponentialRampToValueAtTime(fr * 0.82, t0 + 0.5); fl.type = 'bandpass'; fl.frequency.value = fr * 2; fl.Q.value = 9; g.gain.setValueAtTime(0.05, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6); o.connect(fl); fl.connect(g); g.connect(master); g.connect(revIn); o.start(t0); o.stop(t0 + 0.65); }
+      for (let i = 0; i < 14; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), tt = t0 + 0.05 + Math.random() * 0.5; o.type = 'triangle'; o.frequency.value = 3000 + Math.random() * 5000; g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.03, tt + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.07); o.connect(g); g.connect(master); o.start(tt); o.stop(tt + 0.08); } }
     if (!ctx) return; const t = ctx.currentTime;
     for (let i = 0; i < 5; i++) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = (big ? 160 : 240) + Math.random() * 500; g.gain.setValueAtTime(0, t + i * 0.035); g.gain.linearRampToValueAtTime(0.05, t + i * 0.035 + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.035 + 0.16); o.connect(g); g.connect(master); o.start(t + i * 0.035); o.stop(t + i * 0.035 + 0.2); }
   }
