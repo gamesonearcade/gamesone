@@ -148,12 +148,52 @@ button.small{font-size:11px;padding:8px 12px}
 #tFire{right:28px;bottom:36px;width:96px;height:96px;font-size:18px;background:rgba(232,98,42,.6);border-color:#e8622a}
 #tMg{right:136px;bottom:30px;width:70px;height:70px;font-size:14px}
 #tPause{right:18px;top:14px;border-radius:2px}
+
+/* ---------- jet ski jobs ---------- */
+#bJet{background:linear-gradient(180deg,#1f86d6,#155f9c)!important;border-color:#5ab8ff!important;color:#fff!important}
+#bJet i{font-style:normal;font:800 11px 'GW Mono',monospace;background:#ffd23f;color:#111;padding:2px 6px;border-radius:3px;margin-left:8px;vertical-align:2px}
+#jhud{position:fixed;inset:0;pointer-events:none;z-index:5;font-family:'GW Display',sans-serif;color:#f2ede0}
+#jtop{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#jmapw{position:relative;width:178px;height:178px;border-radius:50%;overflow:hidden;border:3px solid rgba(242,237,224,.85);box-shadow:0 6px 24px rgba(0,0,0,.45);background:#26506a}
+#jmap{width:100%;height:100%;display:block}
+#jN{position:absolute;transform:translate(-50%,-50%);font:800 12px 'GW Mono',monospace;background:#111;color:#fff;border-radius:50%;width:17px;height:17px;display:flex;align-items:center;justify-content:center}
+#jcash{font-size:30px;letter-spacing:.02em;color:#8ef0a0;text-shadow:0 2px 0 #0b2a12,0 0 14px rgba(0,0,0,.6)}
+#jtime{font-size:34px;text-shadow:0 2px 8px rgba(0,0,0,.6)}#jtime.low{color:#ff5a36;animation:jblink .5s steps(2) infinite}
+@keyframes jblink{50%{opacity:.35}}
+#jtl{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top))}
+#jmname{font-size:24px;letter-spacing:.08em;color:#ffd23f;text-shadow:0 2px 6px rgba(0,0,0,.6)}#jprog{font:600 15px 'GW Mono',monospace;margin-top:4px;text-shadow:0 1px 4px #000}
+#jtag{position:absolute;left:50%;top:22%;width:220px;height:10px;transform:translateX(-50%);background:rgba(0,0,0,.45);border:2px solid #ff6a4a;border-radius:6px;overflow:hidden;opacity:0;transition:opacity .2s}#jtag.on{opacity:1}#jtag i{display:block;height:100%;width:0;background:#ff6a4a}
+#jobj{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,80vw);text-align:center;font:600 20px/1.35 system-ui,-apple-system,sans-serif;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.8);opacity:0;transition:opacity .4s}
+#jobj.show{opacity:1}#jobj b,#jcard b{color:#ffd23f}#jobj b.r,#jcard b.r{color:#ff6a4a}#jobj b.bl,#jcard b.bl{color:#6cc4ff}#jobj b.g,#jcard b.g{color:#6be58a}
+#jtoast{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:30px;letter-spacing:.04em;text-shadow:0 2px 8px #000;opacity:0}#jtoast b{color:#ffd23f}#jtoast .r{color:#ff5a36}
+#jtoast.show{animation:jtoast 1.8s ease-out forwards}@keyframes jtoast{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+#jbr{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:190px;text-align:right}
+#jspd b{font-size:64px;line-height:.9;font-weight:800;text-shadow:0 3px 10px rgba(0,0,0,.55)}#jspd span{font:600 13px 'GW Mono',monospace;margin-left:6px;opacity:.8}
+.jlab{font:600 11px 'GW Mono',monospace;opacity:.75;margin:8px 0 3px}
+.jbar{height:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-radius:5px;overflow:hidden}.jbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2aa4ff,#7fe3ff);transition:width .1s}
+.jbar.on{box-shadow:0 0 14px #4ab8ff}.jbar.hp i{background:#7be08a}
+#jmk{position:absolute;display:none;transform:translate(-50%,-100%);text-align:center;font:700 13px 'GW Mono',monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
+#jmk b{display:block;margin:0 auto 3px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid #ffd23f;filter:drop-shadow(0 1px 2px #000)}
+#jmk.r b{border-top-color:#ff4a3a}#jmk.bl b{border-top-color:#5ab8ff}#jmk.g b{border-top-color:#59e07a}
+#jmk.off{transform:translate(-50%,-50%)}#jmk.off b{border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:14px solid #ffd23f;border-right:0}
+#jmk.off.r b{border-left-color:#ff4a3a}#jmk.off.bl b{border-left-color:#5ab8ff}#jmk.off.g b{border-left-color:#59e07a}
+#jbars i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .5s ease}#jbars i:first-child{top:0}#jbars i:last-child{bottom:0}
+#jhud.cine #jbars i{height:9vh}
+#jcard{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;opacity:0;width:min(900px,96vw);padding:26px 20px 30px;background:radial-gradient(closest-side,rgba(6,10,14,.62),rgba(6,10,14,.38) 60%,transparent)}
+#jcard h2{font-size:clamp(40px,7vw,84px);margin:0;letter-spacing:.04em;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.5)}
+#jcard p{font:600 19px/1.4 system-ui,-apple-system,sans-serif;margin:14px 0 0;text-shadow:0 2px 4px #000}
+#jcard .who{color:#ffd23f}#jcard .cash{font:800 44px 'GW Display',sans-serif;color:#8ef0a0;text-shadow:0 3px 0 #0b2a12}#jcard .dim{opacity:.6;font-size:15px}#jcard .y{color:#ffd23f}
+#jcard.show{animation:jcard .5s ease-out forwards}@keyframes jcard{from{opacity:0;transform:translate(-50%,-50%) scale(1.12)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#jcard.pass h2{color:#ffd23f}#jcard.fail h2{color:#ff5a36}#jcard.intro h2{color:#f2ede0}
+body.jet #touch #tMg{display:none}
+body.jet #touch #tFire{background:rgba(42,164,255,.55);border-color:#5ab8ff;font-size:15px}
+@media (max-width:900px),(max-height:520px){#jmapw{width:118px;height:118px}#jcash{font-size:22px}#jtime{font-size:26px}#jspd b{font-size:44px}#jtop{right:calc(66px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#jbr{width:140px;bottom:auto;top:calc(10px + env(safe-area-inset-top));right:calc(196px + env(safe-area-inset-right))}#jobj{font-size:14px;width:min(520px,58vw);bottom:calc(14px + env(safe-area-inset-bottom))}#jcard p{font-size:15px}#jtoast{font-size:22px}#jmname{font-size:18px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="loading" class="scr"><h1 style="font-size:56px">GUNWAKE</h1><div class="bar"><i></i></div><div id="loadTxt">Loading…</div></div>
 <div id="title" class="scr" hidden>
   <div><h1>GUNWAKE</h1><div class="sub">Naval combat at sunset</div></div>
-  <div class="menu"><button class="big" id="bPlay">Fleet battle</button><button id="bPatrol">Patrol · endless waves</button><div id="tBest" class="hint"></div>
+  <div class="menu"><button class="big" id="bPlay">Fleet battle</button><button class="big jetb" id="bJet">Jet ski · dock jobs <i>NEW</i></button><button id="bPatrol">Patrol · endless waves</button><div id="tBest" class="hint"></div>
     <div class="row"><button class="small" id="bQual"></button><button class="small" id="bSnd"></button><button class="small" id="bFull" hidden>⛶ Full screen</button></div><div class="hint" id="keysHelp"></div></div>
 </div>
 <div id="pause" class="scr" hidden><div class="panel"><h2>PAUSED</h2><button class="big" id="pResume">Resume</button><button id="pMenu">Main menu</button><div class="hint">Click the sea to aim with the mouse</div></div></div>
@@ -171,6 +211,16 @@ button.small{font-size:11px;padding:8px 12px}
   </div>
   <button id="flMapBtn" class="small">🗺 Map (M)</button>
   <div class="fl-bar"><span id="flPlace"><button id="flRot" class="small">↻ Turn ship</button><button id="flRandom" class="small">Random fleet</button><button id="flClear" class="small">Clear</button><button id="flStart" class="big">Start battle</button></span><button id="flSkip" class="small" hidden>Skip ▸</button><button id="flQuit" class="small">Quit</button></div>
+</div>
+<div id="jhud" hidden>
+  <div id="jtop"><div id="jmapw"><canvas id="jmap"></canvas><div id="jN">N</div></div><div id="jcash">$0</div><div id="jtime" hidden>0:00</div></div>
+  <div id="jtl"><div id="jmname"></div><div id="jprog"></div></div>
+  <div id="jtag"><i></i></div>
+  <div id="jobj"></div><div id="jtoast"></div>
+  <div id="jbr"><div id="jspd"><b>0</b><span>KM/H</span></div><div class="jlab">BOOST</div><div class="jbar"><i id="jboost"></i></div><div class="jlab">HULL</div><div class="jbar hp"><i id="jhp"></i></div></div>
+  <div id="jmk"><b></b><span></span></div>
+  <div id="jbars"><i></i><i></i></div>
+  <div id="jcard"><h2></h2><p></p></div>
 </div>
 <div id="rotTip" hidden><b>↻</b> Turn your phone sideways for the best view</div>
 <pre id="perf" hidden></pre>
@@ -1639,6 +1689,7 @@ const TYPES = {
   patrol: { L: 22, B: 5.4, D: 1.35, F: 2.6, mass: 48000, thrust: 230000, top: 22, turn: 0.34, hp: 340, cannon: { dmg: 62, rel: 1.5, v: 270, spread: 0.0035 }, mg: { dmg: 3.2, rps: 13, v: 640, spread: 0.008, range: 520 }, hull: 0x5d666c, num: 'P-17', col: 0x7c858b },
   raider: { L: 12, B: 3.3, D: 0.75, F: 1.5, mass: 9000, thrust: 78000, top: 25, turn: 0.55, hp: 75, mg: { dmg: 2.2, rps: 9, v: 600, spread: 0.022, range: 460 }, hull: 0x3a3f37, num: '', col: 0x4a4d42, score: 100 },
   gunboat: { L: 27, B: 6.2, D: 1.6, F: 2.9, mass: 90000, thrust: 260000, top: 15, turn: 0.22, hp: 240, cannon: { dmg: 30, rel: 3.6, v: 240, spread: 0.012 }, mg: { dmg: 2.0, rps: 7, v: 600, spread: 0.03, range: 420 }, hull: 0x58463a, num: 'G-44', col: 0x6a5a4a, score: 300 },
+  jetski: { L: 3.4, B: 1.22, D: 0.3, F: 0.5, mass: 420, thrust: 3100, top: 29, turn: 1.15, hp: 100, hull: 0xecebe6, num: '', col: 0x1f86d6 },
   corvette: { L: 62, B: 10, D: 3.0, F: 4.6, mass: 900000, thrust: 1300000, top: 11, turn: 0.1, hp: 1300, cannon: { dmg: 34, rel: 2.6, v: 250, spread: 0.01 }, mg: { dmg: 2.0, rps: 9, v: 600, spread: 0.03, range: 480 }, hull: 0x4b4f55, num: 'K-310', col: 0x5d6168, score: 2000 }
 };
 // hull sections along the length (t: 0 stern -> 1 bow): half beam, deck height, keel depth
@@ -1650,13 +1701,15 @@ function hullCage(T, kind) {
     const bow = S01((t - 0.55) / 0.45);
     let b = B * (t < 0.06 ? 0.93 + t : 1) * (1 - Math.pow(bow, 1.6) * 0.985);
     if (kind === 'raider') b *= 1 - 0.1 * (1 - t);
-    const deck = F * (0.94 + 0.06 * t) + bow * bow * F * 0.34;     // sheer rising to the bow
+    const sk = kind === 'jetski';
+    const deck = sk ? F * (0.86 + 0.14 * t) + bow * bow * F * 0.55 : F * (0.94 + 0.06 * t) + bow * bow * F * 0.34;     // sheer rising to the bow
     const keel = D * (0.62 + 0.38 * S01(t / 0.3)) + bow * F * 0.15;
-    const fl = 1 + bow * 0.22;                                      // flared bow throws spray outward
-    const dr = 0.45 + bow * 0.35;                                   // deadrise: deeper V forward
+    const fl = sk ? 0.8 + bow * 0.12 : 1 + bow * 0.22;               // flared bow throws spray outward (a jet ski tucks in: tumblehome)
+    const dr = sk ? 0.72 + bow * 0.15 : 0.45 + bow * 0.35;
+    const cr = sk ? 0.17 : 0.09;                                   // deadrise: deeper V forward
     // half section from keel to centreline; near-duplicate points make creases at keel, chine and gunwale
     const sec = [[0, -keel], [b * 0.05, -keel * 0.985], [b * 0.5, -keel * (1 - dr * 0.55)], [b * 0.93, -keel * (1 - dr) * 0.45 - 0.02], [b * 0.985, -keel * (1 - dr) * 0.35],
-      [b * (0.995 + 0.1 * bow) * fl, deck * 0.45], [b * fl, deck - 0.1], [b * fl * 0.995, deck], [b * fl * 0.95, deck + 0.03], [b * 0.5, deck + 0.07], [0, deck + 0.09]];
+      [sk ? b : b * (0.995 + 0.1 * bow) * fl, deck * (sk ? 0.32 : 0.45)], [b * fl, deck - 0.1], [b * fl * 0.995, deck], [b * fl * 0.95, deck + cr * 0.33], [b * 0.5, deck + cr * 0.78], [0, deck + cr]];
     rings.push({ z: (0.5 - t) * L, pts: [...sec, ...sec.slice(1, sec.length - 1).reverse().map(p => [-p[0], p[1]])], t, deck, keel });
   }
   const [V, Fc] = SUBD.loft(rings);
@@ -1741,15 +1794,15 @@ function buildMG(scale = 1) {
 function buildBoat(type, numTxt) {
   const T = TYPES[type], M = baseMats(), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const hullMat = patchHull(new THREE.MeshPhysicalMaterial({ color: T.hull, roughness: 0.58, metalness: 0.04, clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.7 }),
-    { num: numTxt ? numTex(numTxt) : null, numR: numTxt ? new THREE.Vector4(-T.L * 0.36, T.F * 0.42, T.L * 0.17, T.F * 0.42) : null, wl: 0.0, deckY: T.F, rust: type === 'patrol' ? 0.7 : type === 'gunboat' ? 1.4 : 1 });
-  const supMat = patchHull(new THREE.MeshStandardMaterial({ color: T.col, roughness: 0.55, metalness: 0.04, envMapIntensity: 0.7 }), { wl: -99, deckY: 99, hullMode: 0, rust: type === 'gunboat' ? 1.3 : 0.6 });
+    { num: numTxt ? numTex(numTxt) : null, numR: numTxt ? new THREE.Vector4(-T.L * 0.36, T.F * 0.42, T.L * 0.17, T.F * 0.42) : null, wl: type === 'jetski' ? -0.5 : 0.0, deckY: T.F, rust: type === 'jetski' ? 0.02 : type === 'patrol' ? 0.7 : type === 'gunboat' ? 1.4 : 1 });
+  const supMat = patchHull(new THREE.MeshStandardMaterial({ color: T.col, roughness: 0.55, metalness: 0.04, envMapIntensity: 0.7 }), { wl: -99, deckY: 99, hullMode: 0, rust: type === 'jetski' ? 0.02 : type === 'gunboat' ? 1.3 : 0.6 });
   const deckMat = new THREE.MeshStandardMaterial({ color: 0x3b3f42, roughness: 0.92, metalness: 0.1 });
   const add = (geo, m, x, y, z, p = body) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
   const [hv, hf] = hullCage(T, type);
   add(gc('hull' + type, () => SUBD.geometry(hv, hf, 2)), hullMat, 0, 0, 0);
   // non-slip deck plate on top of the hull
   const deckY = T.F, L = T.L, B = T.B;
-  add(gc('deck' + type, () => { const s = new THREE.Shape(); const n = 16, pts = [];
+  if (type !== 'jetski') add(gc('deck' + type, () => { const s = new THREE.Shape(); const n = 16, pts = [];
     for (let i = 0; i <= n; i++) { const t = i / n, bow = S01((t - 0.62) / 0.38); pts.push([B / 2 * 0.9 * (1 - Math.pow(bow, 1.35) * 0.97), (0.5 - t) * L * 0.97]); }
     s.moveTo(pts[0][0], pts[0][1]); pts.forEach(p => s.lineTo(p[0], p[1])); pts.slice().reverse().forEach(p => s.lineTo(-p[0], p[1]));
     const g = new THREE.ShapeGeometry(s, 4); g.rotateX(Math.PI / 2); return g; }), deckMat, 0, deckY + 0.075, 0);
@@ -1759,8 +1812,9 @@ function buildBoat(type, numTxt) {
   { const pts = []; const n = 14;
     for (let i = 0; i <= n; i++) { const t = 0.03 + i / n * 0.93, bow = S01((t - 0.62) / 0.38); pts.push(new V3(B / 2 * 0.93 * (1 - Math.pow(bow, 1.35) * 0.96), deckAt(t) + 0.06, (0.5 - t) * L)); }
     const full = [...pts.slice().reverse().map(p => new V3(-p.x, p.y, p.z)), ...pts.slice(1)];
-    if (type !== 'raider') railing(body, full, type === 'corvette' ? 1.1 : 0.95, false); }
-  if (type === 'raider') {
+    if (type !== 'raider' && type !== 'jetski') railing(body, full, type === 'corvette' ? 1.1 : 0.95, false); }
+  if (type === 'jetski') JS_buildSki(parts, add, M, hullMat, supMat, deckY, L, B);
+  else if (type === 'raider') {
     // fast open boat: console with windscreen, bow gun, twin big outboards
     // centre console with a wrap-round screen, leaning post, fuel drums
     add(rboxG(1.2, 1.0, 1.1, 0.1), supMat, 0, deckY + 0.55, 0.4);
@@ -1915,13 +1969,13 @@ function boatStep(b, dt) {
     // thrust & drag along the hull, the keel kills sideways slip, the rudder works with speed
     const f = fwdOf(b.h), rt = new V3(-f.z, 0, f.x);
     const wetStern = b.vis && Math.abs(b.pitch) < 0.5;
-    const thrust = b.thr * T.thrust * (b.thr < 0 ? 0.45 : 1) * (wetStern ? 1 : 0.3);
+    const thrust = b.thr * T.thrust * (b.thr < 0 ? 0.45 : 1) * (wetStern ? 1 : 0.3) * (1 + (b.boost || 0)) * (b.air ? 0 : 1);
     const drag = T.thrust / (T.top * T.top);
     b.u += (thrust - drag * b.u * Math.abs(b.u) * (1 + b.slamT * 0.6)) / T.mass * dt;
     b.v *= Math.exp(-dt * 2.2);
     const sp = clamp(b.u / T.top, -0.6, 1.2);
     const rT = -b.rud * T.turn * clamp(sp * 1.6, -0.6, 1) * (1 + 0.6 * (1 - Math.abs(sp)));
-    b.r += (rT - b.r) * Math.min(1, dt * (L < 20 ? 2.4 : L < 40 ? 1.3 : 0.6));
+    b.r += (rT * (b.air ? 0.25 : 1) - b.r) * Math.min(1, dt * (L < 6 ? 4 : L < 20 ? 2.4 : L < 40 ? 1.3 : 0.6));
     b.h = wrapA(b.h + b.r * dt);
     b.v += b.r * b.u * 0.12 * dt;                                  // a little skid in hard turns
     const vel = f.clone().multiplyScalar(b.u).addScaledVector(rt, b.v);
@@ -1929,7 +1983,7 @@ function boatStep(b, dt) {
     // islands: a shallow bottom stops the boat hard
     const bow = new V3(b.x, 0, b.z).addScaledVector(f, L * 0.45), d = islandAt(bow.x, bow.z);
     if (d > -T.D - 0.4) { const n = new V3(islandAt(bow.x - 2, bow.z) - islandAt(bow.x + 2, bow.z), 0, islandAt(bow.x, bow.z - 2) - islandAt(bow.x, bow.z + 2)).normalize();
-      b.x += n.x * 1.2; b.z += n.z * 1.2; if (b.u > 4) { damage(b, b.u * 1.6 * dt * 10, null); FX.debris(new V3(bow.x, 0.5, bow.z), 6); } b.u *= 0.6; }
+      b.x += n.x * 1.2; b.z += n.z * 1.2; if (b.u > 4) { damage(b, b.u * 1.6 * dt * 10 * (L < 6 ? 0.15 : 1), null); FX.debris(new V3(bow.x, 0.5, bow.z), 6); } b.u *= 0.6; }
     const rr = Math.hypot(b.x, b.z); if (rr > ARENA_R + 200) { b.x *= (ARENA_R + 200) / rr; b.z *= (ARENA_R + 200) / rr; b.u *= 0.9; }
     // float on the swell: heave, pitch and roll chase the water under the hull; the bow lifts as it planes
     const at = (lz, lx) => { const p = new V3(b.x, 0, b.z).addScaledVector(f, lz).addScaledVector(rt, lx); return waveH(p.x, p.z); };
@@ -1941,19 +1995,28 @@ function boatStep(b, dt) {
     const roT = Math.atan2(hsb - hp, Bm * 0.9) - b.r * plane * (L < 20 ? 0.5 : 0.25);
     const kH = L < 20 ? 30 : L < 40 ? 16 : 6, cH = L < 20 ? 7 : L < 40 ? 5.5 : 3.2;
     const prevVy = b.vy;
-    b.vy += (kH * (yT - b.y) - cH * b.vy) * dt; b.y += b.vy * dt;
-    b.pr += ((kH * 0.8) * (pT - b.pitch) - cH * 0.9 * b.pr) * dt; b.pitch += b.pr * dt;
-    b.rr += ((kH * 0.55) * (roT - b.roll) - cH * 0.6 * b.rr) * dt; b.roll += b.rr * dt;
+    if (b.air) {                                                  // airborne off a ramp or a crest: ballistic, nose follows the arc
+      b.airT = (b.airT || 0) + dt; b.vy -= 9.81 * dt; b.y += b.vy * dt;
+      const pA = clamp(Math.atan2(b.vy, Math.max(4, Math.abs(b.u))) * 0.75, -0.6, 0.55);
+      b.pr += (14 * (pA - b.pitch) - 4 * b.pr) * dt; b.pitch += b.pr * dt;
+      b.rr += (10 * (-b.rud * 0.3 - b.roll) - 4 * b.rr) * dt; b.roll += b.rr * dt;
+      if (b.y <= yT && b.vy < 0) JS.land(b, yT);
+    } else {
+      b.vy += (kH * (yT - b.y) - cH * b.vy) * dt; b.y += b.vy * dt;
+      b.pr += ((kH * 0.8) * (pT - b.pitch) - cH * 0.9 * b.pr) * dt; b.pitch += b.pr * dt;
+      b.rr += ((kH * 0.55) * (roT - b.roll) - cH * 0.6 * b.rr) * dt; b.roll += b.rr * dt;
+      if (L < 6 && b.u > 13 && b.vy > 3.4 && b.y > yT + 0.06) { b.air = true; b.airT = 0; }   // a jet ski leaves the water off a steep crest
+    }
     // slamming into a crest at speed: spray sheet off the bow, a thump, the hull shudders
     const bowY = b.y - Math.sin(b.pitch) * L * 0.36; b.slamT = Math.max(0, b.slamT - dt * 2);
-    if (hb - bowY > 0.15 && b.u > 7 && b.vy - prevVy > 0.015) {
+    if (!b.air && hb - bowY > 0.15 && b.u > 7 && b.vy - prevVy > 0.015) {
       b.slamT = 1; b.wet = Math.min(1, b.wet + 0.4);
       const bp = new V3(b.x, hb, b.z).addScaledVector(f, L * 0.36);
       for (const s of [-1, 1]) FX.spray(bp.clone().addScaledVector(rt, s * Bm * 0.35), rt.clone().multiplyScalar(s * (4 + b.u * 0.25)).addScaledVector(f, b.u * 0.4).add(new V3(0, 3 + b.u * 0.25, 0)), 10 + b.u * 0.6 | 0, L < 20 ? 0.7 : 1.1);
       if (b.isPlayer || camDist(b) < 250) AUD.slam(Math.min(1, b.u / T.top) * (b.isPlayer ? 1 : 0.4), b);
     }
     // continuous bow spray, stern churn and the foam wake
-    if (b.u > 3) {
+    if (b.u > 3 && !b.air) {
       const bp = new V3(b.x, hb, b.z).addScaledVector(f, L * 0.3);
       if (Math.random() < dt * b.u * 0.9) for (const s of [-1, 1]) FX.spray(bp.clone().addScaledVector(rt, s * Bm * 0.4), rt.clone().multiplyScalar(s * (2 + b.u * 0.18)).add(new V3(0, 1 + b.u * 0.08, 0)).addScaledVector(f, b.u * 0.3), 2, L < 20 ? 0.5 : 0.8, 0.7);
       const sp2 = new V3(b.x, hs, b.z).addScaledVector(f, -L * 0.5);
@@ -1962,7 +2025,7 @@ function boatStep(b, dt) {
     }
     b.wakeT -= dt;
     const near = b.isPlayer || camDist(b) < 700;
-    if (b.wakeT <= 0 && Math.abs(b.u) > 2 && near) {
+    if (b.wakeT <= 0 && Math.abs(b.u) > 2 && near && !b.air) {
       b.wakeT = b.isPlayer ? 0.22 : 0.45;
       const sp2 = new V3(b.x, 0, b.z).addScaledVector(f, -L * 0.42), s = clamp(Math.abs(b.u) / T.top, 0.3, 1) * (L < 20 ? 0.8 : 1);
       addWake(sp2.x, sp2.z, s * 0.75);
@@ -1981,6 +2044,7 @@ function syncBoat(b, dt) {
   if (V.radar) V.radar.rotation.y += dt * 2.6;
   V.hullMat.userData.u.uWet.value = b.wet; V.hullMat.userData.u.uDmg.value = 1 - b.hp / b.T.hp; V.supMat.userData.u.uDmg.value = V.hullMat.userData.u.uDmg.value;
   if (V.engines) V.engines.forEach(e => e.rotation.y = b.rud * 0.4);
+  if (V.ski) JS_syncSki(b, V, dt);
   // turrets: slew toward the aim point
   const inv = V.body.matrixWorld.clone().invert();
   const aimGun = (gun, rate, isMg) => {
@@ -2103,6 +2167,7 @@ function damage(b, d, by) {
   if (b.hp <= 0) {
     b.hp = 0; b.alive = false; b.thr = 0;
     const p = new V3(b.x, b.y + b.T.F, b.z); explode(p, b.T.L > 30 ? 2.4 : 1.6, null); setTimeout(() => explode(p.clone().add(new V3(b.T.L * 0.2, 0, 0)), 1, null), 300);
+    if (JS.on && JS.onSunk(b)) return;
     if (typeof FL !== 'undefined' && FL.onSunk(b)) return;
     if (!b.isPlayer) { kills++; const pts = b.T.score * (1 + wave * 0.15); score += pts; popMsg(`${b.type === 'corvette' ? 'CORVETTE SUNK' : b.type === 'gunboat' ? 'GUNBOAT SUNK' : 'RAIDER SUNK'}  +${fmt(pts)}`); }
     else gameOver();
@@ -2200,9 +2265,9 @@ const AUD = (() => {
     setPaused(p) { if (ctx) { if (p) ctx.suspend(); else ctx.resume(); } },
     update(active) {
       if (!ctx || !player) return; const t = now(), b = player, sp = Math.abs(b.u) / b.T.top, load = Math.abs(b.thr);
-      const rpm = active && b.alive ? 600 + 1700 * clamp(sp * 0.7 + load * 0.45, 0, 1.2) : 0, f = rpm / 60 * 3;
+      const sk = b.T.L < 6, rpm = active && b.alive ? (sk ? 1500 + 5200 * clamp(sp * 0.6 + load * 0.5 + (b.boost || 0) * 0.25, 0, 1.4) * (b.air ? 1.25 : 1) : 600 + 1700 * clamp(sp * 0.7 + load * 0.45, 0, 1.2)) : 0, f = rpm / 60 * (sk ? 1.6 : 3);
       eng.o1.frequency.setTargetAtTime(Math.max(10, f), t, 0.08); eng.o2.frequency.setTargetAtTime(Math.max(10, f * 0.502), t, 0.08); eng.o3.frequency.setTargetAtTime(Math.max(10, f * 0.25), t, 0.08); eng.lfo.frequency.setTargetAtTime(Math.max(3, f / 6), t, 0.08);
-      eng.lp.frequency.setTargetAtTime(180 + load * 900 + rpm * 0.25, t, 0.08); eng.g.gain.setTargetAtTime(active && b.alive ? 0.06 + load * 0.08 : 0, t, 0.15);
+      eng.lp.frequency.setTargetAtTime(sk ? 700 + load * 1800 + rpm * 0.2 : 180 + load * 900 + rpm * 0.25, t, 0.05); eng.g.gain.setTargetAtTime(active && b.alive ? (sk ? 0.045 + load * 0.06 : 0.06 + load * 0.08) : 0, t, 0.15);
       rush.g.gain.setTargetAtTime(active ? clamp(sp, 0, 1) * 0.5 + 0.05 : 0.05, t, 0.2); rush.f.frequency.setTargetAtTime(400 + sp * 900 + b.slamT * 600, t, 0.1);
       wind.g.gain.setTargetAtTime(0.06 + sp * 0.12, t, 0.3);
     },
@@ -2219,8 +2284,9 @@ const AUD = (() => {
 
 // ---------------- game state ----------------
 let state = 'loading', paused = false, flash = 0, shake = 0, acc = 0, ready = false, overT = 0;
-function clearBoats() { BOATS.forEach(b => scene.remove(b.vis.root)); BOATS.length = 0; SHELLS.length = 0; BULLETS.length = 0; CRATES.forEach(c => scene.remove(c.g)); CRATES = []; }
+function clearBoats() { JS.clear(); BOATS.forEach(b => scene.remove(b.vis.root)); BOATS.length = 0; SHELLS.length = 0; BULLETS.length = 0; CRATES.forEach(c => scene.remove(c.g)); CRATES = []; }
 function startGame() {
+  JS.stop();
   if (typeof FL !== 'undefined') FL.lastMode = 'patrol';
   clearBoats(); FX.clear(); WAKE.forEach(w => w.w = 0);
   player = mkBoat('patrol', 0, 330, 0, true); player.u = 6; player.thr = 0.6;
@@ -2229,7 +2295,7 @@ function startGame() {
   showScreen(null); $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; AUD.start(); rotTip();
 }
 function toTitle() {
-  clearBoats(); state = 'title'; showScreen('title');
+  JS.stop(); clearBoats(); state = 'title'; showScreen('title');
   player = mkBoat('patrol', 0, 330, 0.6, true); player.u = 9; player.thr = 0.55;
   const e = mkBoat('gunboat', -160, 120, 2.4, false); e.u = 8; e.thr = 0.5; e.ai.demo = true;
   const r = mkBoat('raider', 90, 140, -2.6, false); r.u = 14; r.thr = 0.8; r.ai.demo = true;
@@ -2254,7 +2320,7 @@ let hitT = 0; function hitMark(k) { const e = $('hitm'); e.className = k; hitT =
 let dmgA = null, dmgT = 0; function dmgDir(by) { if (!by || !player) return; dmgA = Math.atan2(by.x - player.x, by.z - player.z); dmgT = 1; }
 
 // ---------------- input: mouse aims the guns, W/S throttle, A/D rudder ----------------
-const keys = {}; let mouseL = false, mouseR = false, camYaw = 0, camPitch = 0.04, camZoom = 1, locked = false, mx = 0.5, my = 0.5;
+const keys = {}; let lookT = -9, mouseL = false, mouseR = false, camYaw = 0, camPitch = 0.04, camZoom = 1, locked = false, mx = 0.5, my = 0.5;
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   keys[e.code] = true; AUD.unlock(); if (e.repeat) return;
@@ -2263,6 +2329,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyT') GT.toggle();
   if (e.code === 'Enter' && state === 'title') FL.start();
   if (state === 'fleet') FL.key(e.code);
+  if (JS.on && state === 'play' && !paused) JS.key(e.code);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; if ((state === 'play' || state === 'battle') && !paused) togglePause(); });
@@ -2277,7 +2344,7 @@ addEventListener('mouseup', e => { if (e.button === 0) mouseL = false; if (e.but
 document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; if (!locked && (state === 'play' || state === 'battle') && !paused && !IS_TOUCH) togglePause(); });
 addEventListener('mousemove', e => {
   mx = e.clientX / innerWidth; my = e.clientY / innerHeight;
-  if (locked) { camYaw -= e.movementX * 0.0022; camPitch = clamp(camPitch - e.movementY * 0.0018, -0.55, 0.25); }
+  if (locked) { lookT = simT; camYaw -= e.movementX * 0.0022; camPitch = clamp(camPitch - e.movementY * 0.0018, -0.55, 0.25); }
 });
 addEventListener('wheel', e => { camZoom = clamp(camZoom * (e.deltaY > 0 ? 1.1 : 0.9), 0.6, 1.8); }, { passive: true });
 const touch = { x: 0, y: 0, id: null, ox: 0, oy: 0, aid: null, ax: 0, ay: 0, fire: 0, mg: 0 };
@@ -2288,7 +2355,7 @@ const touch = { x: 0, y: 0, id: null, ox: 0, oy: 0, aid: null, ax: 0, ay: 0, fir
   const end = e => { if (e.pointerId !== touch.id) return; touch.id = null; touch.x = touch.y = 0; knob.style.transform = ''; knob.classList.remove('on'); };
   stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
   look.addEventListener('pointerdown', e => { touch.aid = e.pointerId; touch.ax = e.clientX; touch.ay = e.clientY; look.setPointerCapture(e.pointerId); });
-  look.addEventListener('pointermove', e => { if (e.pointerId !== touch.aid) return; camYaw -= (e.clientX - touch.ax) * 0.006; camPitch = clamp(camPitch - (e.clientY - touch.ay) * 0.004, -0.55, 0.25); touch.ax = e.clientX; touch.ay = e.clientY; });
+  look.addEventListener('pointermove', e => { if (e.pointerId !== touch.aid) return; lookT = simT; camYaw -= (e.clientX - touch.ax) * 0.006; camPitch = clamp(camPitch - (e.clientY - touch.ay) * 0.004, -0.55, 0.25); touch.ax = e.clientX; touch.ay = e.clientY; });
   look.addEventListener('pointerup', () => touch.aid = null); look.addEventListener('pointercancel', () => touch.aid = null);
   const hold = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); touch[k] = 1; AUD.unlock(); }); b.addEventListener('pointerup', () => touch[k] = 0); b.addEventListener('pointercancel', () => touch[k] = 0); };
   hold('tFire', 'fire'); hold('tMg', 'mg');
@@ -2299,22 +2366,22 @@ function readInput() {
   const k = c => keys[c] ? 1 : 0;
   let thr = (k('KeyW') + k('ArrowUp')) - (k('KeyS') + k('ArrowDown')), rud = (k('KeyD') + k('ArrowRight')) - (k('KeyA') + k('ArrowLeft'));
   thr += -touch.y * 1.2; rud += touch.x * 1.2;
-  if (!locked && !IS_TOUCH) { const ex = mx - 0.5; if (Math.abs(ex) > 0.32) camYaw -= Math.sign(ex) * (Math.abs(ex) - 0.32) * 0.09; camPitch = clamp(-(my - 0.5) * 0.5 + 0.04, -0.55, 0.25); }
-  return { thr: clamp(thr, -1, 1), rud: clamp(rud, -1, 1), fire: mouseL || touch.fire || k('KeyF'), mg: mouseR || touch.mg || k('Space') };
+  if (!locked && !IS_TOUCH && !JS.on) { const ex = mx - 0.5; if (Math.abs(ex) > 0.32) camYaw -= Math.sign(ex) * (Math.abs(ex) - 0.32) * 0.09; camPitch = clamp(-(my - 0.5) * 0.5 + 0.04, -0.55, 0.25); }
+  return { thr: clamp(thr, -1, 1), rud: clamp(rud, -1, 1), fire: mouseL || touch.fire || k('KeyF'), mg: mouseR || touch.mg || k('Space'), boost: !!(k('ShiftLeft') || k('ShiftRight') || k('Space') || mouseL || touch.fire) };
 }
 function togglePause() {
   if (state === 'fleet' && !paused) { paused = true; showScreen('pause'); $('fleet').hidden = true; AUD.setPaused(true); return; }
   if (state === 'fleet' && paused) { paused = false; showScreen(null); $('fleet').hidden = false; AUD.setPaused(false); return; } if (state !== 'play' && state !== 'battle' && state !== 'fleet' && !paused) return; paused = !paused; showScreen(paused ? 'pause' : null); if (!paused) { $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; } AUD.setPaused(paused); if (paused && document.pointerLockElement) document.exitPointerLock(); }
 function toggleSound() { SAVE.sound = !SAVE.sound; persist(); AUD.mute(!SAVE.sound); syncButtons(); }
 function syncButtons() { $('bQual').textContent = 'Graphics: ' + (SAVE.quality === 'auto' ? `Auto (${qName})` : SAVE.quality[0].toUpperCase() + SAVE.quality.slice(1)); $('bSnd').textContent = 'Sound: ' + (SAVE.sound ? 'On' : 'Off'); }
-$('bPlay').onclick = () => FL.start(); $('bPatrol').onclick = () => { FL.lastMode = 'patrol'; startGame(); };
+$('bPlay').onclick = () => FL.start(); $('bJet').onclick = () => JS.start(); $('bPatrol').onclick = () => { FL.lastMode = 'patrol'; startGame(); };
 $('bQual').onclick = () => { const o = ['auto', 'low', 'medium', 'high']; SAVE.quality = o[(o.indexOf(SAVE.quality) + 1) % 4]; persist(); qName = pickQuality(); Q = PRESETS[qName]; dynScale = 1; makeTargets(); const wu = waterMesh.material.uniforms; wu.uWaveN.value = Q.waves; wu.uWaveV.value = Q.wavesV; syncButtons(); };
 $('bSnd').onclick = toggleSound;
 { const de = document.documentElement, fs = de.requestFullscreen || de.webkitRequestFullscreen; if (IS_TOUCH && fs && window.self === window.top) { $('bFull').hidden = false; $('bFull').onclick = () => { try { const r = fs.call(de); if (r && r.catch) r.catch(() => { }); screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }; } }
 function rotTip() { if (!IS_TOUCH || innerWidth > innerHeight) return; const t = $('rotTip'); t.hidden = false; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; clearTimeout(rotTip.h); rotTip.h = setTimeout(() => t.hidden = true, 6200); }
-$('pResume').onclick = togglePause; $('pMenu').onclick = () => { paused = false; AUD.setPaused(false); FL.reset(); toTitle(); };
+$('pResume').onclick = togglePause; $('pMenu').onclick = () => { JS.stop(); paused = false; AUD.setPaused(false); FL.reset(); toTitle(); };
 $('oAgain').onclick = () => FL.lastMode === 'fleet' ? FL.start() : startGame(); $('oMenu').onclick = () => { FL.reset(); toTitle(); };
-$('keysHelp').textContent = IS_TOUCH ? 'Left thumb: throttle & steer · drag right side: aim · FIRE: cannon · MG: machine gun' : 'Mouse: aim · Left click: cannon · Right click / Space: machine gun · W/S throttle · A/D steer · wheel: zoom · P pause';
+$('keysHelp').textContent = IS_TOUCH ? 'Left thumb: throttle & steer · drag right side: aim · FIRE: cannon · MG: machine gun · Jet ski: hold BOOST' : 'Mouse: aim · Left click: cannon · Right click / Space: machine gun · W/S throttle · A/D steer · wheel: zoom · P pause · Jet ski: Shift boost · R back to dock';
 
 // ---------------- frame meter (T) + dynamic resolution ----------------
 const GT = (() => {
@@ -2342,17 +2409,19 @@ function updateCamera(dt) {
     camera.up.set(0, 1, 0); camera.lookAt(b.x, b.y + 3, b.z); camera.fov = 48; camera.updateProjectionMatrix(); return;
   }
   if (!locked && IS_TOUCH === false && state !== 'play') camYaw += wrapA(b.h - camYaw) * Math.min(1, dt * 0.5);
-  const dist = 28 * camZoom * (b.alive ? 1 : 1.6), hgt = 13.5 * camZoom;
+  const sk = b.T.L < 6, cs = sk ? 0.4 : 1;
+  if (sk && simT - lookT > 1.2) { camYaw += wrapA(b.h - camYaw) * Math.min(1, dt * 2.6); camPitch += (0.1 - camPitch) * Math.min(1, dt * 2); }
+  const dist = 28 * cs * camZoom * (b.alive ? 1 : 1.6), hgt = (sk ? 4.2 : 13.5) * camZoom;
   const off = new V3(Math.sin(camYaw) * Math.cos(camPitch), 0, Math.cos(camYaw) * Math.cos(camPitch));
   const target = new V3(b.x + off.x * dist, b.y + hgt - Math.sin(camPitch) * dist * 0.9, b.z + off.z * dist);
   if (camInit) { camPos.copy(target); camInit = false; }
-  camPos.lerp(target, 1 - Math.exp(-dt * 10));
-  const wy = waveH(camPos.x, camPos.z, 8); if (camPos.y < wy + 2.2) camPos.y = wy + 2.2;
+  camPos.lerp(target, 1 - Math.exp(-dt * (sk ? 14 : 10)));
+  const wy = waveH(camPos.x, camPos.z, 8); if (camPos.y < wy + (sk ? 1.4 : 2.2)) camPos.y = wy + (sk ? 1.4 : 2.2);
   camera.position.copy(camPos);
-  const look = new V3(b.x - off.x * 80, b.y + 5 + Math.sin(camPitch) * 60, b.z - off.z * 80);
+  const look = new V3(b.x - off.x * 80, b.y + 5 * cs + Math.sin(camPitch) * 60, b.z - off.z * 80);
   camera.up.set(0, 1, 0); camera.lookAt(look);
   if (shake > 0) { camera.rotation.x += (Math.random() - 0.5) * shake * 0.03; camera.rotation.y += (Math.random() - 0.5) * shake * 0.03; shake = Math.max(0, shake - dt * 2); }
-  camera.fov = 58 + clamp(Math.abs(b.u) / b.T.top, 0, 1) * 6; camera.updateProjectionMatrix();
+  camera.fov = 58 + clamp(Math.abs(b.u) / b.T.top, 0, 1.5) * (sk ? 9 : 6); camera.updateProjectionMatrix();
 }
 // what the crosshair is pointing at: an enemy hull, the sea, or the far horizon
 const _ray = new THREE.Raycaster();
@@ -2408,19 +2477,19 @@ function step(dt) {
   if (player || state === 'fleet' || state === 'over') {
     if (state === 'play' || state === 'battle') {
       const inp = readInput();
-      player.thr += (inp.thr - player.thr) * Math.min(1, dt * 1.6); player.rud = inp.rud;
+      player.thr += (inp.thr - player.thr) * Math.min(1, dt * (JS.on ? 3 : 1.6)); player.rud = inp.rud; if (JS.on) JS.input(inp, dt);
       player.aim.copy(window.__GW_AIM ? window.__GW_AIM() : aimPoint());
-      if (player.alive && inp.fire) fireCannon(player, 0);
+      if (player.alive && inp.fire && !JS.on) fireCannon(player, 0);
       if (player.alive && inp.mg) player.vis.mgs.forEach((m, i) => fireMG(player, i));
       // waves
       const left = BOATS.filter(x => !x.isPlayer && x.alive).length;
-      if (state === 'battle') { } else if (left === 0 && player.alive) {
+      if (state === 'battle' || JS.on) { } else if (left === 0 && player.alive) {
         if (waveBreak <= 0) { if (wave > 0) { popMsg(`WAVE ${wave} CLEARED`, true); player.hp = Math.min(player.T.hp, player.hp + player.T.hp * 0.25); for (let k = 0; k < 2; k++) spawnCrate(); } waveBreak = wave > 0 ? 7 : 0.1; }
         waveBreak -= dt; if (waveBreak <= 0.0001 && waveBreak > -1) { waveBreak = -2; spawnWave(); }
       } else waveBreak = 0;
     } else if (state === 'title') { player.rud = Math.sin(simT * 0.15) * 0.25; player.aim.set(player.x + 200, 0, player.z - 300); }
     else if (state === 'over') { overT += dt; if (player) player.thr = 0; }
-    for (const b of BOATS) if (!b.isPlayer) { if (b.ai.idle) { b.thr = 0; b.rud = 0; } else if (b.ai.demo) { b.rud = Math.sin(simT * 0.2 + b.x) * 0.4; if (player) b.aim.set(player.x, player.y + 3, player.z); } else if (state === 'play' || state === 'over' || state === 'battle') aiStep(b, dt); }
+    for (const b of BOATS) if (!b.isPlayer) { if (b.ai.jet) JS.drive(b, dt); else if (b.ai.idle) { b.thr = 0; b.rud = 0; } else if (b.ai.demo) { b.rud = Math.sin(simT * 0.2 + b.x) * 0.4; if (player) b.aim.set(player.x, player.y + 3, player.z); } else if (state === 'play' || state === 'over' || state === 'battle') aiStep(b, dt); }
     acc += dt; let n = 0;
     while (acc >= DT && n < 6) { for (const b of BOATS) boatStep(b, DT); boatCollide(); stepProjectiles(DT); acc -= DT; n++; }
     if (n === 6) acc = 0;
@@ -2429,6 +2498,7 @@ function step(dt) {
       if (player && player.alive && Math.hypot(player.x - c.x, player.z - c.z) < player.T.L * 0.6) { player.hp = Math.min(player.T.hp, player.hp + player.T.hp * 0.35); popMsg('REPAIRED +35%'); AUD.pick(); scene.remove(c.g); CRATES.splice(i, 1); } }
   }
   if (state === 'fleet' || state === 'battle') FL.update(dt);
+  if (JS.on) JS.update(dt);
   for (const b of BOATS) syncBoat(b, dt);
   updateWake(dt); FX.update(dt);
   flash = Math.max(0, flash - dt * 1.4);
@@ -2472,7 +2542,7 @@ function render(dt) {
   postU.uTime.value = simT; postU.uFlash.value = flash; postU.uSpeedFx.value = 0;
   renderer.setRenderTarget(null); renderer.render(postPass.s, fsCam); GT.end();
   prevVP.copy(curVP); frame++;
-  if (state === 'play' || state === 'over' || state === 'battle') updateHUD(dt);
+  if (JS.on) JS.hud(dt); else if (state === 'play' || state === 'over' || state === 'battle') updateHUD(dt);
 }
 
 // ---------------- boot ----------------
@@ -2501,13 +2571,14 @@ async function buildWorld() {
   sunLight.shadow.mapSize.set(Q.shadow, Q.shadow); scene.add(sunLight); scene.add(sunLight.target);
   loadMsg('Launching the boats…'); await nextFrame();
   makeTargets();
+  loadMsg('Building the docks…'); await nextFrame(); JS.init();
 }
 (async function boot() {
   try {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 is needed');
     GT.init(); try { await document.fonts.load('800 100px "GW Display"'); } catch (e) { } await buildWorld(); syncButtons();
     ready = true; toTitle(); $('loading').hidden = true; requestAnimationFrame(tick);
-    window.GW = { FL: () => FL, get player() { return player; }, setState(s) { state = s; }, set player(v) { player = v; }, BOATS, get state() { return state; }, startGame, toTitle, step, render, camera, waveH, islandAt, spawnWave, mkBoat, damage, fireCannon, FX, U, postU, get wave() { return wave; }, get score() { return score; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; }, SHELLS };
+    window.GW = { FL: () => FL, get player() { return player; }, setState(s) { state = s; }, set player(v) { player = v; }, BOATS, get state() { return state; }, startGame, toTitle, step, render, camera, waveH, islandAt, spawnWave, mkBoat, damage, fireCannon, FX, U, postU, get wave() { return wave; }, get score() { return score; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; }, SHELLS, JS: () => JS, get simT() { return simT; } };
   } catch (e) { console.error(e); loadMsg('Sorry — this browser could not start the game (' + e.message + ').'); }
 })();
 
@@ -2822,5 +2893,449 @@ const FL = (() => {
   }
   return { start, reset, update, camera: cam, focus, onSunk, key, lastMode: 'fleet', get phase() { return phase; }, get boards() { return { A, B: Bf }; }, get sectors() { return SEC; }, clickCell, get cine() { return cine; }, get battle() { return battle; }, endContact };
 })();
+
+// ================= JET SKI: the craft, docks, ramps and dock missions =================
+
+// ---- the jet ski model: hull from the shared cage, plus hood, seat, bars, jet nozzle and a rider ----
+function JS_buildSki(parts, add, M, hullMat, supMat, deckY, L, B) {
+  const body = parts.body;
+  parts.ski = true;
+  // fibreglass gelcoat, not painted steel
+  hullMat.roughness = 0.28; hullMat.clearcoat = 0.9; hullMat.clearcoatRoughness = 0.15; hullMat.userData.u.uHullMode.value = 0;
+  supMat.roughness = 0.25; supMat.metalness = 0.15;
+  // rub rail along the gunwale and a colour stripe along the chine
+  { const gun = [], chi = [];
+    for (let i = 0; i <= 18; i++) { const t = 0.02 + i / 18 * 0.95, bow = S01((t - 0.55) / 0.45), b = B / 2 * (t < 0.06 ? 0.93 + t : 1) * (1 - Math.pow(bow, 1.6) * 0.985), dk = deckY * (0.86 + 0.14 * t) + bow * bow * deckY * 0.55, z = (0.5 - t) * L;
+      gun.push(new V3(b * (0.8 + bow * 0.12) + 0.012, dk - 0.05, z)); chi.push(new V3(b + 0.008, dk * 0.32 + 0.03, z)); }
+    for (const [pts, r, m] of [[gun, 0.034, baseMats().dark], [chi, 0.04, supMat]]) for (const sd of [-1, 1]) { const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(p.x * sd, p.y, p.z))); const o = new THREE.Mesh(new THREE.TubeGeometry(c, 60, r, 8, false), m); o.castShadow = true; body.add(o); } }
+  const seatM = JS_mat('seat', () => new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.72, metalness: 0.02 }));
+  const trimM = JS_mat('trim', () => new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5, metalness: 0.3 }));
+  // hood: a swept fairing that rises from the bow to the handlebars
+  const [hv, hf] = SUBD.loft([[-1.62, 0.16, 0.0, 0.12, 0.1, 0.05], [-1.2, 0.42, 0.0, 0.36, 0.22, 0.2], [-0.7, 0.5, 0.0, 0.44, 0.36, 0.3], [-0.38, 0.46, 0.0, 0.4, 0.46, 0.26], [-0.2, 0.3, 0.0, 0.26, 0.44, 0.14]]
+    .map(([z, w, y0, w2, y1, w3]) => ({ z, pts: [[0, y0], [w, y0], [w2, y1 * 0.6], [w3, y1], [0, y1 + 0.03], [-w3, y1], [-w2, y1 * 0.6], [-w, y0]] })));
+  add(gc('skiHood', () => SUBD.geometry(hv, hf, 2)), supMat, 0, deckY - 0.02, 0);
+  // tinted visor and a white stripe
+  add(rboxG(0.5, 0.05, 0.36, 0.02), M.glass, 0, deckY + 0.42, -0.52).rotation.x = -0.55;
+  add(rboxG(0.06, 0.04, 1.1, 0.02), M.white, 0.3, deckY + 0.16, -0.95).rotation.y = 0.06;
+  add(rboxG(0.06, 0.04, 1.1, 0.02), M.white, -0.3, deckY + 0.16, -0.95).rotation.y = -0.06;
+  // saddle and grab strap
+  const [sv, sf] = SUBD.loft([[-0.15, 0.2, 0.0, 0.2, 0.26, 0.16], [0.25, 0.25, 0.0, 0.25, 0.28, 0.2], [0.85, 0.24, 0.0, 0.24, 0.26, 0.19], [1.2, 0.2, 0.0, 0.18, 0.2, 0.13]]
+    .map(([z, w, y0, w2, y1, w3]) => ({ z, pts: [[0, y0], [w, y0], [w2, y1 * 0.7], [w3, y1], [0, y1 + 0.02], [-w3, y1], [-w2, y1 * 0.7], [-w, y0]] })));
+  add(gc('skiSeat', () => SUBD.geometry(sv, sf, 2)), seatM, 0, deckY + 0.02, 0);
+  // footwell mats
+  for (const x of [-1, 1]) add(rboxG(0.22, 0.04, 1.3, 0.02), trimM, x * 0.43, deckY + 0.02, 0.45);
+  // rear deck, tow hook, jet nozzle and ride plate
+  add(rboxG(0.9, 0.08, 0.35, 0.04), trimM, 0, deckY + 0.05, L / 2 - 0.2);
+  add(gc('skiNoz', () => new THREE.CylinderGeometry(0.1, 0.13, 0.32, 16).rotateX(Math.PI / 2)), M.steel, 0, 0.0, L / 2 + 0.06);
+  add(rboxG(0.5, 0.03, 0.5, 0.01), M.steel, 0, -0.22, L / 2 - 0.15);
+  // mirrors
+  for (const x of [-1, 1]) { add(gc('skiMs', () => new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6)), trimM, x * 0.33, deckY + 0.52, -0.42); add(rboxG(0.12, 0.07, 0.02, 0.01), M.glass, x * 0.36, deckY + 0.62, -0.42); }
+  // handlebars on a steering column
+  const bars = new THREE.Group(); bars.position.set(0, deckY + 0.5, -0.3); body.add(bars);
+  add(gc('skiCol', () => new THREE.CylinderGeometry(0.05, 0.06, 0.28, 10)), trimM, 0, 0.0, 0, bars).rotation.x = -0.4;
+  add(gc('skiBar', () => new THREE.CylinderGeometry(0.02, 0.02, 0.78, 10).rotateZ(Math.PI / 2)), M.steel, 0, 0.13, 0.05, bars);
+  for (const x of [-1, 1]) add(gc('skiGrip', () => new THREE.CylinderGeometry(0.032, 0.032, 0.14, 10).rotateZ(Math.PI / 2)), seatM, x * 0.34, 0.13, 0.05, bars);
+  parts.bars = bars;
+  // cargo crate on the rear rack (shown when carrying a delivery)
+  const cargo = new THREE.Group(); cargo.position.set(0, deckY + 0.32, 1.25); body.add(cargo);
+  add(rboxG(0.52, 0.34, 0.42, 0.04), M.orange, 0, 0.0, 0, cargo); add(rboxG(0.54, 0.06, 0.44, 0.02), M.white, 0, 0.08, 0, cargo);
+  cargo.visible = false; parts.cargo = cargo;
+  // rider: wetsuit, life vest, helmet; arms reach the grips, legs in the footwells
+  const skin = JS_mat('skin', () => new THREE.MeshStandardMaterial({ color: 0xc58a62, roughness: 0.6 }));
+  const suit = JS_mat('suit', () => new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.55, metalness: 0.05 }));
+  const vest = JS_mat('vest', () => new THREE.MeshStandardMaterial({ color: 0xe8541c, roughness: 0.65 }));
+  const helm = JS_mat('helm', () => new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.25, clearcoat: 1 }));
+  const rider = new THREE.Group(); rider.position.set(0, deckY + 0.3, 0.42); rider.scale.setScalar(1.12); body.add(rider); parts.rider = rider;
+  const limb = (x0, y0, z0, x1, y1, z1, r, m, p) => { const a = new V3(x0, y0, z0), b = new V3(x1, y1, z1), len = a.distanceTo(b);
+    const o = new THREE.Mesh(gc('limb' + r, () => new THREE.CapsuleGeometry(r, 1, 4, 10)), m); o.scale.set(1, (len) / (1 + 2 * r), 1);
+    o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); o.castShadow = true; (p || rider).add(o); return o; };
+  for (const x of [-1, 1]) { limb(x * 0.13, 0.05, 0.05, x * 0.2, 0.2, -0.38, 0.075, suit); limb(x * 0.2, 0.2, -0.38, x * 0.32, -0.18, -0.25, 0.06, suit); }
+  const torso = new THREE.Group(); torso.position.set(0, 0.12, 0.02); torso.rotation.x = -0.32; rider.add(torso); parts.torso = torso;
+  limb(0, 0, 0, 0, 0.46, 0, 0.15, vest, torso);
+  const head = new THREE.Mesh(gc('skiHead', () => new THREE.SphereGeometry(0.135, 20, 14)), helm); head.position.set(0, 0.72, -0.02); head.castShadow = true; torso.add(head);
+  const visor = new THREE.Mesh(gc('skiVis', () => new THREE.SphereGeometry(0.138, 20, 10, -0.9, 1.8, 1.2, 0.75)), M.glass); visor.position.copy(head.position); visor.rotation.y = Math.PI; torso.add(visor);
+  // arms run from the shoulders to the grips; re-solved every frame so they follow the bars
+  parts.arms = [-1, 1].map(x => ({ x, up: limb(0, 0, 0, 0, 0.3, 0, 0.052, suit, rider), lo: limb(0, 0, 0, 0, 0.3, 0, 0.045, skin, rider) }));
+}
+const JS_MATS = {}; function JS_mat(k, f) { return JS_MATS[k] || (JS_MATS[k] = f()); }
+function JS_syncSki(b, V, dt) {
+  V.bars.rotation.y = -b.rud * 0.38;
+  const lean = clamp(-b.rud * 0.32 - b.r * 0.15, -0.45, 0.45);
+  V.rider.rotation.z += (lean - V.rider.rotation.z) * Math.min(1, dt * 6);
+  V.torso.rotation.x += ((b.air ? -0.1 : -0.32 - clamp(b.u / 40, 0, 0.3)) - V.torso.rotation.x) * Math.min(1, dt * 5);
+  V.cargo.visible = !!b.cargo;
+  // two-bone arms: shoulder in the torso, hand on the grip
+  V.rider.updateMatrixWorld(true); const inv = V.rider.matrixWorld.clone().invert();
+  for (const a of V.arms) {
+    const sh = new V3(a.x * 0.2, 0.4, 0).applyMatrix4(V.torso.matrixWorld).applyMatrix4(inv);
+    const gp = new V3(a.x * 0.34, 0.13, 0.05).applyMatrix4(V.bars.matrixWorld).applyMatrix4(inv);
+    const mid = sh.clone().lerp(gp, 0.5); mid.y -= 0.08; mid.x += a.x * 0.1;
+    const put = (o, p, q) => { const len = p.distanceTo(q); o.scale.y = len / 1.1; o.position.copy(p).add(q).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), q.clone().sub(p).normalize()); };
+    put(a.up, sh, mid); put(a.lo, mid, gp);
+  }
+}
+
+const JS = (() => {
+  const DOCK_DEF = [
+    { isle: 0, name: 'PELICAN WHARF', who: 'Marlo' }, { isle: 1, name: 'SALTMARSH PIER', who: 'Old Ruth' },
+    { isle: 2, name: 'CORAL POINT', who: 'Dez' }, { isle: 3, name: 'LIGHTHOUSE JETTY', who: 'Keeper Ann' }, { isle: 4, name: 'DRIFTWOOD MARINA', who: 'Sully' }];
+  const MS = [
+    { id: 'ice', dock: 0, kind: 'deliver', name: 'ICE RUN', to: 2, pay: 600, line: 'This cooler of bait has to reach <b>Coral Point</b> before the ice melts.' },
+    { id: 'loop', dock: 0, kind: 'race', name: 'ISLAND LOOP', pay: 700, line: 'Lap the island through every <b>ring</b>. Beat the clock and the pot is yours.' },
+    { id: 'thief', dock: 1, kind: 'chase', name: 'STOLEN CATCH', pay: 900, line: 'A punk just took off with my whole catch! Get alongside that <b class="r">boat</b> and tag it.' },
+    { id: 'ramps', dock: 1, kind: 'stunt', name: 'RAMP SHOW', pay: 750, need: 5, line: 'Tourists pay for air. Hit the <b>ramps</b> and give them 5 seconds of it.' },
+    { id: 'swim', dock: 2, kind: 'rescue', name: 'OVERBOARD', pay: 1000, n: 3, line: 'Party boat tipped over. Pick up the three <b>swimmers</b> and bring them here.' },
+    { id: 'reef', dock: 2, kind: 'sprint', name: 'REEF SPRINT', to: 3, pay: 800, line: 'Point to point, Coral to the <b>Lighthouse</b>. Hit every ring.' },
+    { id: 'cargo', dock: 3, kind: 'escape', name: 'HOT CARGO', to: 4, pay: 1400, line: 'A <b>crate</b> is floating off the point. Raiders want it too. Grab it and run for Driftwood.' },
+    { id: 'mail', dock: 3, kind: 'deliver', name: 'NIGHT MAIL', to: 0, pay: 900, line: 'Mailbag for <b>Pelican Wharf</b>. Long way, so use your boost.' },
+    { id: 'smug', dock: 4, kind: 'chase', name: 'SMUGGLER', pay: 1200, fast: true, line: 'That runner owes me. He is quick, so boost and stay on his <b class="r">boat</b>.' },
+    { id: 'tour', dock: 4, kind: 'tour', name: 'GRAND TOUR', pay: 2500, line: 'The big one. <b>Rings</b> around the whole archipelago. Legends only.' }];
+  const DOCKS = [], RAMPS = [], OBJ = [];        // OBJ: mission props to clear
+  let on = false, mode = 'free', M = null, cardT = 0, wipeT = 0, fuel = 1, mapImg = null, mapCtx = null, beaconMat = null, ringMatA, ringMatB, toastT = 0;
+  const SV = () => SAVE.jet || (SAVE.jet = { cash: 0, done: {}, next: {} });
+  const $j = id => document.getElementById(id);
+
+  // ---------- world pieces ----------
+  function woodTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+    for (let i = 0; i < 16; i++) { const t = 0.78 + Math.random() * 0.3; x.fillStyle = `rgb(${118 * t | 0},${86 * t | 0},${58 * t | 0})`; x.fillRect(0, i * 32, 256, 31);
+      for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(${40 + Math.random() * 30 | 0},${28 + Math.random() * 20 | 0},18,${0.05 + Math.random() * 0.12})`; x.fillRect(Math.random() * 256, i * 32 + Math.random() * 30, 20 + Math.random() * 90, 1 + Math.random() * 2); }
+      x.fillStyle = 'rgba(20,14,10,.9)'; x.fillRect(0, i * 32 + 31, 256, 2);
+      x.fillStyle = 'rgba(30,30,32,.8)'; for (const nx of [18, 238]) x.fillRect(nx, i * 32 + 13, 3, 3); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function signTex(name, sub) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#16323a'; x.fillRect(0, 0, 1024, 256); x.strokeStyle = '#e8e4da'; x.lineWidth = 10; x.strokeRect(14, 14, 996, 228);
+    x.fillStyle = '#f2ede0'; x.font = '800 118px "GW Display", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(name, 512, 112);
+    x.fillStyle = '#e8b54a'; x.font = '800 44px "GW Display", sans-serif'; x.fillText(sub, 512, 196);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function beacon(col, r = 3.4, h = 26) {
+    if (!beaconMat) beaconMat = col0 => new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, uCamPos: U.uCamPos, uCol: { value: new THREE.Color(...col0) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying vec2 vU; varying vec3 vW; void main(){ vU=uv; vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'uniform float uTime; uniform vec3 uCol; uniform vec3 uCamPos; varying vec2 vU; varying vec3 vW; void main(){ float a=pow(1.-vU.y,1.6)*(.55+.25*sin(uTime*3.-vU.y*12.))*smoothstep(5.,16.,distance(vW.xz,uCamPos.xz)); gl_FragColor=vec4(uCol*a,a); }' });
+    const g = new THREE.Group(), m = beaconMat(col);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40, 1, true).translate(0, h / 2, 0), m); cyl.renderOrder = 6; g.add(cyl);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.86, r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] * 1.6, col[1] * 1.6, col[2] * 1.6), transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    ring.position.y = 0.25; g.add(ring); g.userData.ring = ring;
+    g.traverse(o => o.frustumCulled = false); scene.add(g); return g;
+  }
+  const YEL = [3.2, 2.3, 0.35], BLU = [0.5, 1.6, 3.4], RED = [3.4, 0.5, 0.35], GRN = [0.6, 3, 0.9];
+  function findDockSite(I) {
+    const base = Math.atan2(-I.x, -I.z);
+    for (let k = 0; k < 40; k++) {
+      const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.16, dx = Math.sin(a), dz = Math.cos(a);
+      let rs = -1, rt = -1;
+      for (let r = I.r * 0.3; r < I.r * 2.4; r += 1.5) { const h = islandAt(I.x + dx * r, I.z + dz * r); if (rs < 0 && h < 0.7) rs = r; if (rs > 0 && h < -3.6) { rt = r; break; } }
+      if (rs < 0 || rt < 0 || rt - rs < 10 || rt - rs > 55) continue;
+      let open = true; for (let r = rt + 15; r < rt + 160; r += 12) if (islandAt(I.x + dx * r, I.z + dz * r) > -6) { open = false; break; }
+      if (!open) continue;
+      return { a, dx, dz, sx: I.x + dx * (rs - 6), sz: I.z + dz * (rs - 6), len: rt - rs + 10 };
+    }
+    return null;
+  }
+  function buildDock(def, i) {
+    const I = ISLES[def.isle], s = findDockSite(I); if (!s) return;
+    const g = new THREE.Group(); g.position.set(s.sx, 0, s.sz); g.rotation.y = Math.atan2(s.dx, s.dz); scene.add(g);
+    const wood = JS_mat('wood', () => new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.86, metalness: 0 }));
+    const dark = JS_mat('pile', () => new THREE.MeshStandardMaterial({ color: 0x3a2c20, roughness: 0.95 }));
+    const DY = 2.3, W = 3.6, Lp = s.len + 6;
+    const deckM = wood.clone(); deckM.map = wood.map.clone(); deckM.map.repeat.set(1, Lp / 8); deckM.map.needsUpdate = true;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(W, 0.24, Lp), deckM); deck.position.set(0, DY, Lp / 2); deck.castShadow = deck.receiveShadow = true; g.add(deck);
+    // T-head at the end where boats tie up
+    const th = new THREE.Mesh(new THREE.BoxGeometry(12, 0.24, 3.4), deckM); th.position.set(0, DY, Lp - 1.7); th.castShadow = th.receiveShadow = true; g.add(th);
+    const piles = []; for (let z = 1; z < Lp; z += 3.4) for (const x of [-W / 2 + 0.2, W / 2 - 0.2]) piles.push([x, z]);
+    for (const x of [-5.8, -3, 3, 5.8]) piles.push([x, Lp - 0.3], [x, Lp - 3.1]);
+    const pg = new THREE.CylinderGeometry(0.17, 0.2, 11, 10).translate(0, -5.5 + DY + 0.4, 0), im = new THREE.InstancedMesh(pg, dark, piles.length), mm = new THREE.Matrix4();
+    piles.forEach(([x, z], k) => { mm.makeTranslation(x, 0, z); im.setMatrixAt(k, mm); }); im.castShadow = true; g.add(im);
+    // bollards, tyre fenders, lamp posts, a shed at the land end, the dock sign
+    for (const x of [-5.4, 5.4]) { const bo = new THREE.Mesh(gc('boll', () => new THREE.CylinderGeometry(0.11, 0.13, 0.35, 10)), baseMats().dark); bo.position.set(x, DY + 0.3, Lp - 0.6); g.add(bo); }
+    const tyre = gc('tyre', () => new THREE.TorusGeometry(0.34, 0.13, 10, 20));
+    for (const x of [-4.5, -1.5, 1.5, 4.5]) { const t = new THREE.Mesh(tyre, baseMats().rubber); t.position.set(x, DY - 0.55, Lp + 0.05); t.castShadow = true; g.add(t); }
+    for (const x of [-5.6, 5.6]) { const p = new THREE.Mesh(gc('lp', () => new THREE.CylinderGeometry(0.06, 0.08, 3.4, 8).translate(0, 1.7, 0)), baseMats().dark); p.position.set(x, DY, Lp - 3); g.add(p);
+      const bl = new THREE.Mesh(gc('lb', () => new THREE.SphereGeometry(0.16, 12, 8)), baseMats().whiteL); bl.position.set(x, DY + 3.45, Lp - 3); g.add(bl); }
+    const sh = new THREE.Mesh(rboxG(4.2, 2.6, 3.4, 0.1), JS_mat('shed', () => new THREE.MeshStandardMaterial({ color: 0x5d7f86, roughness: 0.8 }))); sh.position.set(0, DY + 1.4, 3.2); sh.castShadow = sh.receiveShadow = true; g.add(sh);
+    const rf = new THREE.Mesh(rboxG(4.8, 0.18, 4, 0.05), JS_mat('roof', () => new THREE.MeshStandardMaterial({ color: 0x8a3b2a, roughness: 0.7 }))); rf.position.set(0, DY + 2.85, 3.2); rf.castShadow = true; g.add(rf);
+    for (const x of [-1.6, 1.6]) { const p = new THREE.Mesh(gc('sp', () => new THREE.CylinderGeometry(0.07, 0.07, 3.3, 8).translate(0, 1.65, 0)), dark); p.position.set(x, DY, Lp - 0.4); g.add(p); }
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshStandardMaterial({ map: signTex(def.name, 'JET SKI JOBS · DOCK ' + (i + 1)), roughness: 0.6, side: THREE.DoubleSide }));
+    sign.position.set(0, DY + 2.75, Lp - 0.36); sign.castShadow = true; g.add(sign);
+    g.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    const tipx = s.sx + s.dx * Lp, tipz = s.sz + s.dz * Lp;
+    const d = Object.assign({ i, g, dx: s.dx, dz: s.dz, x0: s.sx, z0: s.sz, Lp, x: tipx + s.dx * 10, z: tipz + s.dz * 10, armed: true }, def);
+    d.bea = beacon(YEL); d.bea.position.set(d.x, 0, d.z);
+    DOCKS.push(d);
+    // two practice ramps out in open water near every dock
+    for (const [off, side] of [[60, 1], [95, -1]]) addRamp(d.x + s.dx * off + s.dz * side * 22, d.z + s.dz * off - s.dx * side * 22, Math.atan2(s.dx, s.dz) + side * 0.5);
+  }
+  function addRamp(x, z, h, temp) {
+    if (islandAt(x, z) > -5) return null;
+    const g = new THREE.Group();
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(7, 0); sh.lineTo(7, 2.1); sh.lineTo(6.6, 2.1); sh.closePath();
+    const geo = gc('ramp', () => { const e = new THREE.ExtrudeGeometry(sh, { depth: 3.4, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }); e.translate(-3.5, 0, -1.7); e.rotateY(Math.PI / 2); return e; });
+    const m = new THREE.Mesh(geo, JS_mat('rampM', () => new THREE.MeshStandardMaterial({ color: 0xf0f0ea, roughness: 0.45 }))); m.castShadow = m.receiveShadow = true; g.add(m);
+    for (const k of [-1, 1]) { const st = new THREE.Mesh(gc('rst', () => new THREE.BoxGeometry(0.42, 0.05, 7.3)), JS_mat('rampS', () => new THREE.MeshStandardMaterial({ color: 0xe8541c, roughness: 0.5 }))); st.position.set(k * 1.25, 1.08, 0); st.rotation.x = Math.atan2(2.1, 7); g.add(st); }
+    const fl = new THREE.Mesh(gc('rfl', () => new THREE.CylinderGeometry(0.45, 0.45, 7.2, 14).rotateX(Math.PI / 2)), baseMats().orange); for (const k of [-1, 1]) { const f2 = fl.clone(); f2.position.set(k * 1.95, 0.1, 0); g.add(f2); }
+    g.traverse(o => o.frustumCulled = false); scene.add(g);
+    const r = { g, x, z, h, temp }; RAMPS.push(r); return r;
+  }
+  function mapImage() {
+    const N = 256, E = 1850, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), id = x.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const h = islandAt((i / N * 2 - 1) * E, (j / N * 2 - 1) * E), k = (j * N + i) * 4; let r, g2, b;
+      if (h > 0) { if (h < 2.5) [r, g2, b] = [214, 196, 150]; else if (h < 18) [r, g2, b] = [92 - h, 128 - h, 70]; else [r, g2, b] = [120, 116, 104]; }
+      else { const d = clamp(-h / 30, 0, 1); [r, g2, b] = [40 + (1 - d) * 70, 92 + (1 - d) * 90, 120 + (1 - d) * 50]; }
+      id.data[k] = r; id.data[k + 1] = g2; id.data[k + 2] = b; id.data[k + 3] = 255;
+    }
+    x.putImageData(id, 0, 0); return { c, E };
+  }
+
+  // ---------- spawning ----------
+  function spawnAt(d) {
+    if (player) { const k = BOATS.indexOf(player); if (k >= 0) BOATS.splice(k, 1); scene.remove(player.vis.root); }
+    player = mkBoat('jetski', d.x + d.dx * 14, d.z + d.dz * 14, Math.atan2(-d.dx, -d.dz) + Math.PI, true, 'A');
+    player.h = Math.atan2(d.dx, d.dz) + Math.PI; player.h = wrapA(Math.atan2(-d.dx, -d.dz)); player.u = 2;
+    camYaw = player.h; camPitch = 0.1; camInit = true; d.armed = false; fuel = 1;
+    GW_setPlayer(player);
+  }
+  function nearestDock(x, z) { let best = DOCKS[0], bd = 1e9; for (const d of DOCKS) { const dd = Math.hypot(d.x - x, d.z - z); if (dd < bd) { bd = dd; best = d; } } return best; }
+  function waterPt(x, z, need = -6) {   // nudge a point outwards until it sits in open water
+    if (islandAt(x, z) < need) return [x, z];
+    for (let r = 10; r < 400; r += 10) for (let a = 0; a < 6.28; a += 0.5) { const px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (islandAt(px, pz) < need) return [px, pz]; }
+    return [x, z];
+  }
+  function ringsLoop(I, n, rr, start) { const out = []; for (let k = 0; k < n; k++) { const a = start + k / n * Math.PI * 2; let r = rr; while (islandAt(I.x + Math.sin(a) * r, I.z + Math.cos(a) * r) > -6 && r < rr + 400) r += 8; out.push([I.x + Math.sin(a) * r, I.z + Math.cos(a) * r]); } return out; }
+  function ringsPath(ax, az, bx, bz) {
+    const d = Math.hypot(bx - ax, bz - az), n = Math.max(3, Math.round(d / 150)), nx = -(bz - az) / d, nz = (bx - ax) / d, out = [];
+    for (let k = 1; k < n; k++) { const t = k / n; let x = ax + (bx - ax) * t, z = az + (bz - az) * t; let o = 0, sgn = 1, tries = 0;
+      while (islandAt(x + nx * o, z + nz * o) > -6 && tries < 80) { tries++; o = sgn * Math.ceil(tries / 2) * 15; sgn = -sgn; } out.push([x + nx * o, z + nz * o]); }
+    out.push([bx, bz]); return out;
+  }
+  function mkRing(x, z) {
+    if (!ringMatA) { ringMatA = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.8, 0.4) }); ringMatB = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.7, 0.2), transparent: true, opacity: 0.5 }); }
+    const m = new THREE.Mesh(gc('ring', () => new THREE.TorusGeometry(6, 0.32, 10, 56)), ringMatB); m.frustumCulled = false; scene.add(m); OBJ.push(m);
+    const fl = []; for (const k of [-1, 1]) { const b = new THREE.Mesh(gc('rbuoy', () => new THREE.CylinderGeometry(0.5, 0.6, 1.4, 12)), baseMats().orange); scene.add(b); OBJ.push(b); fl.push([b, k]); }
+    return { m, x, z, fl };
+  }
+  function mkSwimmer(x, z) {
+    const g = new THREE.Group(), M2 = baseMats();
+    const head = new THREE.Mesh(gc('swH', () => new THREE.SphereGeometry(0.16, 14, 10)), JS_mat('skin', () => new THREE.MeshStandardMaterial({ color: 0xc58a62, roughness: 0.6 }))); head.position.y = 0.32; g.add(head);
+    const vest = new THREE.Mesh(gc('swV', () => new THREE.TorusGeometry(0.26, 0.12, 10, 18).rotateX(Math.PI / 2)), M2.orange); vest.position.y = 0.06; g.add(vest);
+    const arm = new THREE.Mesh(gc('swA', () => new THREE.CapsuleGeometry(0.05, 0.5, 4, 8).translate(0, 0.3, 0)), M2.orange); arm.position.set(0.22, 0.2, 0); g.add(arm); g.userData.arm = arm;
+    scene.add(g); OBJ.push(g); const bea = beacon(BLU, 2.2, 14); OBJ.push(bea); return { g, bea, x, z, got: false };
+  }
+  function mkCrate(x, z) { const g = new THREE.Group(), M2 = baseMats(); const b = new THREE.Mesh(rboxG(1.2, 0.9, 1.2, 0.1), M2.orange); b.castShadow = true; g.add(b); const s2 = new THREE.Mesh(rboxG(1.25, 0.2, 1.25, 0.04), M2.dark); g.add(s2); scene.add(g); OBJ.push(g); return g; }
+  function mkNpc(type, x, z, h, jet) { const e = mkBoat(type, x, z, h, false, 'B'); if (jet) { e.ai.jet = true; } OBJ.push({ boat: e }); return e; }
+
+  // ---------- missions ----------
+  const DID = id => !!SV().done[id];
+  function nextFor(d) { const list = MS.filter(m => m.dock === d.i); const nd = list.find(m => !DID(m.id)); if (nd) return nd; const k = (SV().next[d.i] || 0) % list.length; return list[k]; }
+  function begin(m) {
+    const d = DOCKS[m.dock], P = player; mode = 'run'; M = Object.assign({ t: 0, lim: 0, ri: 0, rings: [], prog: 0, air: 0 }, m, { d });
+    DOCKS.forEach(x => x.bea.visible = false);
+    const tdock = m.to != null ? DOCKS[m.to] : null;
+    if (m.kind === 'deliver') { P.cargo = true; M.dest = tdock; M.lim = Math.round(Math.hypot(tdock.x - P.x, tdock.z - P.z) * 1.35 / 24 + 22); M.obj = `Take the cargo to <b>${tdock.name}</b>.`; }
+    if (m.kind === 'race') { const I = ISLES[d.isle]; M.rings = ringsLoop(I, 10, I.r * 1.45 + 30, Math.atan2(d.x - I.x, d.z - I.z) + 0.35).map(p => mkRing(...p)); M.rings.push(mkRing(d.x + d.dx * 18, d.z + d.dz * 18)); M.lim = Math.round(pathLen(M.rings) / 21 + 14); M.obj = 'Go through the <b>rings</b>.'; }
+    if (m.kind === 'sprint') { M.rings = ringsPath(d.x, d.z, tdock.x, tdock.z).map(p => mkRing(...p)); M.lim = Math.round(pathLen(M.rings) / 23 + 14); M.obj = `Race through the <b>rings</b> to ${tdock.name}.`; }
+    if (m.kind === 'tour') { const pts = []; for (let k = 0; k < 16; k++) { const a = Math.atan2(d.x, d.z) + k / 16 * Math.PI * 2, r = 1080 + 260 * Math.sin(k * 1.7); pts.push(waterPt(Math.sin(a) * r, Math.cos(a) * r, -7)); } pts.push([d.x + d.dx * 20, d.z + d.dz * 20]); M.rings = pts.map(p => mkRing(...p)); M.lim = Math.round(pathLen(M.rings) / 25 + 30); M.obj = 'Grand Tour: go through every <b>ring</b>.'; }
+    if (m.kind === 'chase') { const [x, z] = waterPt(d.x + d.dx * 140 + d.dz * 40, d.z + d.dz * 140 - d.dx * 40, -8); const e = mkNpc('raider', x, z, Math.atan2(-d.dx, -d.dz) + Math.PI, true); e.u = 12; e.T = Object.assign({}, e.T, m.fast ? { top: 33, thrust: 78000 * 1.7 } : { top: 25.5 }); e.hp = e.T.hp = 400;
+      const I = ISLES[d.isle]; e.ai.path = ringsLoop(I, 12, I.r * 1.9 + 60, Math.atan2(x - I.x, z - I.z) + 0.4); if (Math.random() < 0.5) e.ai.path.reverse(); e.ai.pi = 0; e.ai.thr = 1;
+      M.thief = e; M.lim = 120; M.obj = 'Catch the <b class="r">thief</b>. Stay right next to him to tag the boat.'; }
+    if (m.kind === 'stunt') { M.lim = 75; for (let k = 0; k < 3; k++) { const r = addRamp(d.x + d.dx * (150 + k * 55) + d.dz * (k - 1) * 30, d.z + d.dz * (150 + k * 55) - d.dx * (k - 1) * 30, Math.atan2(d.dx, d.dz) + Math.PI + (k - 1) * 0.3, true); if (r) OBJ.push({ ramp: r }); } M.obj = `Jump off the <b>ramps</b>. Get ${m.need} seconds of air.`; }
+    if (m.kind === 'rescue') { M.sw = []; for (let k = 0; k < m.n; k++) { const a = Math.atan2(d.dx, d.dz) + (k - 1) * 0.9, r = 180 + k * 70; const [x, z] = waterPt(d.x + Math.sin(a) * r, d.z + Math.cos(a) * r, -5); M.sw.push(mkSwimmer(x, z)); } M.lim = 150; M.obj = 'Pick up the <b class="bl">swimmers</b>.'; }
+    if (m.kind === 'escape') { const [x, z] = waterPt(d.x + d.dx * 320, d.z + d.dz * 320, -8); M.crate = { g: mkCrate(x, z), x, z }; M.bea = beacon(GRN, 3, 18); OBJ.push(M.bea); M.dest = tdock; M.obj = 'Grab the <b class="g">crate</b>.'; }
+    card(m.name, `<span class="who">${d.who}:</span> ${m.line}`, 3.4, 'intro');
+    subtitle(M.obj); AUD.horn();
+  }
+  const pathLen = rs => { let s = 0, px = player.x, pz = player.z; for (const r of rs) { s += Math.hypot(r.x - px, r.z - pz); px = r.x; pz = r.z; } return s; };
+  function finish(ok, why) {
+    if (mode !== 'run') return;
+    const m = M; mode = 'free';
+    if (ok) { const first = !DID(m.id), pay = first ? m.pay : Math.round(m.pay * 0.5); SV().cash += pay; SV().done[m.id] = 1; SV().next[m.dock] = (SV().next[m.dock] || 0) + 1; persist();
+      card('MISSION COMPLETE', `<span class="cash">+$${fmt(pay)}</span>${first ? '' : ' <span class="dim">replay</span>'}`, 4, 'pass'); AUD.pick(); setTimeout(() => AUD.horn(), 300);
+      if (player) player.hp = player.T.hp;
+      const left = MS.filter(x => !DID(x.id)).length; setTimeout(() => { if (mode === 'free' && on) subtitle(left ? `${left} job${left > 1 ? 's' : ''} left. Ride into a <b>yellow marker</b> at any dock.` : 'Every job done. Replays pay half. Keep riding!'); }, 4200);
+    } else { card('MISSION FAILED', why || '', 3.6, 'fail'); setTimeout(() => { if (mode === 'free' && on) subtitle('Ride into a <b>yellow marker</b> to try again.'); }, 3800); }
+    cleanup(); if (player) player.cargo = false;
+    DOCKS.forEach(x => { x.bea.visible = true; x.armed = Math.hypot(x.x - player.x, x.z - player.z) > 16; });
+    M = null;
+  }
+  function cleanup() {
+    for (const o of OBJ) {
+      if (o.boat) { const k = BOATS.indexOf(o.boat); if (k >= 0) BOATS.splice(k, 1); scene.remove(o.boat.vis.root); }
+      else if (o.ramp) { const k = RAMPS.indexOf(o.ramp); if (k >= 0) RAMPS.splice(k, 1); scene.remove(o.ramp.g); }
+      else scene.remove(o);
+    }
+    OBJ.length = 0;
+  }
+  function card(h, p, t, cls) { const c = $j('jcard'); c.querySelector('h2').textContent = h; c.querySelector('p').innerHTML = p; c.className = 'show ' + cls; cardT = t; $j('jhud').classList.add('cine'); }
+  function subtitle(t) { $j('jobj').innerHTML = t; $j('jobj').classList.add('show'); }
+  function toast(t) { const e = $j('jtoast'); e.innerHTML = t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
+
+  function runMission(dt) {
+    const m = M, P = player; m.t += dt;
+    if (m.lim && m.t > m.lim && cardT <= 0.5) return finish(false, 'You ran out of time.');
+    if (m.kind === 'deliver' || (m.kind === 'escape' && m.got) || (m.kind === 'rescue' && m.sw.every(s => s.got))) {
+      const D = m.dest || m.d; setTarget(D.x, D.z, YEL, D.name);
+      if (!m.destBea) { m.destBea = beacon(YEL); m.destBea.position.set(D.x, 0, D.z); OBJ.push(m.destBea); }
+      if (Math.hypot(P.x - D.x, P.z - D.z) < 8) { if (m.destBea) m.destBea.visible = false; return finish(true); }
+    }
+    if (m.rings.length) {
+      const r = m.rings[m.ri]; if (!r) return finish(true);
+      m.rings.forEach((q, k) => { q.m.material = k === m.ri ? ringMatA : ringMatB; q.m.visible = k >= m.ri && k < m.ri + 3; q.fl.forEach(([b, s]) => b.visible = q.m.visible); });
+      setTarget(r.x, r.z, YEL, `RING ${m.ri + 1}/${m.rings.length}`);
+      if (Math.hypot(P.x - r.x, P.z - r.z) < 8.5) { m.ri++; AUD.ping(new V3(P.x, P.y, P.z)); fuel = Math.min(1, fuel + 0.08); $j('jprog').textContent = `${m.ri} / ${m.rings.length}`; if (m.ri >= m.rings.length) return finish(true); }
+      else $j('jprog').textContent = `${m.ri} / ${m.rings.length}`;
+    }
+    if (m.kind === 'chase') {
+      const e = m.thief, d = Math.hypot(P.x - e.x, P.z - e.z); setTarget(e.x, e.z, RED, 'THIEF');
+      if (d < 15) { m.prog += dt / 3; $j('jtag').classList.add('on'); if (m.prog >= 1) { e.ai.thr = 0; return finish(true); } } else { m.prog = Math.max(0, m.prog - dt * 0.08); $j('jtag').classList.remove('on'); }
+      $j('jtag').firstChild.style.width = (m.prog * 100) + '%';
+      $j('jprog').textContent = d < 15 ? 'TAGGING…' : Math.round(d) + ' m';
+      if (d > 520 && m.t > 5) return finish(false, 'The thief got away.');
+    }
+    if (m.kind === 'stunt') { const pr = Math.min(1, m.air / m.need); $j('jprog').textContent = `AIR ${m.air.toFixed(1)} / ${m.need}s`; const r = nearestRamp(P); if (r) setTarget(r.x, r.z, YEL, 'RAMP'); if (pr >= 1) return finish(true); }
+    if (m.kind === 'rescue') {
+      let tg = null, bd = 1e9; for (const s of m.sw) { if (s.got) continue; const y = waveH(s.x, s.z); s.g.position.set(s.x, y, s.z); s.bea.position.set(s.x, y, s.z); s.g.userData.arm.rotation.z = Math.sin(simT * 6 + s.x) * 0.6 - 0.3; const d = Math.hypot(P.x - s.x, P.z - s.z); if (d < bd) { bd = d; tg = s; }
+        if (d < 5.5) { s.got = true; scene.remove(s.g); scene.remove(s.bea); AUD.pick(); toast(`Swimmer picked up · ${m.sw.filter(q => q.got).length}/${m.n}`); if (m.sw.every(q => q.got)) subtitle(`Bring them back to <b>${m.d.name}</b>.`); } }
+      if (tg) setTarget(tg.x, tg.z, BLU, 'SWIMMER'); $j('jprog').textContent = `${m.sw.filter(q => q.got).length} / ${m.n}`;
+    }
+    if (m.kind === 'escape') {
+      if (!m.got) { const c = m.crate, y = waveH(c.x, c.z); c.g.position.set(c.x, y + 0.2, c.z); c.g.rotation.y += dt * 0.5; m.bea.position.set(c.x, y, c.z); setTarget(c.x, c.z, GRN, 'CRATE');
+        if (Math.hypot(P.x - c.x, P.z - c.z) < 6) { m.got = true; P.cargo = true; scene.remove(c.g); scene.remove(m.bea); AUD.pick(); m.lim = Math.round(m.t + Math.hypot(m.dest.x - P.x, m.dest.z - P.z) * 1.4 / 22 + 25);
+          subtitle(`Raiders! Get the crate to <b>${m.dest.name}</b>.`); for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28; const [x, z] = waterPt(P.x + Math.sin(a) * 480, P.z + Math.cos(a) * 480, -10); const e = mkNpc('raider', x, z, Math.atan2(x - P.x, z - P.z), false); e.u = 16; } AUD.horn(); } }
+      $j('jprog').textContent = m.got ? `${BOATS.filter(b => !b.isPlayer && b.alive).length} RAIDERS` : '';
+    }
+    const left = m.lim ? Math.max(0, m.lim - m.t) : 0; $j('jtime').hidden = !m.lim; $j('jtime').textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`; $j('jtime').classList.toggle('low', left < 10);
+  }
+  function nearestRamp(P) { let best = null, bd = 1e9; const f = fwdOf(P.h); for (const r of RAMPS) { const dx = r.x - P.x, dz = r.z - P.z, d = Math.hypot(dx, dz); const s = d * (dx * f.x + dz * f.z > 0 ? 1 : 2.5); if (s < bd) { bd = s; best = r; } } return best; }
+  let tgt = null; function setTarget(x, z, col, label) { tgt = { x, z, col, label }; }
+
+  // ---------- public ----------
+  return {
+    _begin(id) { begin(MS.find(x => x.id === id)); }, get cash() { return SV().cash; },
+    get on() { return on; }, get mode() { return mode; }, DOCKS, RAMPS, get M() { return M; }, get fuel() { return fuel; }, set fuel(v) { fuel = v; },
+    init() { DOCK_DEF.forEach((d, i) => buildDock(d, i)); mapImg = mapImage(); DOCKS.forEach(d => d.bea.visible = false); RAMPS.forEach(r => r.g.visible = false); },
+    start() {
+      clearBoats(); FX.clear(); WAKE.forEach(w => w.w = 0);
+      on = true; mode = 'free'; M = null; tgt = null;
+      DOCKS.forEach(d => { d.bea.visible = true; d.armed = true; }); RAMPS.forEach(r => r.g.visible = true);
+      spawnAt(DOCKS[0]); GW_setState('play');
+      showScreen(null); $('hud').hidden = true; $j('jhud').hidden = false; document.body.classList.add('jet'); $('touch').hidden = !IS_TOUCH; $('tFire').textContent = 'BOOST';
+      AUD.start(); rotTip();
+      card('JET SKI JOBS', 'Ride into a <span class="y">yellow marker</span> at a dock to start a job.', 3.2, 'intro');
+      subtitle(`Head for the <b>yellow marker</b>. Five docks, ten jobs. Cash: $${fmt(SV().cash)}`);
+    },
+    stop() { if (!on) return; finishSilently(); on = false; $j('jhud').hidden = true; document.body.classList.remove('jet'); $('tFire').textContent = 'FIRE'; DOCKS.forEach(d => d.bea.visible = false); RAMPS.forEach(r => r.g.visible = false); },
+    clear() { if (M) { cleanup(); M = null; mode = 'free'; } },
+    input(inp, dt) {
+      const P = player; if (!P || !P.alive) return;
+      const want = inp.boost && fuel > 0.02 && P.thr > 0.2 && !P.air;
+      P.boost = want ? Math.min(1, (P.boost || 0) + dt * 4) : Math.max(0, (P.boost || 0) - dt * 3);
+      fuel = want ? Math.max(0, fuel - dt * 0.2) : Math.min(1, fuel + dt * 0.035);
+    },
+    key(c) { if (c === 'KeyR') { if (mode === 'run') finish(false, 'You reset the jet ski.'); spawnAt(nearestDock(player.x, player.z)); } },
+    land(b, yT) {
+      const imp = -b.vy, air = b.airT || 0; b.air = false; b.y = yT; b.vy = -imp * 0.12; b.pr = 0;
+      const f = fwdOf(b.h), p = new V3(b.x, yT, b.z);
+      FX.spray(p, f.clone().multiplyScalar(b.u * 0.3).add(new V3(0, 2, 0)), 26 + imp * 3 | 0, 0.8, 1.4); FX.mist(p, new V3(), 6, 1.4);
+      if (b.isPlayer || camDist(b) < 200) AUD.slam(Math.min(1, imp / 7), b);
+      b.u *= imp > 7 ? 0.82 : 0.94; b.wet = 1;
+      if (b.isPlayer) {
+        shake = Math.max(shake, Math.min(0.6, imp / 18));
+        const bad = (Math.abs(b.roll) > 0.75 || b.pitch < -0.45) && imp > 5;
+        if (bad) { damage(b, 14 + imp * 2, null); b.u *= 0.4; toast('<span class="r">Bad landing!</span>'); }
+        else if (air > 0.35) { fuel = Math.min(1, fuel + air * 0.22); toast(`AIR <b>${air.toFixed(1)}s</b>${air > 1.6 ? ' · Huge!' : ''}`); if (M && M.kind === 'stunt') M.air += air; }
+      }
+      b.airT = 0;
+    },
+    onSunk(b) {
+      if (!b.isPlayer) return true;
+      if (mode === 'run') finish(false, 'You wrecked the jet ski.');
+      wipeT = 3.2; card('WIPED OUT', M === null && mode === 'free' ? 'Back to the nearest dock…' : '', 3, 'fail');
+      return true;
+    },
+    drive(b, dt) {        // mission boats with a route: follow the loop, swerve when chased
+      if (!b.alive) return; const A = b.ai, P = player, path = A.path; if (!path) { b.thr = 0; return; }
+      let [tx, tz] = path[A.pi % path.length]; if (Math.hypot(tx - b.x, tz - b.z) < 45) A.pi++;
+      [tx, tz] = path[A.pi % path.length];
+      const f = fwdOf(b.h); let hd = Math.atan2(-(tx - b.x), -(tz - b.z));
+      const dP = P ? Math.hypot(P.x - b.x, P.z - b.z) : 999; if (dP < 60) hd += Math.sin(simT * 1.3 + b.x * 0.01) * 0.6;
+      for (const la of [40, 90]) if (islandAt(b.x + f.x * la, b.z + f.z * la) > -3) { hd = b.h + (A.side || 1) * 1.2; break; }
+      const dh = wrapA(hd - b.h); b.rud = clamp(-dh * 2.4, -1, 1); b.thr = (A.thr ?? 1) * (Math.abs(dh) > 1.4 ? 0.6 : 1) * (dP > 380 ? 0.75 : 1);
+    },
+    update(dt) {
+      const P = player; if (!P) return;
+      cardT = Math.max(0, cardT - dt); if (cardT <= 0) { $j('jcard').className = ''; $j('jhud').classList.remove('cine'); }
+      if (wipeT > 0) { wipeT -= dt; if (wipeT <= 0) { spawnAt(nearestDock(P.x, P.z)); subtitle('Ride into a <b>yellow marker</b> to start a job.'); } return; }
+      // floating props ride the swell
+      for (const d of DOCKS) { if (!d.bea.visible) continue; d.bea.position.y = waveH(d.x, d.z); d.bea.userData.ring.scale.setScalar(1 + Math.sin(simT * 3) * 0.04); }
+      for (const r of RAMPS) { if (!r.g.visible) continue; const y = waveH(r.x, r.z); r.g.position.set(r.x, y - 0.35, r.z); r.g.rotation.set(0, r.h, 0); }
+      if (M) for (const q of M.rings) { const y = waveH(q.x, q.z); q.m.position.set(q.x, y + 6.2, q.z); const nx = M.rings[M.rings.indexOf(q) + 1]; q.m.rotation.y = nx ? Math.atan2(nx.x - q.x, nx.z - q.z) : Math.atan2(q.x - P.x, q.z - P.z); q.fl.forEach(([b, s]) => { b.position.set(q.x + Math.cos(q.m.rotation.y) * 6.6 * s, y + 0.2, q.z - Math.sin(q.m.rotation.y) * 6.6 * s); }); }
+      // ramps launch the jet ski
+      if (P.alive && !P.air && P.u > 7) for (const r of RAMPS) { if (!r.g.visible) continue; const dx = P.x - r.x, dz = P.z - r.z; if (dx * dx + dz * dz > 30) continue;
+        const fx = -Math.sin(r.h), fz = -Math.cos(r.h), lz = dx * fx + dz * fz, lx = dx * -fz + dz * fx, al = Math.cos(wrapA(P.h - r.h));
+        if (Math.abs(lx) < 2.1 && lz > -3.6 && lz < 3.8 && al > 0.55) { P.air = true; P.airT = 0; P.vy = P.u * 0.33 + 2; P.y = waveH(r.x, r.z) + 1.6; P.pitch = 0.3; P.pr = 0; FX.spray(new V3(P.x, P.y - 1, P.z), new V3(0, 3, 0), 20, 1); } }
+      // piers are solid
+      for (const b of [P, ...(M && M.thief ? [M.thief] : [])]) for (const d of DOCKS) { const dx = b.x - d.x0, dz = b.z - d.z0, lz = dx * d.dx + dz * d.dz, lx = dx * d.dz - dz * d.dx;
+        const hw = lz > d.Lp - 3.6 ? 6.6 : 2.3; if (lz > -2 && lz < d.Lp + 0.6 && Math.abs(lx) < hw) { const out = hw - Math.abs(lx), endOut = d.Lp + 0.6 - lz;
+          if (endOut < out) { b.x += d.dx * endOut; b.z += d.dz * endOut; } else { const s = Math.sign(lx) || 1; b.x += d.dz * s * out; b.z -= d.dx * s * out; }
+          if (b.u > 8) { damage(b, b.u * 0.5, null); AUD.slam(0.6, b); } b.u *= 0.5; } }
+      // rooster tail behind the jet and boost flames of spray
+      if (P.alive && !P.air && P.u > 4 && !window.__GW_NOFX) { const f = fwdOf(P.h), sp = new V3(P.x, P.y + 0.1, P.z).addScaledVector(f, -P.T.L * 0.55);
+        if (Math.random() < dt * (10 + P.u * 1.6)) FX.spray(sp, f.clone().multiplyScalar(-P.u * 0.25).add(new V3(0, 2.6 + P.u * 0.16 + (P.boost || 0) * 3, 0)), 2 + ((P.boost || 0) * 3 | 0), 0.45, 1.3);
+        if ((P.boost || 0) > 0.3 && Math.random() < dt * 20) FX.mist(sp, f.clone().multiplyScalar(-6), 1, 0.9); }
+      // free roam: ride into a dock marker to start that dock's job
+      if (mode === 'free') {
+        tgt = null; let best = null, bd = 1e9; for (const d of DOCKS) { const dd = Math.hypot(P.x - d.x, P.z - d.z); if (dd > 20) d.armed = true; if (dd < bd) { bd = dd; best = d; } }
+        if (best) setTarget(best.x, best.z, YEL, `${best.name} · ${nextFor(best).name}`);
+        if (best && bd < 6.5 && best.armed && P.alive && cardT < 1.5) { best.armed = false; begin(nextFor(best)); }
+        $j('jtime').hidden = true; $j('jprog').textContent = ''; $j('jtag').classList.remove('on');
+      } else if (mode === 'run' && P.alive) runMission(dt);
+    },
+    hud(dt) {
+      const P = player; if (!P) return; $('hud').hidden = true;
+      $j('jcash').textContent = '$' + fmt(SV().cash);
+      $j('jspd').firstChild.textContent = Math.round(Math.abs(P.u) * 3.6);
+      $j('jboost').style.width = (fuel * 100) + '%'; $j('jboost').parentNode.classList.toggle('on', (P.boost || 0) > 0.3);
+      $j('jhp').style.width = (P.hp / P.T.hp * 100) + '%'; $j('jhp').style.background = P.hp < 35 ? '#ff5a36' : '#7be08a';
+      $j('jmname').textContent = M ? M.name : '';
+      // screen marker toward the current target
+      const mk = $j('jmk');
+      if (tgt && P.alive) {
+        const p = new V3(tgt.x, waveH(tgt.x, tgt.z) + 9, tgt.z).project(camera), d = Math.hypot(tgt.x - P.x, tgt.z - P.z);
+        const vis = p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.9; let x = (p.x * 0.5 + 0.5) * innerWidth, y = (-p.y * 0.5 + 0.5) * innerHeight;
+        if (!vis) { let vx = p.x, vy = p.y; if (p.z > 1) { vx = -vx; vy = -vy; } const a = Math.atan2(-vy, vx), r = Math.min(innerWidth, innerHeight) * 0.4; x = innerWidth / 2 + Math.cos(a) * r; y = innerHeight / 2 + Math.sin(a) * r; mk.firstChild.style.transform = `rotate(${a}rad)`; }
+        mk.className = (vis ? '' : 'off ') + (tgt.col === RED ? 'r' : tgt.col === BLU ? 'bl' : tgt.col === GRN ? 'g' : 'y');
+        mk.style.left = x + 'px'; mk.style.top = y + 'px'; mk.style.display = 'block';
+        mk.lastChild.textContent = (d > 60 ? tgt.label + ' · ' : '') + (d > 999 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m');
+      } else mk.style.display = 'none';
+      drawMap(P);
+    }
+  };
+  function finishSilently() { cleanup(); M = null; mode = 'free'; ['jcard', 'jobj'].forEach(id => $j(id).className = ''); }
+  function drawMap(P) {
+    const cv = $j('jmap'); if (!cv) return; const S = cv.clientWidth * Math.min(2, devicePixelRatio || 1) | 0; if (!S) return;
+    if (cv.width !== S) { cv.width = cv.height = S; mapCtx = cv.getContext('2d'); }
+    const x = mapCtx, VR = 520, k = S / (2 * VR), th = -Math.PI / 2 - Math.atan2(-Math.cos(camYaw), -Math.sin(camYaw)), c = Math.cos(th), s = Math.sin(th);
+    const W2S = (wx, wz) => { const dx = wx - P.x, dz = wz - P.z; return [(dx * c - dz * s) * k + S / 2, (dx * s + dz * c) * k + S / 2]; };
+    x.save(); x.clearRect(0, 0, S, S); x.translate(S / 2, S / 2); x.rotate(th); x.scale(k, k); x.translate(-P.x, -P.z);
+    x.imageSmoothingEnabled = true; x.drawImage(mapImg.c, -mapImg.E, -mapImg.E, mapImg.E * 2, mapImg.E * 2); x.restore();
+    const dot = (wx, wz, col, r, clampE) => { let [sx, sy] = W2S(wx, wz); const dx = sx - S / 2, dy = sy - S / 2, dd = Math.hypot(dx, dy), R = S / 2 - r - 3; if (dd > R) { if (!clampE) return; sx = S / 2 + dx / dd * R; sy = S / 2 + dy / dd * R; } x.fillStyle = col; x.beginPath(); x.arc(sx, sy, r, 0, 6.283); x.fill(); x.lineWidth = Math.max(1, S / 120); x.strokeStyle = 'rgba(0,0,0,.6)'; x.stroke(); return [sx, sy]; };
+    const u = S / 100;
+    for (const r of RAMPS) if (r.g.visible) dot(r.x, r.z, '#ff8a3d', u * 1.2);
+    for (const d of DOCKS) { const p = dot(d.x, d.z, d.bea.visible ? '#ffd23f' : '#c9c3b2', u * 2.6, d.bea.visible); if (p && d.bea.visible) { x.fillStyle = '#1b1b1b'; x.font = `800 ${u * 3}px "GW Display",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(d.i + 1), p[0], p[1] + u * 0.2); } }
+    if (M) { for (const q of M.rings.slice(M.ri, M.ri + 3)) dot(q.x, q.z, q === M.rings[M.ri] ? '#ffd23f' : 'rgba(255,210,63,.5)', u * 1.7, q === M.rings[M.ri]); }
+    for (const b of BOATS) if (!b.isPlayer && b.alive) dot(b.x, b.z, '#ff4a3a', u * 1.8, M && b === M.thief);
+    if (M && M.sw) for (const sw of M.sw) if (!sw.got) dot(sw.x, sw.z, '#5ab8ff', u * 1.7, true);
+    if (tgt) { const [tx, ty] = W2S(tgt.x, tgt.z); x.strokeStyle = 'rgba(255,214,70,.55)'; x.lineWidth = u * 0.8; x.setLineDash([u * 2, u * 1.6]); x.beginPath(); x.moveTo(S / 2, S / 2); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]); dot(tgt.x, tgt.z, tgt.col === RED ? '#ff4a3a' : tgt.col === BLU ? '#5ab8ff' : tgt.col === GRN ? '#59e07a' : '#ffd23f', u * 2.2, true); }
+    // the player: an arrow pointing along the heading
+    const fx = -Math.sin(P.h), fz = -Math.cos(P.h), ha = Math.atan2(fx * s + fz * c, fx * c - fz * s); x.save(); x.translate(S / 2, S / 2); x.rotate(ha + Math.PI / 2);
+    x.fillStyle = '#fff'; x.strokeStyle = '#111'; x.lineWidth = u * 0.6; x.beginPath(); x.moveTo(0, -u * 3.6); x.lineTo(u * 2.4, u * 2.6); x.lineTo(0, u * 1.3); x.lineTo(-u * 2.4, u * 2.6); x.closePath(); x.fill(); x.stroke(); x.restore();
+    const Rn = cv.clientWidth / 2 - 9; $j('jN').style.left = (cv.clientWidth / 2 + s * Rn) + 'px'; $j('jN').style.top = (cv.clientWidth / 2 - c * Rn) + 'px';
+  }
+})();
+function GW_setPlayer(p) { player = p; }
+function GW_setState(s) { state = s; paused = false; }
 </script>
 <a id="g1home" href="../index.html" aria-label="All offline games" style="position:fixed;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:46px;border-radius:0 12px 12px 0;margin-left:-8px;background:rgba(10,14,20,.55);color:#fff;font:700 16px/46px system-ui,sans-serif;text-align:center;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.7">‹</a></body></html>
