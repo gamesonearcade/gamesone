@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Gunwake</title>
 <meta name="claude:search" content="Gunwake is a realistic 3D naval combat game in the browser. You command an armed patrol boat on a rolling evening ocean, aiming a deck cannon and twin machine guns at waves of raider boats, gunboats and a corvette among rocky islands, with real waves, reflections, spray, foam wakes and explosions.">
 <style>
@@ -94,7 +95,52 @@ button.small{font-size:11px;padding:8px 12px}
 #fleet.ph-battle .fl-boards{top:70px}
 #fleet:not(.open) #flMsg{max-width:calc(100vw - 2*min(24vmin,170px) - 80px);font-size:12px}
 #fleet.ph-wait #boardE{pointer-events:none;opacity:.75}
-@media (max-width:700px){#fleet.open .fl-boards{flex-direction:column}#fleet.open .fgrid{width:min(78vw,46vh)}#fleet.open .fgrid.small{width:min(46vw,26vh)}}
+
+/* ---------- phones ---------- */
+#rotTip{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;background:rgba(5,8,12,.78);border:1px solid rgba(242,239,232,.25);padding:8px 14px;border-radius:999px;font-size:11px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;animation:tipf 6s forwards}
+#rotTip b{display:inline-block;margin-right:6px;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}@keyframes tipf{0%,85%{opacity:1}100%{opacity:0}}
+.tl{left:calc(22px + env(safe-area-inset-left));top:calc(18px + env(safe-area-inset-top))}
+.bl{left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
+#fleet{padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+@media (pointer:coarse){
+  button{min-height:42px}button.small{min-height:38px}
+  .fc{cursor:pointer}
+  #touch #tFire{right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}
+  #touch #tMg{right:calc(128px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+  #touch #tPause{right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
+}
+/* upright phone */
+@media (max-width:600px) and (orientation:portrait){
+  h1{font-size:19vw}
+  #fleet:not(.open) .fgrid{width:31vw}#fleet:not(.open) .fgrid.small{width:21vw}
+  #fleet:not(.open) #flMsg{max-width:calc(100vw - 31vw - 44px);font-size:11px;text-align:left;align-self:flex-start;line-height:1.45}
+  #fleet:not(.open) .fl-top{align-items:flex-start}
+  #flMapBtn{top:calc(env(safe-area-inset-top) + 12px + 31vw + 21vw + 58px)}
+  #fleet.open .fl-boards{flex-direction:column;gap:10px;padding:96px 0 150px}
+  #fleet.open .fgrid{width:min(88vw,50vh)}#fleet.open .fgrid.small{width:min(56vw,30vh)}
+  #fleet.open .fl-list{display:none}#fleet.open .fl-side,#fleet.open .fl-side:last-child{align-items:center}
+  #fleet.open .fl-side:last-child{order:-1}
+  #fleet.open #flMsg{font-size:12px}
+  .fl-bar{gap:6px}.fl-bar button.big{min-width:0;width:100%;font-size:20px;padding:12px}
+  #flPlace{width:100%}
+  .bl{gap:12px}.hpbar{width:30vw}.heat{width:24vw}
+  #touch #tMg{right:calc(34px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));width:66px;height:66px}
+  #touch #tFire{width:88px;height:88px}
+  .tl{gap:18px}.val{font-size:26px}
+  #msg{font-size:18px}#msg.big{font-size:28px}
+}
+/* sideways phone */
+@media (max-height:500px){
+  h1{font-size:min(15vh,110px)}#title{padding:4vh 20px 3vh}.sub{font-size:11px;margin-top:4px}button.big{font-size:19px;padding:10px 26px;min-width:200px}.menu{gap:7px}
+  #fleet.open .fl-boards{gap:5vw;padding:46px 0 52px}
+  #fleet.open .fgrid{width:min(66vh,44vw)}#fleet.open .fgrid.small{width:min(48vh,30vw)}
+  #fleet.open .fl-list{display:none}
+  #flMsg{font-size:11px;padding:6px 12px}
+  .fl-bar button.big{font-size:17px;padding:8px 22px;min-width:0}
+  #fleet.open .fl-bar{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom))}
+  .panel{padding:16px 24px;gap:8px}.panel h2{font-size:30px}#oScore{font-size:44px}
+}
 #stick{position:absolute;left:0;top:0;bottom:0;width:45%;pointer-events:auto}
 #look{position:absolute;right:0;top:0;bottom:0;width:55%;pointer-events:auto}
 #knob{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid rgba(242,239,232,.55);background:rgba(242,239,232,.08);display:none;pointer-events:none}#knob.on{display:block}
@@ -108,7 +154,7 @@ button.small{font-size:11px;padding:8px 12px}
 <div id="title" class="scr" hidden>
   <div><h1>GUNWAKE</h1><div class="sub">Naval combat at sunset</div></div>
   <div class="menu"><button class="big" id="bPlay">Fleet battle</button><button id="bPatrol">Patrol · endless waves</button><div id="tBest" class="hint"></div>
-    <div class="row"><button class="small" id="bQual"></button><button class="small" id="bSnd"></button></div><div class="hint" id="keysHelp"></div></div>
+    <div class="row"><button class="small" id="bQual"></button><button class="small" id="bSnd"></button><button class="small" id="bFull" hidden>⛶ Full screen</button></div><div class="hint" id="keysHelp"></div></div>
 </div>
 <div id="pause" class="scr" hidden><div class="panel"><h2>PAUSED</h2><button class="big" id="pResume">Resume</button><button id="pMenu">Main menu</button><div class="hint">Click the sea to aim with the mouse</div></div></div>
 <div id="over" class="scr" hidden><div class="panel"><h2 id="overH">SUNK</h2><div id="oScore"></div><div class="hint" id="oStats"></div><div class="hint" id="oBest"></div><button class="big" id="oAgain">Sail again</button><button id="oMenu">Main menu</button></div></div>
@@ -126,6 +172,7 @@ button.small{font-size:11px;padding:8px 12px}
   <button id="flMapBtn" class="small">🗺 Map (M)</button>
   <div class="fl-bar"><span id="flPlace"><button id="flRot" class="small">↻ Turn ship</button><button id="flRandom" class="small">Random fleet</button><button id="flClear" class="small">Clear</button><button id="flStart" class="big">Start battle</button></span><button id="flSkip" class="small" hidden>Skip ▸</button><button id="flQuit" class="small">Quit</button></div>
 </div>
+<div id="rotTip" hidden><b>↻</b> Turn your phone sideways for the best view</div>
 <pre id="perf" hidden></pre>
 <div id="touch" hidden><div id="stick"></div><div id="look"></div><div id="knob"></div><button class="tb" id="tFire">FIRE</button><button class="tb" id="tMg">MG</button><button class="small tb" id="tPause">❚❚</button></div>
 <script>void 0,
@@ -1988,7 +2035,7 @@ function fireCannon(b, gi) {
   SHELLS.push({ p: tip.clone(), prev: tip.clone(), v: vel, owner: b, dmg: C.dmg, life: 9 });
   gun.slide.position.z = 0.55;
   FX.flash(tip, b.T.L > 30 ? 1.6 : 1.2); FX.smoke(tip, vel.clone().multiplyScalar(0.02), 4, 0.8, 0);
-  if (b.isPlayer) { shake = Math.max(shake, 0.35); } AUD.cannon(tip, b.isPlayer);
+  if (b.isPlayer) { shake = Math.max(shake, 0.35); try { navigator.vibrate && navigator.vibrate(14); } catch (e) { } } AUD.cannon(tip, b.isPlayer);
   b.wet = Math.min(1, b.wet + 0.02);
   return true;
 }
@@ -2050,6 +2097,7 @@ function explode(p, size, boat) {
 }
 function damage(b, d, by) {
   if (!b.alive || d <= 0) return;
+  if (b.isPlayer && d > 8) { try { navigator.vibrate && navigator.vibrate(Math.min(60, d)); } catch (e) { } }
   if (b.isPlayer) { d *= 0.8 * (1 + wave * 0.06); flash = Math.max(flash, Math.min(0.4, d / 80)); dmgDir(by); }
   b.hp -= d; b.lastHitBy = by || b.lastHitBy;
   if (b.hp <= 0) {
@@ -2178,7 +2226,7 @@ function startGame() {
   player = mkBoat('patrol', 0, 330, 0, true); player.u = 6; player.thr = 0.6;
   wave = 0; kills = 0; score = 0; waveBreak = 2.5; overT = 0;
   state = 'play'; paused = false; camYaw = player.h; camPitch = 0.04; camInit = true;
-  showScreen(null); $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; AUD.start();
+  showScreen(null); $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; AUD.start(); rotTip();
 }
 function toTitle() {
   clearBoats(); state = 'title'; showScreen('title');
@@ -2262,6 +2310,8 @@ function syncButtons() { $('bQual').textContent = 'Graphics: ' + (SAVE.quality =
 $('bPlay').onclick = () => FL.start(); $('bPatrol').onclick = () => { FL.lastMode = 'patrol'; startGame(); };
 $('bQual').onclick = () => { const o = ['auto', 'low', 'medium', 'high']; SAVE.quality = o[(o.indexOf(SAVE.quality) + 1) % 4]; persist(); qName = pickQuality(); Q = PRESETS[qName]; dynScale = 1; makeTargets(); const wu = waterMesh.material.uniforms; wu.uWaveN.value = Q.waves; wu.uWaveV.value = Q.wavesV; syncButtons(); };
 $('bSnd').onclick = toggleSound;
+{ const de = document.documentElement, fs = de.requestFullscreen || de.webkitRequestFullscreen; if (IS_TOUCH && fs && window.self === window.top) { $('bFull').hidden = false; $('bFull').onclick = () => { try { const r = fs.call(de); if (r && r.catch) r.catch(() => { }); screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }; } }
+function rotTip() { if (!IS_TOUCH || innerWidth > innerHeight) return; const t = $('rotTip'); t.hidden = false; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; clearTimeout(rotTip.h); rotTip.h = setTimeout(() => t.hidden = true, 6200); }
 $('pResume').onclick = togglePause; $('pMenu').onclick = () => { paused = false; AUD.setPaused(false); FL.reset(); toTitle(); };
 $('oAgain').onclick = () => FL.lastMode === 'fleet' ? FL.start() : startGame(); $('oMenu').onclick = () => { FL.reset(); toTitle(); };
 $('keysHelp').textContent = IS_TOUCH ? 'Left thumb: throttle & steer · drag right side: aim · FIRE: cannon · MG: machine gun' : 'Mouse: aim · Left click: cannon · Right click / Space: machine gun · W/S throttle · A/D steer · wheel: zoom · P pause';
@@ -2522,15 +2572,17 @@ const FL = (() => {
     $('flFleetA').innerHTML = A.ships.map(s => `<span class="${s.sunk ? 'dead' : ''}">${FLEET[s.si].name} ${'■'.repeat(FLEET[s.si].len - s.hits)}${'□'.repeat(s.hits)}</span>`).join('');
     $('flFleetB').innerHTML = Bf.ships.map(s => `<span class="${s.sunk ? 'dead' : ''}">${FLEET[s.si].name}${s.sunk ? ' — sunk' : ''}</span>`).join('');
   }
+  const TT = (d, m) => IS_TOUCH ? m : d;
+  const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
   function say(t) { $('flMsg').textContent = t; }
   let mapOpen = false;
-  function setOpen(o) { mapOpen = o; $('fleet').classList.toggle('open', o); $('flMapBtn').textContent = o ? '✕ Close map (M)' : '🗺 Map (M)'; [...elA.children].forEach(d => d.classList.remove('ghost', 'bad')); }
+  function setOpen(o) { mapOpen = o; $('fleet').classList.toggle('open', o); $('flMapBtn').textContent = o ? TT('✕ Close map (M)', '✕ Close map') : TT('🗺 Map (M)', '🗺 Map'); [...elA.children].forEach(d => d.classList.remove('ghost', 'bad')); }
   function setPhase(p) {
     phase = p;
     $('fleet').className = 'ph-' + p + (mapOpen ? ' open' : '');
     $('flPlace').hidden = p !== 'place'; $('flSkip').hidden = !cine;
     if (p === 'place' && !mapOpen) setOpen(true);
-    if (p === 'place') say(place.si < FLEET.length ? `Place your ${FLEET[place.si].name} (${FLEET[place.si].len} squares) — click your grid · R or ↻ to turn it` : 'Fleet ready. Press START when you are happy.');
+    if (p === 'place') say(place.si < FLEET.length ? TT(`Place your ${FLEET[place.si].name} (${FLEET[place.si].len} squares) — click your grid · R or ↻ to turn it`, `Tap your grid to place your ${FLEET[place.si].name} (${FLEET[place.si].len} squares) · ↻ turns it`) : TT('Fleet ready. Press START when you are happy.', 'Fleet ready — tap START BATTLE.'));
   }
   function hover(side, i, j) {
     if (phase !== 'place' || side !== 'A' || place.si >= FLEET.length) return;
@@ -2575,7 +2627,7 @@ const FL = (() => {
     $('flStart').disabled = true; setOpen(true); setPhase('place'); AUD.start();
   }
   function reset() { phase = 'idle'; cine = null; battle = null; timers = []; setOpen(false); $('fleet').hidden = true; }
-  function beginBattle() { turn = 'you'; setOpen(false); setPhase('aim'); say('Your turn! Press M or tap the map (top right) to pick a target. A hit lets you fire again — the first hit on a ship means CONTACT.'); paint(); AUD.horn(); }
+  function beginBattle() { turn = 'you'; setOpen(false); setPhase('aim'); say(TT('Your turn! Press M or tap the map (top right) to pick a target. A hit lets you fire again — the first hit on a ship means CONTACT.', 'Your turn! Tap the map to aim. A hit = fire again. First hit on a ship = CONTACT.')); paint(); AUD.horn(); }
   // ---- a shot, played out on the sea ----
   function shooterFor(side) { const bd = side === 'A' ? A : Bf; const live = bd.ships.filter(s => !s.sunk); return live.sort((p, q) => FLEET[q.si].len - FLEET[p.si].len)[Math.floor(Math.random() * Math.min(2, live.length))]; }
   function fire(side, i, j) {
@@ -2603,7 +2655,7 @@ const FL = (() => {
     const s = c.ship >= 0 ? cn.bd.ships[c.ship] : null, side = cn.side;
     const wy = waveH(cn.tp.x, cn.tp.z);
     if (!s) { FX.column(new V3(cn.tp.x, wy, cn.tp.z), 46, 1); AUD.splash(cn.tp, 1); cn.result = 'miss'; return; }
-    s.hits++; if (side === 'A') hitsN++;
+    s.hits++; if (side === 'A') hitsN++; buzz(side === 'B' ? [40, 30, 60] : 30);
     const b = s.boat; const hp = new V3(cn.tp.x, wy + 1.5, cn.tp.z);
     if (side === 'A') b.vis.root.visible = true;
     explode(hp, 1.3, b); FX.fire(hp, new V3(0, 2, 0), 10, 1.2); FX.smoke(hp, new V3(), 8, 2, 1);
@@ -2624,13 +2676,13 @@ const FL = (() => {
     if (A.ships.every(s => s.sunk)) return end(false);
     const nm = cn.cell.ship >= 0 ? FLEET[cn.cell.ship].name : '';
     if (side === 'A') {
-      if (r === 'contact') { say(`CONTACT! It's their ${nm}. Take the helm and sink it!`); popMsg('CONTACT!', true); return startContact(cn.bd.ships[cn.cell.ship]); }
+      if (r === 'contact') { say(`CONTACT! It's their ${nm}. Take the helm and sink it!`); popMsg('CONTACT!', true); buzz([80, 50, 80]); return startContact(cn.bd.ships[cn.cell.ship]); }
       if (r === 'miss') { say('Miss. Enemy turn…'); return enemyTurn(900); }
       say(r === 'sunk' ? `You sank their ${nm}! Fire again.` : `Hit on their ${nm}! Fire again.`);
       if (r === 'sunk') popMsg(`${nm.toUpperCase()} SUNK`, true);
-      turn = 'you'; setPhase('aim'); say($('flMsg').textContent + ' Open the map (M) to aim.');
+      turn = 'you'; setPhase('aim'); say($('flMsg').textContent + TT(' Open the map (M) to aim.', ' Tap the map.'));
     } else {
-      if (r === 'miss') { if (extraShots > 0) { extraShots--; say('They miss — and fire again!'); return enemyTurn(1100); } say('They missed. Your turn — open the map (M) to aim.'); turn = 'you'; return setPhase('aim'); }
+      if (r === 'miss') { if (extraShots > 0) { extraShots--; say('They miss — and fire again!'); return enemyTurn(1100); } say(TT('They missed. Your turn — open the map (M) to aim.', 'They missed. Your turn — tap the map.')); turn = 'you'; return setPhase('aim'); }
       say(r === 'sunk' ? `They sank your ${nm}!` : `They hit your ${nm}!`);
       enemyTurn(1300);
     }
@@ -2676,7 +2728,7 @@ const FL = (() => {
     player = f; battle = { s, e, t: 75 };
     state = 'battle'; setPhase('battle'); $('fleet').hidden = false; $('hud').hidden = false; $('touch').hidden = !IS_TOUCH;
     camYaw = player.h; camPitch = 0.04; camInit = true;
-    $('flTimer').hidden = false; $('hud').classList.add('contact');
+    $('flTimer').hidden = false; $('hud').classList.add('contact'); rotTip();
   }
   function endContact(why) {
     const { s, e } = battle; battle.done = true;
