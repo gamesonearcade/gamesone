@@ -55,6 +55,31 @@ button.small{font-size:11px;padding:8px 12px}
 @keyframes msg{0%{opacity:0;transform:translate(-50%,8px)}10%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
 #perf{position:fixed;left:12px;top:80px;z-index:30;background:rgba(5,7,10,.72);padding:10px 12px;font:12px/1.5 'GW Mono',monospace;pointer-events:none;white-space:pre}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none}
+#hud.contact .tl>div:not(:last-child){display:none}
+#fleet{position:fixed;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#fleet button{pointer-events:auto}
+.fl-top{display:flex;flex-direction:column;align-items:center;gap:6px}
+#flMsg{font-size:13px;letter-spacing:.08em;background:rgba(5,8,12,.6);padding:8px 14px;border:1px solid rgba(242,239,232,.18);max-width:min(760px,94vw);text-align:center;backdrop-filter:blur(6px)}
+#flTimer{font-family:'GW Display',sans-serif;font-weight:800;font-size:30px;letter-spacing:.14em;color:#ffcf6b}
+.fl-boards{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex:1;padding:12px 0}
+.fl-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fl-side:last-child{align-items:flex-end}
+.fl-lab{font-size:10px;letter-spacing:.28em;opacity:.85}
+.fgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(44vmin,420px);aspect-ratio:1;padding:6px;background:rgba(5,14,24,.55);border:1px solid rgba(160,200,230,.28);backdrop-filter:blur(4px);pointer-events:auto}
+.fgrid.small{width:min(30vmin,280px)}
+.fc{background:rgba(120,170,210,.10);border:1px solid rgba(160,200,230,.14);cursor:crosshair;position:relative}
+.fc:hover{background:rgba(255,190,120,.35)}
+.fc.ship{background:rgba(205,210,214,.55);border-color:rgba(230,232,235,.6)}
+.fc.ghost{background:rgba(120,230,140,.55)!important}.fc.bad{background:rgba(255,80,60,.5)!important}
+.fc.miss:after{content:'';position:absolute;left:50%;top:50%;width:28%;height:28%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(240,244,248,.85)}
+.fc.hit{background:rgba(255,120,40,.75)!important}.fc.hit:after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(2.4vmin,18px);color:#fff}
+.fc.sunk{background:rgba(170,30,20,.85)!important}.fc.seen{outline:1px solid #ffcf6b}
+.fl-list{display:flex;flex-direction:column;gap:2px;font-size:10px;letter-spacing:.08em;opacity:.9}.fl-side:last-child .fl-list{align-items:flex-end}.fl-list .dead{opacity:.35;text-decoration:line-through}
+.fl-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}#flPlace{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#fleet.ph-cine .fl-boards,#fleet.ph-battle .fl-boards{visibility:hidden}
+#fleet.ph-battle .fl-bar{visibility:hidden}
+#fleet.ph-place #boardE{opacity:.35;pointer-events:none}
+#fleet.ph-wait #boardE{pointer-events:none;opacity:.75}
+@media (max-width:700px){.fl-boards{flex-direction:column;align-items:center}.fgrid{width:min(78vw,52vh)}.fgrid.small{width:min(46vw,30vh)}.fl-side,.fl-side:last-child{align-items:center}}
 #stick{position:absolute;left:0;top:0;bottom:0;width:45%;pointer-events:auto}
 #look{position:absolute;right:0;top:0;bottom:0;width:55%;pointer-events:auto}
 #knob{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid rgba(242,239,232,.55);background:rgba(242,239,232,.08);display:none;pointer-events:none}#knob.on{display:block}
@@ -67,15 +92,23 @@ button.small{font-size:11px;padding:8px 12px}
 <div id="loading" class="scr"><h1 style="font-size:56px">GUNWAKE</h1><div class="bar"><i></i></div><div id="loadTxt">Loading…</div></div>
 <div id="title" class="scr" hidden>
   <div><h1>GUNWAKE</h1><div class="sub">Naval combat at sunset</div></div>
-  <div class="menu"><button class="big" id="bPlay">Set sail</button><div id="tBest" class="hint"></div>
+  <div class="menu"><button class="big" id="bPlay">Fleet battle</button><button id="bPatrol">Patrol · endless waves</button><div id="tBest" class="hint"></div>
     <div class="row"><button class="small" id="bQual"></button><button class="small" id="bSnd"></button></div><div class="hint" id="keysHelp"></div></div>
 </div>
 <div id="pause" class="scr" hidden><div class="panel"><h2>PAUSED</h2><button class="big" id="pResume">Resume</button><button id="pMenu">Main menu</button><div class="hint">Click the sea to aim with the mouse</div></div></div>
-<div id="over" class="scr" hidden><div class="panel"><h2>SUNK</h2><div id="oScore"></div><div class="hint" id="oStats"></div><div class="hint" id="oBest"></div><button class="big" id="oAgain">Sail again</button><button id="oMenu">Main menu</button></div></div>
+<div id="over" class="scr" hidden><div class="panel"><h2 id="overH">SUNK</h2><div id="oScore"></div><div class="hint" id="oStats"></div><div class="hint" id="oBest"></div><button class="big" id="oAgain">Sail again</button><button id="oMenu">Main menu</button></div></div>
 <div id="hud" hidden>
   <div class="tl"><div><div class="lab">SCORE</div><div class="val" id="hScore">0</div></div><div><div class="lab">WAVE</div><div class="val" id="hWave">0</div></div><div><div class="lab">ENEMIES</div><div class="val" id="hLeft">0</div></div></div>
   <div class="bl"><div class="thrw"><i id="hThr"></i></div><div><div class="lab">KNOTS</div><div class="val" id="hKn">0</div></div><div><div class="lab">HULL</div><div class="hpbar"><i id="hHp"></i></div><div class="lab" style="margin-top:8px">GUN HEAT</div><div class="heat"><i id="hHeat"></i></div></div></div>
   <div id="marks"></div><div id="ring"></div><div id="cross"></div><div id="hitm"></div><div id="dmg"></div><div id="msg"></div>
+</div>
+<div id="fleet" hidden>
+  <div class="fl-top"><div id="flMsg"></div><div id="flTimer" hidden></div></div>
+  <div class="fl-boards">
+    <div class="fl-side"><div class="fl-lab">YOUR WATERS</div><div class="fgrid small" id="boardA"></div><div class="fl-list" id="flFleetA"></div></div>
+    <div class="fl-side"><div class="fl-lab">ENEMY WATERS</div><div class="fgrid" id="boardE"></div><div class="fl-list" id="flFleetB"></div></div>
+  </div>
+  <div class="fl-bar"><span id="flPlace"><button id="flRot" class="small">↻ Turn ship</button><button id="flRandom" class="small">Random fleet</button><button id="flClear" class="small">Clear</button><button id="flStart" class="big">Start battle</button></span><button id="flSkip" class="small" hidden>Skip ▸</button><button id="flQuit" class="small">Quit</button></div>
 </div>
 <pre id="perf" hidden></pre>
 <div id="touch" hidden><div id="stick"></div><div id="look"></div><div id="knob"></div><button class="tb" id="tFire">FIRE</button><button class="tb" id="tMg">MG</button><button class="small tb" id="tPause">❚❚</button></div>
@@ -1798,12 +1831,12 @@ function buildTracers() {
 // ---------------- boat physics ----------------
 const BOATS = [];
 let player = null;
-function mkBoat(type, x, z, h, isPlayer) {
+function mkBoat(type, x, z, h, isPlayer, side) {
   const T = TYPES[type];
   const vis = buildBoat(type, T.num && (isPlayer ? T.num : T.num.split('-')[0] + '-' + (10 + Math.floor(Math.random() * 89))));
   scene.add(vis.root);
   const b = { type, T, vis, isPlayer, x, z, y: 0, h, u: 0, v: 0, r: 0, vy: 0, pitch: 0, pr: 0, roll: 0, rr: 0, thr: 0, rud: 0, hp: T.hp, alive: true, sinkT: 0,
-    reload: [0, 0], mgT: 0, heat: 0, aim: new V3(), wakeT: Math.random(), wet: 0, slamT: 0, dmgFlash: 0, ai: { t: 0, mode: 'approach', side: Math.random() < 0.5 ? -1 : 1, burst: 0, wander: Math.random() * 6 }, smokeT: 0, lastHitBy: null };
+    reload: [0, 0], mgT: 0, heat: 0, aim: new V3(), wakeT: Math.random(), wet: 0, slamT: 0, dmgFlash: 0, ai: { t: 0, mode: 'approach', side: Math.random() < 0.5 ? -1 : 1, burst: 0, wander: Math.random() * 6 }, smokeT: 0, lastHitBy: null, side: side || (isPlayer ? 'A' : 'B') };
   b.y = waveH(x, z);
   BOATS.push(b); return b;
 }
@@ -1957,7 +1990,7 @@ function fireMG(b, mi) {
 }
 function hitBoat(p, owner) {
   for (const b of BOATS) {
-    if (b === owner || b.sinkT > 2) continue;
+    if (b === owner || b.sinkT > 2 || (owner && b.side === owner.side) || !b.vis.root.visible) continue;
     const dx = p.x - b.x, dz = p.z - b.z, L = b.T.L; if (dx * dx + dz * dz > L * L) continue;
     const f = fwdOf(b.h), lz = dx * f.x + dz * f.z, lx = dx * -f.z + dz * f.x;
     const t = 0.5 + lz / L, half = b.T.B / 2 * (1 - Math.pow(S01((t - 0.62) / 0.38), 1.35) * 0.9) + 0.25;
@@ -2006,6 +2039,7 @@ function damage(b, d, by) {
   if (b.hp <= 0) {
     b.hp = 0; b.alive = false; b.thr = 0;
     const p = new V3(b.x, b.y + b.T.F, b.z); explode(p, b.T.L > 30 ? 2.4 : 1.6, null); setTimeout(() => explode(p.clone().add(new V3(b.T.L * 0.2, 0, 0)), 1, null), 300);
+    if (typeof FL !== 'undefined' && FL.onSunk(b)) return;
     if (!b.isPlayer) { kills++; const pts = b.T.score * (1 + wave * 0.15); score += pts; popMsg(`${b.type === 'corvette' ? 'CORVETTE SUNK' : b.type === 'gunboat' ? 'GUNBOAT SUNK' : 'RAIDER SUNK'}  +${fmt(pts)}`); }
     else gameOver();
   }
@@ -2123,6 +2157,7 @@ const AUD = (() => {
 let state = 'loading', paused = false, flash = 0, shake = 0, acc = 0, ready = false, overT = 0;
 function clearBoats() { BOATS.forEach(b => scene.remove(b.vis.root)); BOATS.length = 0; SHELLS.length = 0; BULLETS.length = 0; CRATES.forEach(c => scene.remove(c.g)); CRATES = []; }
 function startGame() {
+  if (typeof FL !== 'undefined') FL.lastMode = 'patrol';
   clearBoats(); FX.clear(); WAKE.forEach(w => w.w = 0);
   player = mkBoat('patrol', 0, 330, 0, true); player.u = 6; player.thr = 0.6;
   wave = 0; kills = 0; score = 0; waveBreak = 2.5; overT = 0;
@@ -2139,6 +2174,7 @@ function toTitle() {
 function gameOver() {
   state = 'over'; overT = 0; $('touch').hidden = true;
   const nb = score > (SAVE.best || 0); if (nb) SAVE.best = Math.round(score); SAVE.bestWave = Math.max(SAVE.bestWave || 0, wave); persist();
+  $('overH').textContent = 'SUNK'; $('oAgain').textContent = 'Sail again';
   $('oScore').textContent = fmt(score); $('oStats').textContent = `Reached wave ${wave} · ${kills} boats sunk`;
   $('oBest').textContent = nb ? 'New best score!' : `Best: ${fmt(SAVE.best)} · best wave ${SAVE.bestWave}`;
   setTimeout(() => { if (state === 'over') showScreen('over'); }, 3500);
@@ -2146,6 +2182,7 @@ function gameOver() {
 function popMsg(t, big) { const el = $('msg'); el.textContent = t; el.className = big ? 'big' : ''; void el.offsetWidth; el.className = (big ? 'big ' : '') + 'show'; }
 function showScreen(id) {
   for (const s of ['title', 'pause', 'over']) $(s).hidden = s !== id;
+  if (id === 'title' || id === 'over') $('fleet').hidden = true;
   if (id === 'title' || id === 'over') { $('hud').hidden = id === 'title'; $('touch').hidden = true; }
   if (id === 'title') $('tBest').textContent = SAVE.best ? `Best: ${fmt(SAVE.best)} · wave ${SAVE.bestWave}` : '';
 }
@@ -2160,19 +2197,20 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP' || (e.code === 'Escape' && state === 'play' && !locked)) togglePause();
   if (e.code === 'KeyN') toggleSound();
   if (e.code === 'KeyT') GT.toggle();
-  if (e.code === 'Enter' && (state === 'title' || state === 'over')) startGame();
+  if (e.code === 'Enter' && state === 'title') FL.start();
+  if (state === 'fleet') FL.key(e.code);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; if (state === 'play' && !paused) togglePause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && !paused) togglePause(); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; if ((state === 'play' || state === 'battle') && !paused) togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (state === 'play' || state === 'battle') && !paused) togglePause(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('mousedown', e => {
-  AUD.unlock(); if (state !== 'play' || paused) return;
+  AUD.unlock(); if ((state !== 'play' && state !== 'battle') || paused) return;
   if (!locked && canvas.requestPointerLock) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (err) { } }
   if (e.button === 0) mouseL = true; if (e.button === 2) mouseR = true;
 });
 addEventListener('mouseup', e => { if (e.button === 0) mouseL = false; if (e.button === 2) mouseR = false; });
-document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; if (!locked && state === 'play' && !paused && !IS_TOUCH) togglePause(); });
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; if (!locked && (state === 'play' || state === 'battle') && !paused && !IS_TOUCH) togglePause(); });
 addEventListener('mousemove', e => {
   mx = e.clientX / innerWidth; my = e.clientY / innerHeight;
   if (locked) { camYaw -= e.movementX * 0.0022; camPitch = clamp(camPitch - e.movementY * 0.0018, -0.55, 0.25); }
@@ -2200,14 +2238,16 @@ function readInput() {
   if (!locked && !IS_TOUCH) { const ex = mx - 0.5; if (Math.abs(ex) > 0.32) camYaw -= Math.sign(ex) * (Math.abs(ex) - 0.32) * 0.09; camPitch = clamp(-(my - 0.5) * 0.5 + 0.04, -0.55, 0.25); }
   return { thr: clamp(thr, -1, 1), rud: clamp(rud, -1, 1), fire: mouseL || touch.fire || k('KeyF'), mg: mouseR || touch.mg || k('Space') };
 }
-function togglePause() { if (state !== 'play' && !paused) return; paused = !paused; showScreen(paused ? 'pause' : null); if (!paused) { $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; } AUD.setPaused(paused); if (paused && document.pointerLockElement) document.exitPointerLock(); }
+function togglePause() {
+  if (state === 'fleet' && !paused) { paused = true; showScreen('pause'); $('fleet').hidden = true; AUD.setPaused(true); return; }
+  if (state === 'fleet' && paused) { paused = false; showScreen(null); $('fleet').hidden = false; AUD.setPaused(false); return; } if (state !== 'play' && state !== 'battle' && state !== 'fleet' && !paused) return; paused = !paused; showScreen(paused ? 'pause' : null); if (!paused) { $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; } AUD.setPaused(paused); if (paused && document.pointerLockElement) document.exitPointerLock(); }
 function toggleSound() { SAVE.sound = !SAVE.sound; persist(); AUD.mute(!SAVE.sound); syncButtons(); }
 function syncButtons() { $('bQual').textContent = 'Graphics: ' + (SAVE.quality === 'auto' ? `Auto (${qName})` : SAVE.quality[0].toUpperCase() + SAVE.quality.slice(1)); $('bSnd').textContent = 'Sound: ' + (SAVE.sound ? 'On' : 'Off'); }
-$('bPlay').onclick = startGame;
+$('bPlay').onclick = () => FL.start(); $('bPatrol').onclick = () => { FL.lastMode = 'patrol'; startGame(); };
 $('bQual').onclick = () => { const o = ['auto', 'low', 'medium', 'high']; SAVE.quality = o[(o.indexOf(SAVE.quality) + 1) % 4]; persist(); qName = pickQuality(); Q = PRESETS[qName]; dynScale = 1; makeTargets(); const wu = waterMesh.material.uniforms; wu.uWaveN.value = Q.waves; wu.uWaveV.value = Q.wavesV; syncButtons(); };
 $('bSnd').onclick = toggleSound;
-$('pResume').onclick = togglePause; $('pMenu').onclick = () => { paused = false; AUD.setPaused(false); toTitle(); };
-$('oAgain').onclick = startGame; $('oMenu').onclick = toTitle;
+$('pResume').onclick = togglePause; $('pMenu').onclick = () => { paused = false; AUD.setPaused(false); FL.reset(); toTitle(); };
+$('oAgain').onclick = () => FL.lastMode === 'fleet' ? FL.start() : startGame(); $('oMenu').onclick = () => { FL.reset(); toTitle(); };
 $('keysHelp').textContent = IS_TOUCH ? 'Left thumb: throttle & steer · drag right side: aim · FIRE: cannon · MG: machine gun' : 'Mouse: aim · Left click: cannon · Right click / Space: machine gun · W/S throttle · A/D steer · wheel: zoom · P pause';
 
 // ---------------- frame meter (T) + dynamic resolution ----------------
@@ -2228,6 +2268,7 @@ function dynamicRes(dt) { fpsAvg = fpsAvg * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.
 // ---------------- camera ----------------
 let camInit = true, titleT = 0; const camPos = new V3();
 function updateCamera(dt) {
+  if (state === 'fleet' || (state === 'over' && !player)) return FL.camera(dt);
   const b = player; if (!b) return;
   if (state === 'title') {
     titleT += dt; const a = titleT * 0.05 + 2.2;
@@ -2265,7 +2306,7 @@ function updateHUD(dt) {
   const b = player; if (!b) return;
   $('hHp').style.width = (b.hp / b.T.hp * 100) + '%'; $('hHp').style.background = b.hp < b.T.hp * 0.3 ? '#ff5a36' : '#e8e4da';
   $('hScore').textContent = fmt(score); $('hWave').textContent = wave;
-  const left = BOATS.filter(x => !x.isPlayer && x.alive).length; $('hLeft').textContent = left;
+  const left = BOATS.filter(x => !x.isPlayer && x.alive && x.side === 'B' && !x.ai.idle).length; $('hLeft').textContent = left;
   $('hKn').textContent = Math.round(Math.abs(b.u) * 1.944);
   $('hThr').style.height = (Math.abs(b.thr) * 100) + '%'; $('hThr').style.background = b.thr < 0 ? '#7fb8ff' : '#e8622a';
   const rl = b.reload[0] / b.T.cannon.rel; $('ring').style.setProperty('--p', (1 - rl).toFixed(3)); $('ring').classList.toggle('ready', rl <= 0);
@@ -2276,7 +2317,7 @@ function updateHUD(dt) {
   // enemy markers with distance and health; arrows at the edge for the ones off screen
   const box = $('marks'); let i = 0;
   for (const e of BOATS) {
-    if (e.isPlayer || !e.alive) continue;
+    if (e.isPlayer || !e.alive || e.side === 'A' || !e.vis.root.visible || e.ai.idle) continue;
     let m = markers[i]; if (!m) { m = document.createElement('div'); m.className = 'mk'; m.innerHTML = '<b></b><i><s></s></i><span></span>'; box.appendChild(m); markers[i] = m; }
     m.style.display = 'block'; i++;
     const p = new V3(e.x, e.y + e.T.F * 2.6 + 3, e.z).project(camera), d = Math.hypot(e.x - b.x, e.z - b.z);
@@ -2298,8 +2339,8 @@ const DT = 1 / 60;
 function step(dt) {
   if (paused) return;
   simT += dt; U.uTime.value = simT;
-  if (player) {
-    if (state === 'play') {
+  if (player || state === 'fleet' || state === 'over') {
+    if (state === 'play' || state === 'battle') {
       const inp = readInput();
       player.thr += (inp.thr - player.thr) * Math.min(1, dt * 1.6); player.rud = inp.rud;
       player.aim.copy(window.__GW_AIM ? window.__GW_AIM() : aimPoint());
@@ -2307,32 +2348,33 @@ function step(dt) {
       if (player.alive && inp.mg) player.vis.mgs.forEach((m, i) => fireMG(player, i));
       // waves
       const left = BOATS.filter(x => !x.isPlayer && x.alive).length;
-      if (left === 0 && player.alive) {
+      if (state === 'battle') { } else if (left === 0 && player.alive) {
         if (waveBreak <= 0) { if (wave > 0) { popMsg(`WAVE ${wave} CLEARED`, true); player.hp = Math.min(player.T.hp, player.hp + player.T.hp * 0.25); for (let k = 0; k < 2; k++) spawnCrate(); } waveBreak = wave > 0 ? 7 : 0.1; }
         waveBreak -= dt; if (waveBreak <= 0.0001 && waveBreak > -1) { waveBreak = -2; spawnWave(); }
       } else waveBreak = 0;
     } else if (state === 'title') { player.rud = Math.sin(simT * 0.15) * 0.25; player.aim.set(player.x + 200, 0, player.z - 300); }
-    else if (state === 'over') { overT += dt; player.thr = 0; }
-    for (const b of BOATS) if (!b.isPlayer) { if (b.ai.demo) { b.rud = Math.sin(simT * 0.2 + b.x) * 0.4; b.aim.set(player.x, player.y + 3, player.z); } else if (state === 'play' || state === 'over') aiStep(b, dt); }
+    else if (state === 'over') { overT += dt; if (player) player.thr = 0; }
+    for (const b of BOATS) if (!b.isPlayer) { if (b.ai.idle) { b.thr = 0; b.rud = 0; } else if (b.ai.demo) { b.rud = Math.sin(simT * 0.2 + b.x) * 0.4; if (player) b.aim.set(player.x, player.y + 3, player.z); } else if (state === 'play' || state === 'over' || state === 'battle') aiStep(b, dt); }
     acc += dt; let n = 0;
     while (acc >= DT && n < 6) { for (const b of BOATS) boatStep(b, DT); boatCollide(); stepProjectiles(DT); acc -= DT; n++; }
     if (n === 6) acc = 0;
     for (let i = BOATS.length - 1; i >= 0; i--) { const b = BOATS[i]; if (!b.alive && b.sinkT > 14 && !b.isPlayer) { scene.remove(b.vis.root); BOATS.splice(i, 1); } }
     for (let i = CRATES.length - 1; i >= 0; i--) { const c = CRATES[i]; c.t += dt; c.g.position.set(c.x, waveH(c.x, c.z) + 0.15, c.z); c.g.rotation.y += dt * 0.4;
-      if (player.alive && Math.hypot(player.x - c.x, player.z - c.z) < player.T.L * 0.6) { player.hp = Math.min(player.T.hp, player.hp + player.T.hp * 0.35); popMsg('REPAIRED +35%'); AUD.pick(); scene.remove(c.g); CRATES.splice(i, 1); } }
+      if (player && player.alive && Math.hypot(player.x - c.x, player.z - c.z) < player.T.L * 0.6) { player.hp = Math.min(player.T.hp, player.hp + player.T.hp * 0.35); popMsg('REPAIRED +35%'); AUD.pick(); scene.remove(c.g); CRATES.splice(i, 1); } }
   }
+  if (state === 'fleet' || state === 'battle') FL.update(dt);
   for (const b of BOATS) syncBoat(b, dt);
   updateWake(dt); FX.update(dt);
   flash = Math.max(0, flash - dt * 1.4);
   for (const l of lights) { l.t -= dt; l.l.intensity = l.t > 0 ? l.l.intensity * Math.exp(-dt * 14) : 0; }
-  AUD.update(state === 'play');
+  AUD.update(state === 'play' || state === 'battle');
 }
 const _m1 = new V3(), _m2 = new V3(), _m3 = new V3(), clipUp = new THREE.Plane(new V3(0, 1, 0), 0.2);
 function render(dt) {
   updateCamera(dt);
   if (window.__GW_CAMHOOK) window.__GW_CAMHOOK(camera, dt);
   camera.updateMatrixWorld();
-  const c0 = player ? new V3(player.x, 0, player.z) : new V3();
+  const c0 = state === 'fleet' || (state === 'over' && !player) ? FL.focus() : player ? new V3(player.x, 0, player.z) : new V3();
   sunLight.position.copy(c0).addScaledVector(SUN, 500); sunLight.target.position.copy(c0); sunLight.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true;
   waterMesh.position.set(Math.round(camera.position.x / 4) * 4, 0, Math.round(camera.position.z / 4) * 4);
   const wu = waterMesh.material.uniforms;
@@ -2364,7 +2406,7 @@ function render(dt) {
   postU.uTime.value = simT; postU.uFlash.value = flash; postU.uSpeedFx.value = 0;
   renderer.setRenderTarget(null); renderer.render(postPass.s, fsCam); GT.end();
   prevVP.copy(curVP); frame++;
-  if (state === 'play' || state === 'over') updateHUD(dt);
+  if (state === 'play' || state === 'over' || state === 'battle') updateHUD(dt);
 }
 
 // ---------------- boot ----------------
@@ -2399,8 +2441,311 @@ async function buildWorld() {
     if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 is needed');
     GT.init(); try { await document.fonts.load('800 100px "GW Display"'); } catch (e) { } await buildWorld(); syncButtons();
     ready = true; toTitle(); $('loading').hidden = true; requestAnimationFrame(tick);
-    window.GW = { get player() { return player; }, BOATS, get state() { return state; }, startGame, toTitle, step, render, camera, waveH, islandAt, spawnWave, mkBoat, damage, fireCannon, FX, U, postU, get wave() { return wave; }, get score() { return score; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; }, SHELLS };
+    window.GW = { FL: () => FL, get player() { return player; }, setState(s) { state = s; }, set player(v) { player = v; }, BOATS, get state() { return state; }, startGame, toTitle, step, render, camera, waveH, islandAt, spawnWave, mkBoat, damage, fireCannon, FX, U, postU, get wave() { return wave; }, get score() { return score; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; }, SHELLS };
   } catch (e) { console.error(e); loadMsg('Sorry — this browser could not start the game (' + e.message + ').'); }
+})();
+
+
+// ================= FLEET BATTLE: hidden fleets on two grids, shots played out on the real sea, live Contact battles =================
+const FL = (() => {
+  const N = 10, C = 42;                                             // 10 x 10 cells, 42 m each
+  const FLEET = [
+    { name: 'Corvette', len: 5, type: 'corvette' }, { name: 'Destroyer', len: 4, type: 'gunboat' }, { name: 'Gunboat', len: 3, type: 'gunboat' },
+    { name: 'Patrol boat', len: 3, type: 'patrol' }, { name: 'Raider', len: 2, type: 'raider' }
+  ];
+  let A = null, Bf = null, phase = 'idle', turn = 'you', cine = null, battle = null, place = null, extraShots = 0, shots = 0, hitsN = 0, startT = 0;
+  const camP = new V3(), camL = new V3(); let camInitF = true;
+  let timers = []; const later = (sec, fn) => timers.push({ t: sec, fn });
+  // two clear stretches of open water facing each other
+  function findSectors() {
+    const clear = (cx, cz) => { for (let i = -1; i <= N; i++) for (let j = -1; j <= N; j++) if (islandAt(cx + (i - 4.5) * C, cz + (j - 4.5) * C) > -12) return false; return true; };
+    const cand = [];
+    for (let a = 0; a < 24; a++) for (const r of [520, 640, 760]) { const ang = a / 24 * Math.PI * 2; const ax = Math.sin(ang) * r * 0.6, az = Math.cos(ang) * r * 0.6, bx = -ax, bz = -az; if (clear(ax, az) && clear(bx, bz)) cand.push([ax, az, bx, bz, r]); }
+    const c = cand.sort((p, q) => Math.abs(p[4] - 640) - Math.abs(q[4] - 640))[0] || [0, 520, 0, -520];
+    return { a: new V3(c[0], 0, c[1]), b: new V3(c[2], 0, c[3]) };
+  }
+  let SEC = null;
+  const cellW = (side, i, j) => { const c = side === 'A' ? SEC.a : SEC.b; return new V3(c.x + (i - 4.5) * C, 0, c.z + (j - 4.5) * C); };
+  function newBoard() { return { cells: [...Array(N * N)].map(() => ({ ship: -1, shot: 0 })), ships: [] }; }
+  function canPlace(bd, i, j, len, vert) { for (let k = 0; k < len; k++) { const x = i + (vert ? 0 : k), y = j + (vert ? k : 0); if (x >= N || y >= N || bd.cells[y * N + x].ship >= 0) return false; } return true; }
+  function putShip(bd, si, i, j, vert) {
+    const f = FLEET[si]; const cells = []; for (let k = 0; k < f.len; k++) { const x = i + (vert ? 0 : k), y = j + (vert ? k : 0); bd.cells[y * N + x].ship = si; cells.push(y * N + x); }
+    bd.ships[si] = { si, i, j, vert, cells, hits: 0, sunk: false, contacted: false, boat: null };
+  }
+  function randomFleet(bd) { bd.cells.forEach(c => c.ship = -1); bd.ships = []; FLEET.forEach((f, si) => { let ok = false; while (!ok) { const v = Math.random() < 0.5, i = Math.floor(Math.random() * N), j = Math.floor(Math.random() * N); if (canPlace(bd, i, j, f.len, v)) { putShip(bd, si, i, j, v); ok = true; } } }); }
+  // a 3D boat sits on the middle of its ship's cells, lying along them
+  function spawnBoats(bd, side) {
+    bd.ships.forEach(s => {
+      if (s.boat) { scene.remove(s.boat.vis.root); const k = BOATS.indexOf(s.boat); if (k >= 0) BOATS.splice(k, 1); }
+      const f = FLEET[s.si], mid = (f.len - 1) / 2, p = cellW(side, s.i + (s.vert ? 0 : mid), s.j + (s.vert ? mid : 0));
+      const facing = side === 'A' ? Math.atan2(SEC.a.x - SEC.b.x, SEC.a.z - SEC.b.z) : Math.atan2(SEC.b.x - SEC.a.x, SEC.b.z - SEC.a.z);
+      const h = (s.vert ? 0 : Math.PI / 2) + (Math.cos((s.vert ? 0 : Math.PI / 2) - facing) < 0 ? Math.PI : 0);
+      const b = mkBoat(f.type, p.x, p.z, h, false, side); b.ai.idle = true; b.u = 0; b.fleetShip = s; b.vis.root.visible = side === 'A';
+      if (f.len === 4) b.vis.root.scale.setScalar(1.15);
+      s.boat = b;
+    });
+  }
+  // ---- UI ----
+  const elE = $('boardE'), elA = $('boardA');
+  function buildBoardEl(el, clickable) {
+    el.innerHTML = '';
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = document.createElement('div'); d.className = 'fc'; d.dataset.i = i; d.dataset.j = j; if (clickable) d.onclick = () => clickCell(el === elE ? 'B' : 'A', i, j); d.onmouseenter = () => hover(el === elE ? 'B' : 'A', i, j); el.appendChild(d); }
+  }
+  function paint() {
+    const pe = (el, bd, show) => bd.cells.forEach((c, k) => {
+      const d = el.children[k], s = c.ship >= 0 ? bd.ships[c.ship] : null;
+      let cls = 'fc';
+      if (show && s) cls += ' ship';
+      if (s && s.sunk) cls += ' sunk';
+      else if (c.shot && s) cls += ' hit';
+      else if (c.shot) cls += ' miss';
+      if (!show && s && s.contacted && !s.sunk) cls += ' seen';
+      d.className = cls;
+    });
+    pe(elE, Bf, phase === 'over'); pe(elA, A, true);
+    $('flFleetA').innerHTML = A.ships.map(s => `<span class="${s.sunk ? 'dead' : ''}">${FLEET[s.si].name} ${'■'.repeat(FLEET[s.si].len - s.hits)}${'□'.repeat(s.hits)}</span>`).join('');
+    $('flFleetB').innerHTML = Bf.ships.map(s => `<span class="${s.sunk ? 'dead' : ''}">${FLEET[s.si].name}${s.sunk ? ' — sunk' : ''}</span>`).join('');
+  }
+  function say(t) { $('flMsg').textContent = t; }
+  function setPhase(p) {
+    phase = p;
+    $('fleet').className = 'ph-' + p;
+    $('flPlace').hidden = p !== 'place'; $('flSkip').hidden = !cine;
+    if (p === 'place') say(place.si < FLEET.length ? `Place your ${FLEET[place.si].name} (${FLEET[place.si].len} squares) — click your grid · R or ↻ to turn it` : 'Fleet ready. Press START when you are happy.');
+  }
+  function hover(side, i, j) {
+    if (phase !== 'place' || side !== 'A' || place.si >= FLEET.length) return;
+    [...elA.children].forEach(d => d.classList.remove('ghost', 'bad'));
+    const f = FLEET[place.si], ok = canPlace(A, i, j, f.len, place.vert);
+    for (let k = 0; k < f.len; k++) { const x = i + (place.vert ? 0 : k), y = j + (place.vert ? k : 0); if (x < N && y < N) elA.children[y * N + x].classList.add(ok ? 'ghost' : 'bad'); }
+  }
+  function clickCell(side, i, j) {
+    AUD.unlock();
+    if (phase === 'place' && side === 'A') {
+      if (place.si >= FLEET.length) return;
+      const f = FLEET[place.si]; if (!canPlace(A, i, j, f.len, place.vert)) return AUD.ping();
+      putShip(A, place.si, i, j, place.vert); place.si++; spawnBoats(A, 'A'); paint(); setPhase('place');
+      $('flStart').disabled = place.si < FLEET.length; return;
+    }
+    if (phase === 'aim' && side === 'B') {
+      const c = Bf.cells[j * N + i]; if (c.shot) return;
+      fire('A', i, j);
+    }
+  }
+  $('flRandom').onclick = () => { randomFleet(A); place.si = FLEET.length; spawnBoats(A, 'A'); paint(); setPhase('place'); $('flStart').disabled = false; };
+  $('flClear').onclick = () => { A = newBoard(); A.ships = []; place.si = 0; clearSideBoats('A'); paint(); setPhase('place'); $('flStart').disabled = true; };
+  $('flRot').onclick = () => { place.vert = !place.vert; setPhase('place'); };
+  $('flStart').onclick = () => { if (place.si < FLEET.length) return; beginBattle(); };
+  $('flSkip').onclick = () => { if (cine) cine.skip = true; };
+  $('flQuit').onclick = () => { reset(); toTitle(); };
+  function clearSideBoats(side) { for (let k = BOATS.length - 1; k >= 0; k--) if (BOATS[k].side === side) { scene.remove(BOATS[k].vis.root); BOATS.splice(k, 1); } }
+
+  // ---- game flow ----
+  function start() {
+    FL.lastMode = 'fleet';
+    clearBoats(); FX.clear(); WAKE.forEach(w => w.w = 0);
+    if (!SEC) SEC = findSectors();
+    A = newBoard(); Bf = newBoard(); randomFleet(Bf); place = { si: 0, vert: false };
+    spawnBoats(Bf, 'B'); A.ships = [];
+    player = null; battle = null; cine = null; timers = []; extraShots = 0; shots = 0; hitsN = 0; startT = simT; ai.reset();
+    state = 'fleet'; paused = false; camInitF = true;
+    buildBoardEl(elE, true); buildBoardEl(elA, true); paint();
+    showScreen(null); $('hud').hidden = true; $('touch').hidden = true; $('fleet').hidden = false;
+    $('flStart').disabled = true; setPhase('place'); AUD.start();
+  }
+  function reset() { phase = 'idle'; cine = null; battle = null; timers = []; $('fleet').hidden = true; }
+  function beginBattle() { turn = 'you'; setPhase('aim'); say('Your turn: pick a square in enemy waters. A hit lets you fire again — and the first hit on a ship means CONTACT.'); paint(); AUD.horn(); }
+  // ---- a shot, played out on the sea ----
+  function shooterFor(side) { const bd = side === 'A' ? A : Bf; const live = bd.ships.filter(s => !s.sunk); return live.sort((p, q) => FLEET[q.si].len - FLEET[p.si].len)[Math.floor(Math.random() * Math.min(2, live.length))]; }
+  function fire(side, i, j) {
+    const bd = side === 'A' ? Bf : A, tgtSide = side === 'A' ? 'B' : 'A';
+    const sh = shooterFor(side); if (!sh) return;
+    const from = sh.boat; let tp = cellW(tgtSide, i, j);
+    { const c0 = bd.cells[j * N + i]; if (c0.ship >= 0) { const tb = bd.ships[c0.ship].boat, f = new V3(-Math.sin(tb.h), 0, -Math.cos(tb.h)), off = clamp((tp.x - tb.x) * f.x + (tp.z - tb.z) * f.z, -tb.T.L * 0.38, tb.T.L * 0.38); tp = new V3(tb.x + f.x * off, 0, tb.z + f.z * off); } }
+    from.aim.set(tp.x, 0, tp.z);
+    const cell = bd.cells[j * N + i];
+    cine = { side, i, j, bd, cell, from, tp, t: 0, stage: 'aim', skip: false };
+    if (side === 'A') shots++;
+    setPhase('cine');
+  }
+  function launch(cn) {
+    const g = cn.from.vis.guns[0], b = cn.from;
+    let p0; if (g) { g.g.updateMatrixWorld(true); p0 = g.tip.clone().applyMatrix4(g.slide.matrixWorld); g.slide.position.z = 0.55; } else p0 = new V3(b.x, b.y + 3, b.z);
+    const d = new V3(cn.tp.x - p0.x, 0, cn.tp.z - p0.z), x = d.length(); d.normalize();
+    const th = 0.16, v = Math.sqrt(9.81 * x / Math.sin(2 * th)), T = x / (v * Math.cos(th));
+    cn.p0 = p0; cn.v0 = d.multiplyScalar(v * Math.cos(th)).setY(v * Math.sin(th)); cn.T = T; cn.ft = 0; cn.pos = p0.clone();
+    if (cn.from.vis.root.visible || cn.side === 'A') FX.flash(p0, 1.5); FX.smoke(p0, new V3(), 5, 1, 0);
+    AUD.cannon(p0, cn.side === 'A'); if (cn.side === 'A') shake = 0.3;
+  }
+  function resolve(cn) {
+    const c = cn.cell; c.shot = 1;
+    const s = c.ship >= 0 ? cn.bd.ships[c.ship] : null, side = cn.side;
+    const wy = waveH(cn.tp.x, cn.tp.z);
+    if (!s) { FX.column(new V3(cn.tp.x, wy, cn.tp.z), 46, 1); AUD.splash(cn.tp, 1); cn.result = 'miss'; return; }
+    s.hits++; if (side === 'A') hitsN++;
+    const b = s.boat; const hp = new V3(cn.tp.x, wy + 1.5, cn.tp.z);
+    if (side === 'A') b.vis.root.visible = true;
+    explode(hp, 1.3, b); FX.fire(hp, new V3(0, 2, 0), 10, 1.2); FX.smoke(hp, new V3(), 8, 2, 1);
+    b.hp = Math.max(1, b.T.hp * (1 - s.hits / FLEET[s.si].len));
+    if (s.hits >= FLEET[s.si].len) { sinkShip(s, cn.bd); cn.result = 'sunk'; }
+    else if (side === 'A' && !s.contacted) { s.contacted = true; cn.result = 'contact'; }
+    else cn.result = 'hit';
+  }
+  function sinkShip(s, bd) {
+    s.sunk = true; s.cells.forEach(k => bd.cells[k].shot = 1); s.hits = FLEET[s.si].len;
+    const b = s.boat; b.vis.root.visible = true; b.fleetSink = true; damage(b, 99999, null);
+  }
+  // after a shot lands: next turn, extra shot, contact battle, or the end
+  function afterShot(cn) {
+    const side = cn.side, r = cn.result;
+    paint();
+    if (Bf.ships.every(s => s.sunk)) return end(true);
+    if (A.ships.every(s => s.sunk)) return end(false);
+    const nm = cn.cell.ship >= 0 ? FLEET[cn.cell.ship].name : '';
+    if (side === 'A') {
+      if (r === 'contact') { say(`CONTACT! It's their ${nm}. Take the helm and sink it!`); popMsg('CONTACT!', true); return startContact(cn.bd.ships[cn.cell.ship]); }
+      if (r === 'miss') { say('Miss. Enemy turn…'); return enemyTurn(900); }
+      say(r === 'sunk' ? `You sank their ${nm}! Fire again.` : `Hit on their ${nm}! Fire again.`);
+      if (r === 'sunk') popMsg(`${nm.toUpperCase()} SUNK`, true);
+      turn = 'you'; setPhase('aim');
+    } else {
+      if (r === 'miss') { if (extraShots > 0) { extraShots--; say('They miss — and fire again!'); return enemyTurn(1100); } say('They missed. Your turn.'); turn = 'you'; return setPhase('aim'); }
+      say(r === 'sunk' ? `They sank your ${nm}!` : `They hit your ${nm}!`);
+      enemyTurn(1300);
+    }
+  }
+  function enemyTurn(delay) {
+    turn = 'enemy'; setPhase('wait');
+    later(delay / 1000, () => { if (phase !== 'wait') return; const [i, j] = ai.pick(A); fire('B', i, j); });
+  }
+  // hunt & target: random checkerboard until a hit, then work along the line
+  const ai = (() => {
+    let targets = [];
+    return {
+      reset() { targets = []; },
+      pick(bd) {
+        const free = (i, j) => i >= 0 && j >= 0 && i < N && j < N && !bd.cells[j * N + i].shot;
+        // keep chasing any ship that's been hit but not sunk
+        const hitOpen = []; bd.cells.forEach((c, k) => { if (c.shot && c.ship >= 0 && !bd.ships[c.ship].sunk) hitOpen.push([k % N, Math.floor(k / N)]); });
+        if (hitOpen.length) {
+          const opts = [];
+          for (const [i, j] of hitOpen) {
+            const inLineH = hitOpen.some(([a, b2]) => b2 === j && Math.abs(a - i) === 1), inLineV = hitOpen.some(([a, b2]) => a === i && Math.abs(b2 - j) === 1);
+            const dirs = inLineH ? [[1, 0], [-1, 0]] : inLineV ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (const [dx, dy] of dirs) if (free(i + dx, j + dy)) opts.push([i + dx, j + dy]);
+          }
+          if (opts.length) return opts[Math.floor(Math.random() * opts.length)];
+        }
+        const par = []; const lazy = Math.random() < 0.3; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (free(i, j) && (lazy || (i + j) % 2 === 0)) par.push([i, j]);
+        const pool = par.length ? par : (() => { const a = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (free(i, j)) a.push([i, j]); return a; })();
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+    };
+  })();
+  // ---- CONTACT: a live fight against the ship you found ----
+  function startContact(s) {
+    const e = s.boat; e.ai.idle = false; e.vis.root.visible = true; e.hp = Math.max(e.T.hp * 0.35, e.T.hp * (1 - s.hits / FLEET[s.si].len));
+    const dir = new V3(SEC.a.x - SEC.b.x, 0, SEC.a.z - SEC.b.z).normalize();
+    // start 400 m out with open water all the way to the enemy (no island in between)
+    const base = Math.atan2(dir.x, dir.z); let sp = null;
+    for (let k = 0; k < 24 && !sp; k++) { const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.26, c = new V3(e.x + Math.sin(a) * 400, 0, e.z + Math.cos(a) * 400);
+      let ok = Math.hypot(c.x, c.z) < ARENA_R; for (let t = 0; t <= 1 && ok; t += 0.05) if (islandAt(lerp(c.x, e.x, t), lerp(c.z, e.z, t)) > -8) ok = false; if (ok) sp = c; }
+    if (!sp) sp = new V3(e.x, 0, e.z).addScaledVector(dir, 400);
+    const f = mkBoat('patrol', sp.x, sp.z, Math.atan2(sp.x - e.x, sp.z - e.z), true, 'A'); f.u = 10; f.thr = 0.8;
+    player = f; battle = { s, e, t: 75 };
+    state = 'battle'; setPhase('battle'); $('fleet').hidden = false; $('hud').hidden = false; $('touch').hidden = !IS_TOUCH;
+    camYaw = player.h; camPitch = 0.04; camInit = true;
+    $('flTimer').hidden = false; $('hud').classList.add('contact');
+  }
+  function endContact(why) {
+    const { s, e } = battle; battle.done = true;
+    if (why !== 'sunk' && e.alive) {
+      // damage done in the fight counts as hits on the grid (but can't finish it off)
+      const L = FLEET[s.si].len, want = Math.min(L - 1, Math.max(s.hits, Math.round(L * (1 - e.hp / e.T.hp))));
+      const open = s.cells.filter(k => !Bf.cells[k].shot); while (s.hits < want && open.length) { Bf.cells[open.shift()].shot = 1; s.hits++; }
+      e.ai.idle = true; e.u = 0;
+    }
+    const f = player; if (f) { later(why === 'lost' ? 5 : 0.01, () => { scene.remove(f.vis.root); const k = BOATS.indexOf(f); if (k >= 0) BOATS.splice(k, 1); }); }
+    player = null; battle = null; state = 'fleet'; $('hud').hidden = true; $('hud').classList.remove('contact'); $('touch').hidden = true; $('flTimer').hidden = true; camInitF = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    paint();
+    if (Bf.ships.every(x => x.sunk)) return end(true);
+    if (why === 'sunk') { say(`You sank their ${FLEET[s.si].name} in the fight! Fire again.`); popMsg(`${FLEET[s.si].name.toUpperCase()} SUNK`, true); turn = 'you'; return setPhase('aim'); }
+    if (why === 'lost') { say('Your flagship went down — the enemy gets two shots!'); extraShots = 1; return enemyTurn(2500); }
+    say(`It got away, damaged (${s.hits}/${FLEET[s.si].len} hits). Enemy turn…`); enemyTurn(1500);
+  }
+  function onSunk(b) {
+    if (state !== 'fleet' && state !== 'battle') return false;
+    if (battle && b === battle.e) { battle.s.sunk = true; battle.s.cells.forEach(k => Bf.cells[k].shot = 1); battle.s.hits = FLEET[battle.s.si].len; later(2.2, () => battle && !battle.done && endContact('sunk')); battle.ending = true; return true; }
+    if (battle && b === player) { battle.ending = true; later(2.6, () => battle && !battle.done && endContact('lost')); return true; }
+    return true;
+  }
+  function end(win) {
+    phase = 'over'; paint(); state = 'over';
+    const acc = shots ? Math.round(hitsN / shots * 100) : 0, left = A.ships.filter(s => !s.sunk).length;
+    if (win) { SAVE.fleetWins = (SAVE.fleetWins || 0) + 1; persist(); }
+    setTimeout(() => {
+      $('fleet').hidden = true; showScreen('over');
+      $('overH').textContent = win ? 'VICTORY' : 'FLEET LOST';
+      $('oScore').textContent = win ? `${left} of 5 ships left` : `${Bf.ships.filter(s => s.sunk).length} of 5 sunk`;
+      $('oStats').textContent = `${shots} shots · ${acc}% accuracy · ${Math.round((simT - startT) / 60)} min`;
+      $('oBest').textContent = `Fleet battles won: ${SAVE.fleetWins || 0}`;
+      $('oAgain').textContent = 'New battle';
+    }, 3200);
+    popMsg(win ? 'ENEMY FLEET DESTROYED' : 'YOUR FLEET IS GONE', true);
+  }
+  // ---- per frame ----
+  function update(dt) {
+    for (let k = timers.length - 1; k >= 0; k--) { timers[k].t -= dt; if (timers[k].t <= 0) { const f = timers[k].fn; timers.splice(k, 1); f(); } }
+    if (battle && !battle.done) {
+      if (!battle.ending) battle.t -= dt;
+      $('flTimer').textContent = `CONTACT · ${Math.max(0, Math.ceil(battle.t))} s`;
+      if (battle.t <= 0 && !battle.ending) { battle.ending = true; popMsg('IT GOT AWAY', true); later(1.5, () => battle && !battle.done && endContact('timeout')); }
+      return;
+    }
+    if (!cine) return;
+    const cn = cine; cn.t += dt;
+    if (cn.skip && cn.stage !== 'done') { if (!cn.p0) launch(cn); resolve(cn); cn.stage = 'done'; cn.t = 99; }
+    if (cn.stage === 'aim' && cn.t > 0.9) { launch(cn); cn.stage = 'fly'; }
+    if (cn.stage === 'fly') {
+      cn.ft = Math.min(cn.T, cn.ft + dt * Math.max(1.4, cn.T / 2.6));
+      cn.pos.copy(cn.p0).addScaledVector(cn.v0, cn.ft); cn.pos.y -= 0.5 * 9.81 * cn.ft * cn.ft;
+      if (Math.random() < 0.8) FX.smoke(cn.pos, new V3(), 1, 0.15, 0);
+      FX.fire(cn.pos, new V3(), 1, 0.12);
+      if (cn.ft >= cn.T) { resolve(cn); cn.stage = 'land'; cn.t = 0; }
+    }
+    if (cn.stage === 'land' && cn.t > 2.2) cn.stage = 'done';
+    if (cn.stage === 'done') { cine = null; $('flSkip').hidden = true; afterShot(cn); }
+  }
+  // ---- camera: tactical view over the sea, or following the shell ----
+  function cam(dt) {
+    let pos, look;
+    const mid = SEC ? SEC.a.clone().lerp(SEC.b, 0.5) : new V3();
+    if (cine && cine.stage !== 'done') {
+      const cn = cine, from = new V3(cn.from.x, 0, cn.from.z), dir = cn.tp.clone().sub(from).setY(0).normalize(), side = new V3(-dir.z, 0, dir.x);
+      if (cn.stage === 'aim') { pos = from.clone().addScaledVector(dir, -38).addScaledVector(side, 14).setY(13); look = from.clone().addScaledVector(dir, 60).setY(4); if (cn.side === 'B') { pos = cn.tp.clone().addScaledVector(dir, 70).addScaledVector(side, 25).setY(16); look = cn.tp.clone().addScaledVector(dir, -200).setY(10); } }
+      else if (cn.stage === 'fly') { const v = cn.v0.clone(); v.y -= 9.81 * cn.ft; v.normalize(); pos = cn.pos.clone().addScaledVector(v, -26).addScaledVector(side, 8).add(new V3(0, 7, 0)); look = cn.pos.clone().addScaledVector(v, 40); if (cn.side === 'B') { const k = cn.ft / cn.T; pos = cn.tp.clone().addScaledVector(dir, 80 - k * 20).addScaledVector(side, 30).setY(14); look = cn.pos.clone(); } }
+      else { const a = cn.t * 0.25; pos = cn.tp.clone().add(new V3(Math.sin(a) * 60, 18, Math.cos(a) * 60)).addScaledVector(dir, 25); look = cn.tp.clone().setY(4); }
+      camP.lerp(pos, camInitF ? 1 : 1 - Math.exp(-dt * (cn.stage === 'fly' ? 9 : 4))); camL.lerp(look, camInitF ? 1 : 1 - Math.exp(-dt * 8)); camInitF = false;
+    } else {
+      // tactical: high above, looking across from your waters toward the enemy's (your own fleet while placing)
+      const t = simT * 0.03, back = new V3(SEC.a.x - SEC.b.x, 0, SEC.a.z - SEC.b.z).normalize(), sd = new V3(-back.z, 0, back.x);
+      const focus = phase === 'place' ? SEC.a : mid;
+      pos = focus.clone().addScaledVector(back, phase === 'place' ? 330 : 620).addScaledVector(sd, Math.sin(t) * 120).setY(phase === 'place' ? 260 : 300);
+      look = focus.clone().addScaledVector(back, phase === 'place' ? 0 : -120).setY(0);
+      camP.lerp(pos, camInitF ? 1 : 1 - Math.exp(-dt * 1.5)); camL.lerp(look, camInitF ? 1 : 1 - Math.exp(-dt * 2)); camInitF = false;
+    }
+    const wy = waveH(camP.x, camP.z, 8); if (camP.y < wy + 3) camP.y = wy + 3;
+    camera.position.copy(camP); camera.up.set(0, 1, 0); camera.lookAt(camL);
+    if (shake > 0) { camera.rotation.x += (Math.random() - 0.5) * shake * 0.03; shake = Math.max(0, shake - dt * 2); }
+    camera.fov = 52; camera.updateProjectionMatrix();
+  }
+  function focus() { return cine ? (cine.stage === 'fly' ? cine.pos.clone().setY(0) : cine.stage === 'aim' ? new V3(cine.from.x, 0, cine.from.z) : cine.tp.clone()) : SEC ? (phase === 'place' ? SEC.a.clone() : SEC.a.clone().lerp(SEC.b, 0.5)) : new V3(); }
+  function key(code) {
+    if (phase === 'place' && code === 'KeyR') { place.vert = !place.vert; setPhase('place'); }
+    if (cine && (code === 'Space' || code === 'Enter')) cine.skip = true;
+  }
+  return { start, reset, update, camera: cam, focus, onSunk, key, lastMode: 'fleet', get phase() { return phase; }, get boards() { return { A, B: Bf }; }, get sectors() { return SEC; }, clickCell, get cine() { return cine; }, get battle() { return battle; }, endContact };
 })();
 </script>
 </body></html>
