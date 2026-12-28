@@ -61,7 +61,20 @@ button.small{font-size:11px;padding:8px 12px}
 .fl-top{display:flex;flex-direction:column;align-items:center;gap:6px}
 #flMsg{font-size:13px;letter-spacing:.08em;background:rgba(5,8,12,.6);padding:8px 14px;border:1px solid rgba(242,239,232,.18);max-width:min(760px,94vw);text-align:center;backdrop-filter:blur(6px)}
 #flTimer{font-family:'GW Display',sans-serif;font-weight:800;font-size:30px;letter-spacing:.14em;color:#ffcf6b}
-.fl-boards{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex:1;padding:12px 0}
+.fl-boards{position:fixed;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:9}
+#fleet:not(.open) .fl-side{align-items:flex-end!important}
+#fleet:not(.open) .fgrid{width:min(24vmin,170px);padding:3px;gap:1px;background:rgba(5,14,24,.7);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}
+#fleet:not(.open) .fgrid.small{width:min(16vmin,112px)}
+#fleet:not(.open) .fgrid .fc{cursor:pointer;border-width:0}
+#fleet:not(.open) .fl-list{display:none}
+#fleet:not(.open) .fl-lab{font-size:9px}
+#fleet:not(.open) .fl-side:last-child{order:-1}
+#fleet.open .fl-boards{inset:0;top:0;right:0;flex-direction:row;justify-content:center;align-items:center;gap:4vw;background:radial-gradient(ellipse at center,rgba(3,8,14,.62),rgba(3,8,14,.85));backdrop-filter:blur(3px)}
+#fleet.open .fgrid{width:min(62vmin,560px)}#fleet.open .fgrid.small{width:min(40vmin,380px)}
+#fleet.open .fl-top{z-index:10;position:relative}#fleet.open .fl-bar{z-index:10;position:relative}
+#flMapBtn{position:fixed;right:12px;top:calc(12px + min(24vmin,170px) + min(16vmin,112px) + 64px);z-index:10;pointer-events:auto}
+#fleet.open #flMapBtn{top:auto;bottom:16px;right:16px}
+#fleet.ph-place #flMapBtn,#fleet.ph-battle #flMapBtn,#fleet.ph-cine #flMapBtn{display:none}
 .fl-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.fl-side:last-child{align-items:flex-end}
 .fl-lab{font-size:10px;letter-spacing:.28em;opacity:.85}
 .fgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(44vmin,420px);aspect-ratio:1;padding:6px;background:rgba(5,14,24,.55);border:1px solid rgba(160,200,230,.28);backdrop-filter:blur(4px);pointer-events:auto}
@@ -75,11 +88,13 @@ button.small{font-size:11px;padding:8px 12px}
 .fc.sunk{background:rgba(170,30,20,.85)!important}.fc.seen{outline:1px solid #ffcf6b}
 .fl-list{display:flex;flex-direction:column;gap:2px;font-size:10px;letter-spacing:.08em;opacity:.9}.fl-side:last-child .fl-list{align-items:flex-end}.fl-list .dead{opacity:.35;text-decoration:line-through}
 .fl-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}#flPlace{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#fleet.ph-cine .fl-boards,#fleet.ph-battle .fl-boards{visibility:hidden}
+#fleet.ph-battle .fgrid,#fleet.ph-cine .fgrid{pointer-events:none}
 #fleet.ph-battle .fl-bar{visibility:hidden}
 #fleet.ph-place #boardE{opacity:.35;pointer-events:none}
+#fleet.ph-battle .fl-boards{top:70px}
+#fleet:not(.open) #flMsg{max-width:calc(100vw - 2*min(24vmin,170px) - 80px);font-size:12px}
 #fleet.ph-wait #boardE{pointer-events:none;opacity:.75}
-@media (max-width:700px){.fl-boards{flex-direction:column;align-items:center}.fgrid{width:min(78vw,52vh)}.fgrid.small{width:min(46vw,30vh)}.fl-side,.fl-side:last-child{align-items:center}}
+@media (max-width:700px){#fleet.open .fl-boards{flex-direction:column}#fleet.open .fgrid{width:min(78vw,46vh)}#fleet.open .fgrid.small{width:min(46vw,26vh)}}
 #stick{position:absolute;left:0;top:0;bottom:0;width:45%;pointer-events:auto}
 #look{position:absolute;right:0;top:0;bottom:0;width:55%;pointer-events:auto}
 #knob{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid rgba(242,239,232,.55);background:rgba(242,239,232,.08);display:none;pointer-events:none}#knob.on{display:block}
@@ -108,6 +123,7 @@ button.small{font-size:11px;padding:8px 12px}
     <div class="fl-side"><div class="fl-lab">YOUR WATERS</div><div class="fgrid small" id="boardA"></div><div class="fl-list" id="flFleetA"></div></div>
     <div class="fl-side"><div class="fl-lab">ENEMY WATERS</div><div class="fgrid" id="boardE"></div><div class="fl-list" id="flFleetB"></div></div>
   </div>
+  <button id="flMapBtn" class="small">🗺 Map (M)</button>
   <div class="fl-bar"><span id="flPlace"><button id="flRot" class="small">↻ Turn ship</button><button id="flRandom" class="small">Random fleet</button><button id="flClear" class="small">Clear</button><button id="flStart" class="big">Start battle</button></span><button id="flSkip" class="small" hidden>Skip ▸</button><button id="flQuit" class="small">Quit</button></div>
 </div>
 <pre id="perf" hidden></pre>
@@ -2507,10 +2523,13 @@ const FL = (() => {
     $('flFleetB').innerHTML = Bf.ships.map(s => `<span class="${s.sunk ? 'dead' : ''}">${FLEET[s.si].name}${s.sunk ? ' — sunk' : ''}</span>`).join('');
   }
   function say(t) { $('flMsg').textContent = t; }
+  let mapOpen = false;
+  function setOpen(o) { mapOpen = o; $('fleet').classList.toggle('open', o); $('flMapBtn').textContent = o ? '✕ Close map (M)' : '🗺 Map (M)'; [...elA.children].forEach(d => d.classList.remove('ghost', 'bad')); }
   function setPhase(p) {
     phase = p;
-    $('fleet').className = 'ph-' + p;
+    $('fleet').className = 'ph-' + p + (mapOpen ? ' open' : '');
     $('flPlace').hidden = p !== 'place'; $('flSkip').hidden = !cine;
+    if (p === 'place' && !mapOpen) setOpen(true);
     if (p === 'place') say(place.si < FLEET.length ? `Place your ${FLEET[place.si].name} (${FLEET[place.si].len} squares) — click your grid · R or ↻ to turn it` : 'Fleet ready. Press START when you are happy.');
   }
   function hover(side, i, j) {
@@ -2521,6 +2540,7 @@ const FL = (() => {
   }
   function clickCell(side, i, j) {
     AUD.unlock();
+    if (!mapOpen) { if (phase === 'aim' || phase === 'place') setOpen(true); return; }
     if (phase === 'place' && side === 'A') {
       if (place.si >= FLEET.length) return;
       const f = FLEET[place.si]; if (!canPlace(A, i, j, f.len, place.vert)) return AUD.ping();
@@ -2538,6 +2558,7 @@ const FL = (() => {
   $('flStart').onclick = () => { if (place.si < FLEET.length) return; beginBattle(); };
   $('flSkip').onclick = () => { if (cine) cine.skip = true; };
   $('flQuit').onclick = () => { reset(); toTitle(); };
+  $('flMapBtn').onclick = () => { if (phase === 'aim' || phase === 'place' || phase === 'wait') setOpen(!mapOpen); };
   function clearSideBoats(side) { for (let k = BOATS.length - 1; k >= 0; k--) if (BOATS[k].side === side) { scene.remove(BOATS[k].vis.root); BOATS.splice(k, 1); } }
 
   // ---- game flow ----
@@ -2551,10 +2572,10 @@ const FL = (() => {
     state = 'fleet'; paused = false; camInitF = true;
     buildBoardEl(elE, true); buildBoardEl(elA, true); paint();
     showScreen(null); $('hud').hidden = true; $('touch').hidden = true; $('fleet').hidden = false;
-    $('flStart').disabled = true; setPhase('place'); AUD.start();
+    $('flStart').disabled = true; setOpen(true); setPhase('place'); AUD.start();
   }
-  function reset() { phase = 'idle'; cine = null; battle = null; timers = []; $('fleet').hidden = true; }
-  function beginBattle() { turn = 'you'; setPhase('aim'); say('Your turn: pick a square in enemy waters. A hit lets you fire again — and the first hit on a ship means CONTACT.'); paint(); AUD.horn(); }
+  function reset() { phase = 'idle'; cine = null; battle = null; timers = []; setOpen(false); $('fleet').hidden = true; }
+  function beginBattle() { turn = 'you'; setOpen(false); setPhase('aim'); say('Your turn! Press M or tap the map (top right) to pick a target. A hit lets you fire again — the first hit on a ship means CONTACT.'); paint(); AUD.horn(); }
   // ---- a shot, played out on the sea ----
   function shooterFor(side) { const bd = side === 'A' ? A : Bf; const live = bd.ships.filter(s => !s.sunk); return live.sort((p, q) => FLEET[q.si].len - FLEET[p.si].len)[Math.floor(Math.random() * Math.min(2, live.length))]; }
   function fire(side, i, j) {
@@ -2566,7 +2587,7 @@ const FL = (() => {
     const cell = bd.cells[j * N + i];
     cine = { side, i, j, bd, cell, from, tp, t: 0, stage: 'aim', skip: false };
     if (side === 'A') shots++;
-    setPhase('cine');
+    setOpen(false); setPhase('cine');
   }
   function launch(cn) {
     const g = cn.from.vis.guns[0], b = cn.from;
@@ -2607,9 +2628,9 @@ const FL = (() => {
       if (r === 'miss') { say('Miss. Enemy turn…'); return enemyTurn(900); }
       say(r === 'sunk' ? `You sank their ${nm}! Fire again.` : `Hit on their ${nm}! Fire again.`);
       if (r === 'sunk') popMsg(`${nm.toUpperCase()} SUNK`, true);
-      turn = 'you'; setPhase('aim');
+      turn = 'you'; setPhase('aim'); say($('flMsg').textContent + ' Open the map (M) to aim.');
     } else {
-      if (r === 'miss') { if (extraShots > 0) { extraShots--; say('They miss — and fire again!'); return enemyTurn(1100); } say('They missed. Your turn.'); turn = 'you'; return setPhase('aim'); }
+      if (r === 'miss') { if (extraShots > 0) { extraShots--; say('They miss — and fire again!'); return enemyTurn(1100); } say('They missed. Your turn — open the map (M) to aim.'); turn = 'you'; return setPhase('aim'); }
       say(r === 'sunk' ? `They sank your ${nm}!` : `They hit your ${nm}!`);
       enemyTurn(1300);
     }
@@ -2743,6 +2764,8 @@ const FL = (() => {
   function focus() { return cine ? (cine.stage === 'fly' ? cine.pos.clone().setY(0) : cine.stage === 'aim' ? new V3(cine.from.x, 0, cine.from.z) : cine.tp.clone()) : SEC ? (phase === 'place' ? SEC.a.clone() : SEC.a.clone().lerp(SEC.b, 0.5)) : new V3(); }
   function key(code) {
     if (phase === 'place' && code === 'KeyR') { place.vert = !place.vert; setPhase('place'); }
+    if (code === 'KeyM' && (phase === 'aim' || phase === 'wait' || (phase === 'place' && place.si >= FLEET.length))) setOpen(!mapOpen);
+    if (code === 'Escape' && mapOpen && phase !== 'place') setOpen(false);
     if (cine && (code === 'Space' || code === 'Enter')) cine.skip = true;
   }
   return { start, reset, update, camera: cam, focus, onSunk, key, lastMode: 'fleet', get phase() { return phase; }, get boards() { return { A, B: Bf }; }, get sectors() { return SEC; }, clickCell, get cine() { return cine; }, get battle() { return battle; }, endContact };
