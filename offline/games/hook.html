@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hook Rush</title>
+<style>
+:root{--ink:#fff;--sky1:#1a1240;--sky2:#3a1d5c;--lava:#ff4d2e;--gold:#ffd23f;--cyan:#4df0ff;--panel:rgba(16,10,40,.86);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120c2c;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(10,6,30,.35),rgba(10,6,30,.75))}
+.ov[hidden]{display:none}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;width:min(460px,94vw);text-align:center;display:flex;flex-direction:column;gap:12px;max-height:94vh;overflow:auto}
+h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:.95;letter-spacing:.02em;font-weight:900;font-style:italic;color:var(--gold);text-shadow:0 4px 0 #b3391f,0 8px 24px rgba(255,77,46,.45)}
+h2{margin:0;font-size:30px;font-weight:900;font-style:italic}
+p{margin:0;color:#d8d2f5;line-height:1.45}
+.btn{font:inherit;font-weight:900;font-size:20px;letter-spacing:.04em;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--gold);color:#3a2400;box-shadow:0 4px 0 #b88a00}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b88a00}
+.btn.alt{background:#2c2160;color:#fff;box-shadow:0 4px 0 #160f3a;font-size:16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 4px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b9b0e6}
+.newbest{color:var(--gold);font-weight:900;letter-spacing:.08em}
+.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skin{font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.skin i{width:30px;height:30px;border-radius:50%;display:block}
+.skin small{color:#b9b0e6}
+.skin.on{border-color:var(--gold)}
+.skin.locked{opacity:.75}
+.keys{font-size:14px;color:#b9b0e6}
+kbd{background:#2c2160;border-radius:5px;padding:1px 6px;font-family:inherit;color:#fff}
+#hud[hidden]{display:none}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#hud .d{font-size:34px;font-variant-numeric:tabular-nums;font-style:italic}
+#hud .c{font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
+#hud .b{font-size:14px;color:#cfc6ff;text-align:right}
+#hud button{pointer-events:auto;font:inherit;font-weight:900;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:6px 10px;cursor:pointer;margin-left:6px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" hidden>
+  <div><div class="d" id="hDist">0 m</div><div class="c" id="hCoins">● 0</div></div>
+  <div style="display:flex;align-items:flex-start"><div class="b" id="hBest">BEST 0 m</div><button id="mute" type="button" aria-label="Sound on or off">♪</button><button id="pauseBtn" type="button" aria-label="Pause">II</button></div>
+</div>
+
+<div class="ov" id="title">
+  <div class="box">
+    <h1>HOOK<br>RUSH</h1>
+    <p>Swing over the lava. Hold to hook the nearest anchor, let go to fly. Hold longer to reel in and swing faster.</p>
+    <div class="stats"><div class="stat"><b id="tBest">0</b><span>best m</span></div><div class="stat"><b id="tCoins">0</b><span>coins</span></div><div class="stat"><b id="tRuns">0</b><span>runs</span></div></div>
+    <button class="btn" id="playBtn" type="button">PLAY</button>
+    <div class="row"><button class="btn alt" id="shopBtn" type="button">SKINS</button><button class="btn alt" id="howBtn" type="button">HOW TO PLAY</button></div>
+    <p class="keys">Hold <kbd>Space</kbd>, the mouse, your finger, or <kbd>A</kbd> on a controller</p>
+  </div>
+</div>
+
+<div class="ov" id="how" hidden>
+  <div class="box">
+    <h2>HOW TO PLAY</h2>
+    <p><b>Hold</b> to shoot your hook at the glowing anchor ahead. <b>Let go</b> at the bottom of the swing to fly forward.</p>
+    <p>Keep holding to <b>reel in</b>: a shorter rope swings faster.</p>
+    <p><span style="color:#ffd23f;font-weight:900">Gold anchors</span> give you a speed kick. <span style="color:#ff6a6a;font-weight:900">Red anchors</span> crack and break a second after you grab them.</p>
+    <p>Grab coins to unlock new skins. Touch the lava and it's over.</p>
+    <button class="btn" data-back type="button">GOT IT</button>
+  </div>
+</div>
+
+<div class="ov" id="shop" hidden>
+  <div class="box">
+    <h2>SKINS</h2>
+    <p>You have <b id="sCoins" style="color:#ffd23f">0</b> coins.</p>
+    <div class="skins" id="skins"></div>
+    <button class="btn" data-back type="button">DONE</button>
+  </div>
+</div>
+
+<div class="ov" id="over" hidden>
+  <div class="box">
+    <h2 id="oTitle">BURNED!</h2>
+    <div class="newbest" id="oNew" hidden>NEW BEST!</div>
+    <div class="stats"><div class="stat"><b id="oDist">0</b><span>metres</span></div><div class="stat"><b id="oCoins">0</b><span>coins</span></div><div class="stat"><b id="oBest">0</b><span>best</span></div></div>
+    <button class="btn" id="againBtn" type="button">AGAIN</button>
+    <div class="row"><button class="btn alt" id="menuBtn" type="button">MENU</button></div>
+    <p class="keys">Tap or press <kbd>Space</kbd> to go again</p>
+  </div>
+</div>
+
+<div class="ov" id="paused" hidden>
+  <div class="box">
+    <h2>PAUSED</h2>
+    <button class="btn" id="resumeBtn" type="button">RESUME</button>
+    <div class="row"><button class="btn alt" id="quitBtn" type="button">MENU</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+
+// ---------- save data ----------
+const KEY = "hookrush-v1";
+const SKINS = [
+  { id: "cyan",   name: "Spark",  cost: 0,   body: "#4df0ff", trail: ["#4df0ff"] },
+  { id: "lime",   name: "Zest",   cost: 60,  body: "#9dff4d", trail: ["#9dff4d"] },
+  { id: "pink",   name: "Bubble", cost: 120, body: "#ff6ad5", trail: ["#ff6ad5"] },
+  { id: "ember",  name: "Ember",  cost: 250, body: "#ff8a2b", trail: ["#ffd23f", "#ff4d2e"] },
+  { id: "gold",   name: "Midas",  cost: 400, body: "#ffd23f", trail: ["#fff3a8", "#ffd23f"] },
+  { id: "galaxy", name: "Galaxy", cost: 700, body: "#ffffff", trail: ["#ff4df0", "#4df0ff", "#ffd23f", "#9dff4d"] }
+];
+let save = { best: 0, coins: 0, runs: 0, skin: "cyan", owned: ["cyan"], muted: false };
+try { const r = localStorage.getItem(KEY); if (r) save = Object.assign(save, JSON.parse(r)); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const skin = () => SKINS.find(s => s.id === save.skin) || SKINS[0];
+
+// ---------- sound ----------
+let ac = null;
+function beep(f1, f2, dur, type = "square", vol = .08) {
+  if (save.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+  } catch (e) {}
+}
+const sfx = {
+  hook: () => beep(900, 300, .09, "square", .05),
+  coin: () => beep(1200, 1800, .08, "triangle", .07),
+  boost: () => { beep(300, 1200, .25, "sawtooth", .05); },
+  crack: () => beep(180, 60, .2, "sawtooth", .07),
+  die: () => { beep(400, 50, .6, "sawtooth", .08); },
+  best: () => { beep(600, 1200, .15, "triangle", .08); setTimeout(() => beep(900, 1800, .2, "triangle", .08), 140); }
+};
+
+// ---------- world ----------
+const VH = 600;                 // the world is always 600 units tall
+const LAVA = VH - 64;
+const G = 1500;                 // gravity
+const RANGE = 560;              // how far the hook reaches
+let W = 800, H = 600, scale = 1, viewW = 800, dpr = 1;
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  scale = (H * dpr) / VH; viewW = cv.width / scale;
+}
+addEventListener("resize", resize); resize();
+
+let state = "title", player, anchors, coins, parts, hook, camX, dist, runCoins, holding = false, shake = 0, time = 0, target = null, lastX, trail, flash = 0, deadT = 0;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function addAnchor(x) {
+  const d = x / 10;
+  const r = Math.random();
+  let type = "n";
+  if (d > 60 && r < .09) type = "boost";
+  else if (d > 250 && r < .09 + Math.min(.22, (d - 250) / 3000)) type = "crack";
+  const a = { x, y: rnd(90, 330), type, broken: false, crackT: -1, pulse: Math.random() * 6 };
+  anchors.push(a);
+  // a line of coins hanging under some gaps
+  if (Math.random() < .55 && d > 15) {
+    const prev = anchors[anchors.length - 2];
+    if (prev) {
+      const n = 5, cy = Math.max(prev.y, a.y) + rnd(110, 190);
+      for (let i = 0; i < n; i++) {
+        const t = (i + 1) / (n + 1);
+        coins.push({ x: prev.x + (a.x - prev.x) * t, y: Math.min(LAVA - 50, cy + Math.sin(t * Math.PI) * 40), got: false });
+      }
+    }
+  }
+}
+function gapAt(x) { const d = x / 10; return rnd(230, 300) + Math.min(170, d * .12); }
+
+function reset() {
+  player = { x: 120, y: 160, vx: 380, vy: -60, r: 14 };
+  anchors = []; coins = []; parts = []; trail = [];
+  let x = 260; for (let i = 0; i < 8; i++) { addAnchor(x); x += gapAt(x); }
+  anchors[0].y = 150; anchors[0].type = "n";
+  hook = null; camX = 0; dist = 0; runCoins = 0; shake = 0; target = null; flash = 0;
+}
+
+function pickTarget() {
+  let best = null, bs = Infinity;
+  for (const a of anchors) {
+    if (a.broken || a.x < player.x - 30) continue;
+    const d = Math.hypot(a.x - player.x, a.y - player.y);
+    if (d > RANGE) continue;
+    const score = d + (a.y > player.y ? 160 : 0);     // prefer anchors above you
+    if (score < bs) { bs = score; best = a; }
+  }
+  return best;
+}
+
+function burst(x, y, n, colors, spd = 300, life = .6) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, s = rnd(.3, 1) * spd;
+    parts.push({ x, y, vx: Math.cos(ang) * s, vy: Math.sin(ang) * s, life, max: life, c: colors[i % colors.length], r: rnd(2, 4.5) });
+  }
+}
+
+function step(dt) {
+  time += dt;
+  // hook / release
+  target = hook ? null : pickTarget();
+  if (holding && !hook && target) {
+    hook = { a: target, len: Math.max(60, Math.hypot(target.x - player.x, target.y - player.y)) };
+    sfx.hook(); shake = Math.max(shake, 3);
+    if (target.type === "boost") {
+      const dx = player.x - target.x, dy = player.y - target.y, l = Math.hypot(dx, dy) || 1;
+      // kick along the swing direction (forward)
+      let tx = -dy / l, ty = dx / l; if (tx < 0) { tx = -tx; ty = -ty; }
+      player.vx += tx * 420; player.vy += ty * 420;
+      sfx.boost(); flash = .25; burst(target.x, target.y, 18, ["#ffd23f", "#fff3a8"], 380);
+    }
+    if (target.type === "crack" && target.crackT < 0) { target.crackT = 0; sfx.crack(); }
+  }
+  if (!holding && hook) hook = null;
+
+  // physics
+  player.vy += G * dt;
+  if (hook && hook.len > 70) hook.len -= hook.len * .35 * dt;        // reel in while holding
+  player.x += player.vx * dt; player.y += player.vy * dt;
+  if (hook) {
+    const dx = player.x - hook.a.x, dy = player.y - hook.a.y, d = Math.hypot(dx, dy);
+    if (d > hook.len) {
+      const nx = dx / d, ny = dy / d;
+      player.x = hook.a.x + nx * hook.len; player.y = hook.a.y + ny * hook.len;
+      const out = player.vx * nx + player.vy * ny;
+      if (out > 0) { player.vx -= out * nx; player.vy -= out * ny; }
+    }
+  }
+  const sp = Math.hypot(player.vx, player.vy);
+  if (sp > 1500) { player.vx *= 1500 / sp; player.vy *= 1500 / sp; }
+
+  // cracking anchors
+  for (const a of anchors) if (a.crackT >= 0 && !a.broken) {
+    a.crackT += dt;
+    if (a.crackT > .9) { a.broken = true; if (hook && hook.a === a) hook = null; burst(a.x, a.y, 16, ["#ff6a6a", "#7a2030"], 260); sfx.crack(); shake = 6; }
+  }
+
+  // coins
+  for (const c of coins) if (!c.got && Math.hypot(c.x - player.x, c.y - player.y) < player.r + 14) {
+    c.got = true; runCoins++; sfx.coin(); burst(c.x, c.y, 6, ["#ffd23f", "#fff"], 180, .35);
+  }
+
+  // trail
+  trail.push({ x: player.x, y: player.y }); if (trail.length > 26) trail.shift();
+
+  // particles
+  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
+  parts = parts.filter(p => p.life > 0);
+
+  // camera and endless world
+  const want = player.x - viewW * .3;
+  camX += (want - camX) * Math.min(1, dt * 6);
+  let last = anchors[anchors.length - 1];
+  while (last.x < camX + viewW + 400) { addAnchor(last.x + gapAt(last.x)); last = anchors[anchors.length - 1]; }
+  anchors = anchors.filter(a => a.x > camX - 300 || (hook && hook.a === a));
+  coins = coins.filter(c => c.x > camX - 100);
+  dist = Math.max(dist, Math.floor((player.x - 120) / 10));
+  shake *= Math.pow(.02, dt); flash = Math.max(0, flash - dt);
+
+  if (player.y > LAVA - player.r * .3) die();
+}
+
+function die() {
+  state = "dead"; deadT = 0; hook = null; holding = false;
+  sfx.die(); shake = 14;
+  burst(player.x, LAVA - 4, 34, ["#ff4d2e", "#ffd23f", "#ff8a2b"], 520, .9);
+  const isBest = dist > save.best;
+  save.best = Math.max(save.best, dist); save.coins += runCoins; save.runs++; persist();
+  setTimeout(() => {
+    if (state !== "dead") return;
+    $("oDist").textContent = dist; $("oCoins").textContent = runCoins; $("oBest").textContent = save.best;
+    $("oNew").hidden = !isBest; $("oTitle").textContent = dist > 300 ? "WHAT A RUN!" : "BURNED!";
+    show("over"); if (isBest && dist > 0) sfx.best();
+  }, 650);
+}
+
+// ---------- drawing ----------
+const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .7, s: rnd(.6, 1.8), t: Math.random() * 6 }));
+function hills(par, base, amp, col, seed) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, VH);
+  const off = camX * par;
+  for (let x = 0; x <= viewW + 40; x += 40) {
+    const wx = (x + off) / 220 + seed;
+    ctx.lineTo(x, base - Math.sin(wx) * amp - Math.sin(wx * 2.3 + seed) * amp * .4);
+  }
+  ctx.lineTo(viewW + 40, VH); ctx.closePath(); ctx.fill();
+}
+function draw() {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, "#120a30"); g.addColorStop(.6, "#3a1d5c"); g.addColorStop(1, "#7a2a3a");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, VH);
+  for (const s of stars) {
+    ctx.globalAlpha = .4 + .4 * Math.sin(time * 2 + s.t);
+    ctx.fillStyle = "#fff"; ctx.fillRect(((s.x * viewW * 1.5 - camX * .05) % (viewW + 20) + viewW + 20) % (viewW + 20), s.y * VH, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+  // moon
+  ctx.fillStyle = "#ffe9c2"; ctx.beginPath(); ctx.arc(viewW * .78, 110, 46, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3a1d5c55"; ctx.beginPath(); ctx.arc(viewW * .78 + 14, 102, 40, 0, 7); ctx.fill();
+  hills(.15, 470, 40, "#2a1650", 1);
+  hills(.35, 510, 35, "#1d0f3c", 4);
+
+  ctx.save(); ctx.translate(-camX + sx, sy);
+  // coins
+  for (const c of coins) if (!c.got) {
+    const w = Math.abs(Math.cos(time * 4 + c.x * .01)) * 10 + 3;
+    ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.ellipse(c.x, c.y, w, 13, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff3a8"; ctx.beginPath(); ctx.ellipse(c.x, c.y, w * .45, 7, 0, 0, 7); ctx.fill();
+  }
+  // anchors
+  for (const a of anchors) {
+    if (a.broken) continue;
+    const col = a.type === "boost" ? "#ffd23f" : a.type === "crack" ? "#ff6a6a" : "#9fe8ff";
+    const pr = 1 + Math.sin(time * 4 + a.pulse) * .08;
+    let ox = 0; if (a.crackT >= 0) ox = (Math.random() - .5) * 6 * a.crackT;
+    ctx.globalAlpha = .25; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(a.x + ox, a.y, 24 * pr, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.lineWidth = 5; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(a.x + ox, a.y, 13, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#1a1240"; ctx.beginPath(); ctx.arc(a.x + ox, a.y, 6, 0, 7); ctx.fill();
+    if (a.type === "boost") { ctx.fillStyle = "#ffd23f"; ctx.font = "900 16px Trebuchet MS, sans-serif"; ctx.textAlign = "center"; ctx.fillText("»", a.x, a.y - 22); }
+  }
+  // aim marker on the anchor you'd grab
+  if (target && state === "play") {
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(target.x, target.y, 24 + Math.sin(time * 8) * 2, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // rope
+  if (hook) {
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hook.a.x, hook.a.y);
+    const mx = (hook.a.x + player.x) / 2, my = (hook.a.y + player.y) / 2 + 6;
+    ctx.quadraticCurveTo(mx, my, player.x, player.y); ctx.stroke();
+  }
+  // trail
+  const sk = skin();
+  for (let i = 0; i < trail.length; i++) {
+    const t = trail[i]; ctx.globalAlpha = i / trail.length * .55;
+    ctx.fillStyle = sk.trail[i % sk.trail.length];
+    ctx.beginPath(); ctx.arc(t.x, t.y, player.r * (i / trail.length) * .8, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // player
+  if (state !== "dead") {
+    ctx.fillStyle = sk.body; ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, 7); ctx.fill();
+    if (sk.id === "galaxy") { ctx.fillStyle = `hsl(${time * 200 % 360},90%,65%)`; ctx.beginPath(); ctx.arc(player.x, player.y, player.r * .6, 0, 7); ctx.fill(); }
+    const ang = Math.atan2(player.vy, player.vx);
+    const ex = player.x + Math.cos(ang) * 5, ey = player.y + Math.sin(ang) * 5;
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey - 2, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#1a1240"; ctx.beginPath(); ctx.arc(ex + Math.cos(ang) * 2, ey - 2 + Math.sin(ang) * 2, 2.4, 0, 7); ctx.fill();
+  }
+  // particles
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // lava
+  ctx.fillStyle = "#ff4d2e"; ctx.beginPath(); ctx.moveTo(0, VH);
+  for (let x = 0; x <= viewW + 20; x += 20) ctx.lineTo(x, LAVA + Math.sin((x + camX) * .03 + time * 3) * 5);
+  ctx.lineTo(viewW + 20, VH); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffb02e"; ctx.beginPath(); ctx.moveTo(0, VH);
+  for (let x = 0; x <= viewW + 20; x += 20) ctx.lineTo(x, LAVA + 16 + Math.sin((x + camX) * .05 - time * 2) * 4);
+  ctx.lineTo(viewW + 20, VH); ctx.closePath(); ctx.fill();
+  // off-screen arrow when you fly above the top
+  if (player.y < -10 && state === "play") {
+    const ax = player.x - camX;
+    ctx.fillStyle = sk.body; ctx.beginPath(); ctx.moveTo(ax, 8); ctx.lineTo(ax - 9, 24); ctx.lineTo(ax + 9, 24); ctx.closePath(); ctx.fill();
+  }
+  if (flash > 0) { ctx.fillStyle = `rgba(255,210,63,${flash * .5})`; ctx.fillRect(0, 0, viewW, VH); }
+}
+
+// ---------- UI ----------
+const OVS = ["title", "how", "shop", "over", "paused"];
+function show(id) { OVS.forEach(o => $(o).hidden = o !== id); $("hud").hidden = !(state === "play" || state === "paused" || state === "dead"); }
+function refreshTitle() { $("tBest").textContent = save.best; $("tCoins").textContent = save.coins; $("tRuns").textContent = save.runs; }
+function renderShop() {
+  $("sCoins").textContent = save.coins;
+  $("skins").innerHTML = SKINS.map(s => {
+    const own = save.owned.includes(s.id), on = save.skin === s.id;
+    const bg = s.id === "galaxy" ? "conic-gradient(#ff4df0,#4df0ff,#ffd23f,#9dff4d,#ff4df0)" : s.body;
+    return `<button type="button" class="skin ${on ? "on" : ""} ${own ? "" : "locked"}" data-s="${s.id}"><i style="background:${bg}"></i>${s.name}<small>${on ? "wearing" : own ? "tap to wear" : "● " + s.cost}</small></button>`;
+  }).join("");
+  $("skins").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+    const s = SKINS.find(x => x.id === b.dataset.s);
+    if (save.owned.includes(s.id)) save.skin = s.id;
+    else if (save.coins >= s.cost) { save.coins -= s.cost; save.owned.push(s.id); save.skin = s.id; sfx.best(); }
+    else { beep(200, 120, .15, "square", .05); return; }
+    persist(); renderShop();
+  });
+}
+function start() { reset(); state = "play"; holding = false; show(null); updHud(); }
+function toMenu() { state = "title"; reset(); refreshTitle(); show("title"); }
+function pause() { if (state !== "play") return; state = "paused"; holding = false; show("paused"); }
+function resume() { if (state !== "paused") return; state = "play"; show(null); last = performance.now(); }
+function updHud() {
+  $("hDist").textContent = dist + " m"; $("hCoins").textContent = "● " + runCoins;
+  $("hBest").textContent = "BEST " + Math.max(save.best, dist) + " m";
+  $("mute").textContent = save.muted ? "×" : "♪";
+}
+$("playBtn").onclick = start; $("againBtn").onclick = start; $("menuBtn").onclick = toMenu; $("quitBtn").onclick = toMenu;
+$("resumeBtn").onclick = resume; $("pauseBtn").onclick = pause;
+$("shopBtn").onclick = () => { renderShop(); show("shop"); };
+$("howBtn").onclick = () => show("how");
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { refreshTitle(); show("title"); });
+$("over").addEventListener("pointerdown", e => { if (e.target.id === "over") start(); });
+$("mute").onclick = () => { save.muted = !save.muted; persist(); updHud(); };
+
+// ---------- input ----------
+function press() {
+  if (state === "play") holding = true;
+  else if (state === "dead" && !$("over").hidden) start();
+}
+function release() { holding = false; }
+cv.addEventListener("pointerdown", e => { e.preventDefault(); press(); });
+addEventListener("pointerup", release); addEventListener("pointercancel", release);
+addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+    e.preventDefault(); if (e.repeat) return;
+    if (state === "title" && !$("title").hidden) start(); else press();
+  }
+  if (e.code === "KeyP" || e.code === "Escape") { state === "play" ? pause() : state === "paused" && resume(); }
+});
+addEventListener("keyup", e => { if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") release(); });
+addEventListener("blur", () => { holding = false; pause(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+let padWas = false, padStartWas = false;
+function pollPad() {
+  let pads = []; try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { return; }
+  const p = pads && [...pads].find(x => x);
+  if (!p) return;
+  const a = !!(p.buttons[0] && p.buttons[0].pressed) || !!(p.buttons[7] && p.buttons[7].value > .4);
+  const st = !!(p.buttons[9] && p.buttons[9].pressed);
+  if (a && !padWas) { if (state === "title" && !$("title").hidden) start(); else if (state === "paused") resume(); else press(); }
+  if (!a && padWas) release();
+  if (st && !padStartWas) { state === "play" ? pause() : state === "paused" && resume(); }
+  padWas = a; padStartWas = st;
+}
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = Math.min(.05, (now - last) / 1000); last = now;
+  pollPad();
+  if (state === "play") {
+    acc += dt; while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; if (state !== "play") break; }
+    updHud();
+  } else if (state === "dead") {
+    deadT += dt; time += dt;
+    for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
+    parts = parts.filter(p => p.life > 0); shake *= Math.pow(.02, dt);
+  } else if (state === "title") {
+    // demo: the ball swings by itself behind the menu
+    time += dt; acc += dt;
+    while (acc >= 1 / 120) {
+      acc -= 1 / 120;
+      const t = pickTarget();
+      if (!hook && t && player.vy > 0 && t.x - player.x < 260) holding = true;
+      if (hook && player.vy < -80 && player.x > hook.a.x + 20) holding = false;
+      step(1 / 120);
+      if (state !== "title") { state = "title"; reset(); }
+    }
+  }
+  draw();
+}
+reset(); refreshTitle(); show("title");
+requestAnimationFrame(loop);
+// the title demo must never trigger the death screen
+const realDie = die;
+die = function () { if (state === "title") { reset(); return; } realDie(); };
+})();
+</script>
+<a id="g1home" href="../index.html" aria-label="All offline games" style="position:fixed;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:46px;border-radius:0 12px 12px 0;margin-left:-8px;background:rgba(10,14,20,.55);color:#fff;font:700 16px/46px system-ui,sans-serif;text-align:center;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.7">‹</a></body>
+</html>
