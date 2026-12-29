@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>'use strict';
 const $ = id => document.getElementById(id), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-const GOAL = 1e9, COLS = 48, LAYER_ROWS = 40;
+const GOAL = 1e9, COLS = 96, LAYER_ROWS = 40, WORLDV = 2;
 const LAYERS = [['TOPSOIL', '#7a5232', '#9c6b40'], ['CLAY', '#9a5a3a', '#b8704a'], ['STONE', '#6d6a66', '#8a8782'], ['SLATE', '#4f5560', '#666e7a'], ['GRANITE', '#8a6f66', '#a8887c'], ['BASALT', '#3a3a3e', '#505056'],
   ['IRONSTONE', '#6a3f2e', '#8a5236'], ['OBSIDIAN', '#241c2e', '#3a2c4a'], ['MAGMA ROCK', '#5a1e12', '#8a2e14'], ['SULFUR', '#8a7a20', '#b0a030'], ['CRYSTAL', '#2e5a78', '#4a86a8'], ['JADE', '#1e5a46', '#2e8a68'],
   ['BONE BED', '#b8ad92', '#d4cab0'], ['VOID', '#120c22', '#221640'], ['STARSTONE', '#2a2050', '#4a3a8a'], ['CORE CRUST', '#7a2a08', '#c04a10'], ['THE CORE', '#c06010', '#ffa030']];
@@ -108,20 +108,32 @@ const fmt = n => { n = Math.floor(n); if (n < 1e6) return n.toLocaleString('en-U
 const fmtL = n => Math.floor(n).toLocaleString('en-US');
 // ---------- save ----------
 const KEY = 'billiondig-v1';
-const DEF = () => ({ inv: [], eq: { tool: null, cloth: null, pets: [null, null, null] }, tier: { tool: 1, cloth: 1, pet: 1 }, nid: 1, opened: 0, pendWorld: 0, dirt: 0, total: 0, up: { pick: 0, size: 0, mult: 0, mole: 0, tnt: 0, boots: 0 }, px: COLS / 2 + .5, py: -1, planet: 1, blocks: 0, deepest: 0, time: 0, ev: {}, dug: '', sound: 1, ended: 0 });
+const DEF = () => ({ inv: [], eq: { tool: null, cloth: null, pets: [null, null, null] }, tier: { tool: 1, cloth: 1, pet: 1 }, nid: 1, opened: 0, pendWorld: 0, dirt: 0, total: 0, up: { pick: 0, size: 0, mult: 0, mole: 0, tnt: 0, boots: 0 }, px: COLS / 2 + .5, py: -1, wv: WORLDV, planet: 1, blocks: 0, deepest: 0, time: 0, ev: {}, dug: '', sound: 1, ended: 0 });
 let S = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { const D = DEF(); return Object.assign(D, d, { up: Object.assign(D.up, d.up || {}), eq: Object.assign(D.eq, d.eq || {}), tier: Object.assign(D.tier, d.tier || {}) }); } } catch (e) { } return DEF(); })();
 function persist() { S.dug = encodeDug(); S.px = P.x; S.py = P.y; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 // ---------- world ----------
 function h2(x, y) { let h = (x * 374761393 + y * 668265263 + S.planet * 2654435761) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 const ROWS = new Map();
-function genRow(y) { const r = new Uint8Array(COLS); for (let x = 0; x < COLS; x++) { const v = h2(x, y); let t = 1; if (y > 2) { if (v < 0.0003 * (1 + y / 400)) t = 4; else if (v < 0.006) t = 3; else if (v < 0.055) t = 2; } r[x] = t; } return r; }
-function row(y) { let r = ROWS.get(y); if (!r) { r = genRow(y); ROWS.set(y, r); } return r; }
-const solid = (x, y) => x < 0 || x >= COLS ? true : y < 0 ? false : row(y)[x] > 0;
+function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = h2(xi, yi), b = h2(xi + 1, yi), c2 = h2(xi, yi + 1), d = h2(xi + 1, yi + 1); return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; }
+const fbm = (x, y) => vn(x, y) * .6 + vn(x * 2.1 + 17, y * 2.1 + 5) * .3 + vn(x * 4.3 + 3, y * 4.3 + 11) * .1;
+const surfY = x => Math.round((vn(x * .07 + 40, 3) - .5) * 6 + (vn(x * .21 + 9, 7) - .5) * 2);   // rolling hills around row 0
+function genRow(y) { const r = new Uint8Array(COLS); for (let x = 0; x < COLS; x++) { let t = 1;
+    const sy = Math.abs(x - COLS / 2) < 4 ? 0 : surfY(x); if (y < sy) t = 0;
+    else if (y > sy + 3) { const deep = Math.min(1, y / 300), cave = fbm(x * .085, y * .11), worm = Math.abs(vn(x * .05 + 100, y * .05) - .5);
+      if (cave > .6 - deep * .05 || worm < .025 + deep * .01) t = 0; }
+    if (t) { const v = h2(x * 3 + 1, y * 5 + 2); if (y > 3) { if (v < 0.00025 * (1 + y / 300)) t = 4; else if (v < 0.003) t = 3; else if (v < 0.018) t = 2; } }
+    r[x] = t; } return r; }
+function row(y) { let r = ROWS.get(y); if (!r) { r = y < -8 ? new Uint8Array(COLS) : genRow(y); ROWS.set(y, r); } return r; }
+const solid = (x, y) => x < 0 || x >= COLS ? true : y < -8 ? false : row(y)[x] > 0;
 const layerOf = y => Math.min(LAYERS.length - 1, Math.floor(Math.max(0, y) / LAYER_ROWS));
 const valueAt = y => Math.round(Math.pow(2.6, Math.floor(Math.max(0, y) / LAYER_ROWS))) * Math.pow(1.4, S.up.mult) * S.planet * clothMult();
 const hpAt = y => Math.pow(1.7, Math.floor(Math.max(0, y) / LAYER_ROWS)) * (1 + (y % LAYER_ROWS) / LAYER_ROWS * 0.4);
-function encodeDug() { const ys = [...ROWS.keys()].filter(y => ROWS.get(y).some(v => !v)).sort((a, b) => a - b); const parts = []; for (const y of ys) { const r = ROWS.get(y); let bits = ''; for (let x = 0; x < COLS; x++) bits += r[x] ? '1' : '0'; parts.push(y + ':' + parseInt(bits.slice(0, 24), 2).toString(36) + '.' + parseInt(bits.slice(24), 2).toString(36)); } return parts.join(','); }
-function decodeDug(s) { ROWS.clear(); if (!s) return; for (const p of s.split(',')) { const [ys, v] = p.split(':'); if (!v) continue; const y = +ys, [a, b] = v.split('.'), bits = parseInt(a, 36).toString(2).padStart(24, '0') + parseInt(b, 36).toString(2).padStart(24, '0'), r = genRow(y); for (let x = 0; x < COLS; x++) if (bits[x] === '0') r[x] = 0; ROWS.set(y, r); } }
+// only blocks you broke are saved: for each row, which generated blocks are now gone (4 chunks of 24 bits)
+function encodeDug() { const parts = []; for (const [y, r] of ROWS) { if (y < -8) continue; const g = genRow(y); let bits = '', any = false; for (let x = 0; x < COLS; x++) { const d = g[x] && !r[x]; bits += d ? '1' : '0'; any = any || d; } if (!any) continue;
+    const ch = []; for (let k = 0; k < COLS; k += 24) ch.push(parseInt(bits.slice(k, k + 24), 2).toString(36)); parts.push(y + ':' + ch.join('.')); } return parts.join(','); }
+function decodeDug(s) { ROWS.clear(); if (!s) return; for (const p of s.split(',')) { const [ys, v] = p.split(':'); if (!v) continue; const y = +ys, r = genRow(y); let bits = ''; for (const c of v.split('.')) bits += parseInt(c, 36).toString(2).padStart(24, '0');
+    for (let x = 0; x < COLS; x++) if (bits[x] === '1') r[x] = 0; ROWS.set(y, r); } }
 // ---------- items: packs of tools, clothes and pets, rolled by rarity ----------
 const RAR = [['COMMON', '#c8c8c8', 500], ['UNCOMMON', '#6fd36f', 250], ['RARE', '#4da6ff', 130], ['EPIC', '#b06aff', 65], ['LEGENDARY', '#ffb02e', 28], ['MYTHIC', '#ff4d6a', 11], ['GODLY', '#fff27a', 4], ['DIVINE', '#9ff7ff', 1.4], ['COSMIC', '#ff7af0', 0.45], ['IMPOSSIBLE', '#ffffff', 0.12]];
 const KIND = {
@@ -164,15 +176,15 @@ const AU = (() => { let c, out, nb, rum;
     huge() { nz(6, 300, 30, 1.2, 'lowpass'); tn(50, 20, 6, .8); } };
 })();
 // ---------- player ----------
-const P = { x: S.px, y: S.py, vx: 0, vy: 0, w: .68, h: .9, ground: false, face: 1, tgt: null, prog: 0, anim: 0, swing: 0 };
+const P = { x: S.px, y: S.py, vx: 0, vy: 0, w: .6, h: 1.4, coyote: 0, ground: false, face: 1, tgt: null, prog: 0, anim: 0, swing: 0 };
 const IN = { L: 0, R: 0, J: 0, D: 0 }, keys = {};
 let ptr = null;  // {x,y} screen point held
 function hitsAt(x, y) { const x0 = Math.floor(x - P.w / 2 + 1e-4), x1 = Math.floor(x + P.w / 2 - 1e-4), y0 = Math.floor(y - P.h + 1e-4), y1 = Math.floor(y - 1e-4); for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) if (solid(xx, yy)) return true; return false; }
 function movePlayer(dt) {
   const sp = 5.2 * (1 + S.up.boots * 0.15), mv = (IN.R ? 1 : 0) - (IN.L ? 1 : 0);
   if (mv) P.face = mv; P.vx = lerp(P.vx, mv * sp, Math.min(1, dt * 14));
-  if (IN.J && P.ground) { P.vy = -(7.6 + S.up.boots * 0.45); P.ground = false; AU.jump(); }
-  P.vy = Math.min(22, P.vy + 26 * dt);
+  if (P.ground) P.coyote = .12; else P.coyote -= dt; if (IN.J && P.coyote > 0 && P.vy >= 0) { P.vy = -(9.6 + S.up.boots * 0.5); P.ground = false; P.coyote = 0; AU.jump(); }
+  P.vy = Math.min(22, P.vy + (IN.J && P.vy < 0 ? 24 : 34) * dt);
   // horizontal: step up one-block ledges when running into them on the ground
   let nx = P.x + P.vx * dt; if (hitsAt(nx, P.y)) { if (P.ground && !hitsAt(nx, P.y - 1) && !hitsAt(P.x, P.y - 1)) { P.y -= 1; } else { nx = P.vx > 0 ? Math.floor(P.x + P.w / 2) + 1 - P.w / 2 - 1e-3 : Math.ceil(P.x - P.w / 2) - 1 + P.w / 2 + 1e-3; if (hitsAt(nx, P.y)) nx = P.x; P.vx = 0; } }
   P.x = clamp(nx, P.w / 2, COLS - P.w / 2);
@@ -184,7 +196,8 @@ function movePlayer(dt) {
 // what are we digging? pointer target first, then keys
 function pickTarget() {
   const cx = P.x, cy = P.y - P.h / 2;
-  if (ptr) { const [wx, wy] = toWorld(ptr.x, ptr.y), tx = Math.floor(wx), ty = Math.floor(wy); if (Math.hypot(tx + .5 - cx, ty + .5 - cy) < 2.7 && solid(tx, ty) && tx >= 0 && tx < COLS && ty >= 0) return [tx, ty]; }
+  if (ptr) { const [wx, wy] = toWorld(ptr.x, ptr.y), dx = wx - cx, dy = wy - cy, d = Math.hypot(dx, dy), R = 3.2, n = Math.ceil(Math.min(d, R) * 4);
+    for (let k = 1; k <= n; k++) { const f = k / (Math.max(d, .01) * 4), tx = Math.floor(cx + dx * Math.min(1, f)), ty = Math.floor(cy + dy * Math.min(1, f)); if (tx >= 0 && tx < COLS && solid(tx, ty)) return [tx, ty]; } }
   if (IN.D) { const ty = Math.floor(P.y + .05), tx = Math.floor(P.x); P.x = lerp(P.x, tx + .5, .25); if (solid(tx, ty) && ty >= 0) return [tx, ty]; }
   const mv = (IN.R ? 1 : 0) - (IN.L ? 1 : 0); if (mv) { const tx = Math.floor(P.x + mv * (P.w / 2 + .3)), ty1 = Math.floor(P.y - .2), ty0 = Math.floor(P.y - P.h + .1); if (tx >= 0 && tx < COLS) { if (solid(tx, ty1) && ty1 >= 0) return [tx, ty1]; if (solid(tx, ty0) && ty0 >= 0) return [tx, ty0]; } }
   if (IN.J && !P.ground) { const ty = Math.floor(P.y - P.h - .1), tx = Math.floor(P.x); if (solid(tx, ty) && ty >= 0) return [tx, ty]; }
@@ -201,7 +214,7 @@ function dig(dt) {
   const t = pickTarget(); P.swing = Math.max(0, P.swing - dt * 4);
   if (!t) { P.tgt = null; P.prog = 0; return; }
   if (!P.tgt || P.tgt[0] !== t[0] || P.tgt[1] !== t[1]) { P.tgt = t; P.prog = 0; }
-  const hp = hpAt(t[1]); P.prog += dt * pickPow() * 2.4; if (P.swing <= 0) { P.swing = 1; AU.chip(layerOf(t[1])); if (t[0] + .5 > P.x) P.face = 1; else P.face = -1; }
+  const hp = hpAt(t[1]); P.prog += dt * pickPow() * 3.6; if (P.swing <= 0) { P.swing = 1; AU.chip(layerOf(t[1])); if (t[0] + .5 > P.x) P.face = 1; else P.face = -1; }
   if (P.prog >= hp) { let gain = 0; for (const [dx, dy] of SHAPES[toolSize(tool())]) gain += breakCell(t[0] + dx, t[1] + dy, dx || dy); earn(gain, t[0] + .5, t[1] + .5); AU.brk(layerOf(t[1])); shake = Math.max(shake, .08 + toolSize(tool()) * .04); P.tgt = null; P.prog = 0; }
 }
 let tntCD = 0;
@@ -251,6 +264,12 @@ function hud(dt) { $('dirtN').textContent = fmtL(S.dirt); $('dirtR').textContent
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); } }
 // ---------- drawing ----------
 const SKY = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#3a7bd5'); g.addColorStop(.7, '#9fd3f0'); g.addColorStop(1, '#ffe2b0'); x.fillStyle = g; x.fillRect(0, 0, 2, 256); return c; })();
+const TILES = []; function tiles(li) { if (TILES[li]) return TILES[li]; const L = LAYERS[li], mk = (f) => { const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 16; const g = cv2.getContext('2d'); f(g); return cv2; };
+  const base = L[1], hi = L[2], lo = shade(L[1], -.28), back = shade(L[1], -.62), backHi = shade(L[1], -.5);
+  const solid = [0, 1, 2, 3].map(v => mk(g => { g.fillStyle = base; g.fillRect(0, 0, 16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = h2(x + v * 31 + li * 97, y + v * 17); if (n < .09) { g.fillStyle = lo; g.fillRect(x, y, 1, 1); } else if (n > .93) { g.fillStyle = hi; g.fillRect(x, y, 1, 1); } }
+    for (let k = 0; k < 3; k++) { const px = (h2(k, v + li) * 13) | 0, py = (h2(v + li, k + 9) * 13) | 0; g.fillStyle = lo; g.fillRect(px, py, 3, 2); g.fillStyle = hi; g.fillRect(px, py, 2, 1); } }));
+  const backs = [0, 1, 2].map(v => mk(g => { g.fillStyle = back; g.fillRect(0, 0, 16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = h2(x + v * 13 + li * 7, y + 50 + v); if (n < .07) { g.fillStyle = backHi; g.fillRect(x, y, 1, 1); } else if (n > .95) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y, 1, 1); } } }));
+  return TILES[li] = { solid, back: backs, backCol: back }; }
 function cellCol(t, y, x) { const L = LAYERS[layerOf(y)], v = h2(x * 7 + 3, y * 13 + 1); return v < .5 ? L[1] : L[2]; }
 function draw(t, c = cx) { c.setTransform(DPR, 0, 0, DPR, 0, 0);
   const sx = (Math.random() - .5) * shake * 10, sy = (Math.random() - .5) * shake * 10;
@@ -263,23 +282,25 @@ function draw(t, c = cx) { c.setTransform(DPR, 0, 0, DPR, 0, 0);
     const hx = ox + 4 * CS, hy = oy; c.fillStyle = '#6a3f22'; c.fillRect(hx, hy - CS * 2.2, CS * 3, CS * 2.2); c.fillStyle = '#a03a24'; c.beginPath(); c.moveTo(hx - CS * .3, hy - CS * 2.2); c.lineTo(hx + CS * 1.5, hy - CS * 3.3); c.lineTo(hx + CS * 3.3, hy - CS * 2.2); c.fill();
     c.fillStyle = '#ffd27a'; c.font = `800 ${CS * .42}px BDD, sans-serif`; c.textAlign = 'center'; c.fillText('DIRT SHOP', hx + CS * 1.5, hy - CS * 1.3); c.fillStyle = '#3a2210'; c.fillRect(hx + CS * 1.1, hy - CS * 1, CS * .8, CS); }
   // cells
-  const x0 = Math.max(0, Math.floor(camX - W / 2 / CS) - 1), x1 = Math.min(COLS - 1, Math.ceil(camX + W / 2 / CS) + 1), y0 = Math.max(0, Math.floor(camY - H / 2 / CS) - 1), y1 = Math.ceil(camY + H / 2 / CS) + 1;
+  const x0 = Math.max(0, Math.floor(camX - W / 2 / CS) - 1), x1 = Math.min(COLS - 1, Math.ceil(camX + W / 2 / CS) + 1), y0 = Math.max(-8, Math.floor(camY - H / 2 / CS) - 1), y1 = Math.ceil(camY + H / 2 / CS) + 1;
   // side walls outside the world
-  c.fillStyle = '#0c0805'; if (ox > 0) c.fillRect(0, Math.max(0, oy), ox, H); if (ox + COLS * CS < W) c.fillRect(ox + COLS * CS, Math.max(0, oy), W, H);
-  for (let y = y0; y <= y1; y++) { const r = row(y), L = LAYERS[layerOf(y)];
-    for (let x = x0; x <= x1; x++) { const px = ox + x * CS, py = oy + y * CS, tt = r[x];
-      if (!tt) { c.fillStyle = shade(L[1], -.55); c.fillRect(px, py, CS + 1, CS + 1); continue; }
-      c.fillStyle = cellCol(tt, y, x); c.fillRect(px, py, CS + 1, CS + 1);
-      // speckles
-      const v = h2(x, y * 3 + 9); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(px + v * CS * .7, py + h2(y, x) * CS * .7, CS * .14, CS * .14); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(px + h2(x + 9, y) * CS * .7, py + v * CS * .6, CS * .1, CS * .1);
-      // edges toward open space
-      if (!solid(x, y - 1) && (y < LAYER_ROWS * 2 || y === 0)) { c.fillStyle = '#3f9a33'; c.fillRect(px, py, CS + 1, CS * .25); c.fillStyle = '#62c94a'; c.fillRect(px, py, CS + 1, CS * .12);
-        for (let k = 0; k < 4; k++) { const bx = px + ((h2(x * 5 + k, y) * 14) | 0) * CS / 16, bh = (1 + (h2(x, y * 7 + k) * 3 | 0)) * CS / 16; c.fillStyle = k % 2 ? '#62c94a' : '#7ae05a'; c.fillRect(bx, py - bh, CS / 16, bh); } }
-      else if (!solid(x, y - 1)) { c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(px, py, CS, CS * .12); }
-      if (!solid(x, y + 1)) { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(px, py + CS * .86, CS, CS * .14); }
-      if (!solid(x - 1, y)) { c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(px, py, CS * .08, CS); } if (!solid(x + 1, y)) { c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(px + CS * .92, py, CS * .08, CS); }
-      if (ORES[tt]) { const O = ORES[tt], tw = .6 + .4 * Math.sin(t * 4 + x * 3 + y); c.fillStyle = O.c; for (let k = 0; k < 3; k++) { const gx = px + (.25 + h2(x + k, y) * .5) * CS, gy = py + (.25 + h2(y + k, x) * .5) * CS, s = CS * (.12 + k * .03); c.beginPath(); c.moveTo(gx, gy - s); c.lineTo(gx + s, gy); c.lineTo(gx, gy + s); c.lineTo(gx - s, gy); c.fill(); }
-        c.globalAlpha = tw * .5; c.fillStyle = '#fff'; c.fillRect(px + CS * .45, py + CS * .2, CS * .08, CS * .3); c.fillRect(px + CS * .34, py + CS * .31, CS * .3, CS * .08); c.globalAlpha = 1; } } }
+  c.fillStyle = '#0c0805'; if (ox > 0) c.fillRect(0, Math.max(0, oy - 8 * CS), ox, H); if (ox + COLS * CS < W) c.fillRect(ox + COLS * CS, Math.max(0, oy), W, H);
+  for (let y = y0; y <= y1; y++) { const r = row(y), li = layerOf(y), L = LAYERS[li];
+    for (let x = x0; x <= x1; x++) { const px = Math.round(ox + x * CS), py = Math.round(oy + y * CS), tt = r[x];
+      if (y < 0 && !tt) continue;
+      if (!tt) { c.drawImage(tiles(li).back[(h2(x, y) * 3) | 0], px, py, CS, CS); continue; }
+      c.drawImage(tiles(li).solid[(h2(x * 7, y * 3) * 4) | 0], px, py, CS, CS);
+      const up = solid(x, y - 1), dn = solid(x, y + 1), lf = solid(x - 1, y), rt = solid(x + 1, y), u = CS / 16;
+      // pixel edges and rounded corners where rock meets air
+      if (!dn) { c.fillStyle = 'rgba(0,0,0,.38)'; c.fillRect(px, py + CS - 2 * u, CS, 2 * u); }
+      if (!lf) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(px, py, u, CS); } if (!rt) { c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(px + CS - u, py, u, CS); }
+      const bk = tiles(li).backCol; if (!up && !lf) { c.fillStyle = bk; c.fillRect(px, py, 2 * u, u); c.fillRect(px, py, u, 2 * u); } if (!up && !rt) { c.fillStyle = bk; c.fillRect(px + CS - 2 * u, py, 2 * u, u); c.fillRect(px + CS - u, py, u, 2 * u); }
+      if (!dn && !lf) { c.fillStyle = bk; c.fillRect(px, py + CS - u, 2 * u, u); } if (!dn && !rt) { c.fillStyle = bk; c.fillRect(px + CS - 2 * u, py + CS - u, 2 * u, u); }
+      if (!up) { if (li < 2) { c.fillStyle = '#3f9a33'; c.fillRect(px + (lf ? 0 : u), py, CS - (lf ? 0 : u) - (rt ? 0 : u), 4 * u); c.fillStyle = '#5cc046'; c.fillRect(px + (lf ? 0 : u), py, CS - (lf ? 0 : u) - (rt ? 0 : u), 2 * u); c.fillStyle = '#2f7a27'; for (let k = 0; k < 4; k++) c.fillRect(px + ((h2(x * 5 + k, y) * 15) | 0) * u, py + 4 * u, u, u);
+          for (let k = 0; k < 5; k++) { const bx = px + (1 + ((h2(x * 5 + k, y + 1) * 13) | 0)) * u, bh = (1 + (h2(x, y * 7 + k) * 3 | 0)) * u; c.fillStyle = k % 2 ? '#5cc046' : '#7ad85a'; c.fillRect(bx, py - bh, u, bh); } }
+        else { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(px + u, py, CS - 2 * u, u); } }
+      if (ORES[tt]) { const O = ORES[tt], tw = .55 + .45 * Math.sin(t * 4 + x * 3 + y); for (let k = 0; k < 4; k++) { const gx = px + (3 + ((h2(x + k, y) * 9) | 0)) * u, gy = py + (3 + ((h2(y + k, x) * 9) | 0)) * u; c.fillStyle = shade(O.c, -.35); c.fillRect(gx, gy, 3 * u, 3 * u); c.fillStyle = O.c; c.fillRect(gx, gy, 2 * u, 2 * u); }
+        c.globalAlpha = tw; c.fillStyle = '#fff'; const sx2 = px + (4 + ((h2(x, y + 5) * 8) | 0)) * u, sy2 = py + (4 + ((h2(y, x + 5) * 8) | 0)) * u; c.fillRect(sx2, sy2 - u, u, 3 * u); c.fillRect(sx2 - u, sy2, 3 * u, u); c.globalAlpha = 1; } } }
   // crack on the target
   if (P.tgt) { const [tx, ty] = P.tgt, k = clamp(P.prog / hpAt(ty), 0, 1), px = ox + tx * CS, py = oy + ty * CS; c.strokeStyle = 'rgba(0,0,0,.65)'; c.lineWidth = 2; c.beginPath(); const n = 2 + (k * 7 | 0); for (let i = 0; i < n; i++) { const a = h2(tx + i, ty) * 6.28, l = CS * .5 * k; c.moveTo(px + CS / 2, py + CS / 2); c.lineTo(px + CS / 2 + Math.cos(a) * l, py + CS / 2 + Math.sin(a) * l); } c.stroke(); c.strokeStyle = 'rgba(255,230,180,.7)'; c.lineWidth = 2; c.strokeRect(px + 1, py + 1, CS - 2, CS - 2); }
   // moles: little helpers drawn near the player's tunnels
@@ -296,20 +317,18 @@ function draw(t, c = cx) { c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.textAlign = 'center'; for (const p of pops) { c.globalAlpha = clamp(1.4 - p.t, 0, 1); c.font = `800 ${CS * .6}px BDD, sans-serif`; c.fillStyle = '#3a1e08'; c.fillText(p.s, ox + p.x * CS + 2, oy + (p.y - p.t * 1.6) * CS + 2); c.fillStyle = '#ffd27a'; c.fillText(p.s, ox + p.x * CS, oy + (p.y - p.t * 1.6) * CS); } c.globalAlpha = 1;
   if (flashK > 0) { c.fillStyle = `rgba(255,240,210,${flashK})`; c.fillRect(0, 0, W, H); }
 }
-function drawPlayer(c, x, y, t) { const s = CS, f = P.face, run = P.ground && Math.abs(P.vx) > .5 ? Math.sin(P.anim * 6.28) : 0;
-  c.save(); c.translate(x, y); c.scale(f, 1);
-  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 0, s * .32, s * .07, 0, 0, 6.28); c.fill();
-  c.fillStyle = '#2a3a5a'; c.fillRect(-s * .2, -s * .3, s * .14, s * .3 + run * s * .05); c.fillRect(s * .06, -s * .3, s * .14, s * .3 - run * s * .05);   // legs
-  c.fillStyle = '#3a2416'; c.fillRect(-s * .24, -s * .06, s * .2, s * .07); c.fillRect(s * .04, -s * .06, s * .22, s * .07);
-  c.fillStyle = '#e07a2a'; rrect(c, -s * .26, -s * .66, s * .52, s * .4, s * .08); c.fill();   // overalls
-  c.fillStyle = '#c05a18'; c.fillRect(-s * .14, -s * .66, s * .06, s * .36); c.fillRect(s * .08, -s * .66, s * .06, s * .36);
-  c.fillStyle = '#f0c090'; c.beginPath(); c.arc(0, -s * .8, s * .19, 0, 6.28); c.fill();       // head
-  c.fillStyle = '#ffcf3a'; c.beginPath(); c.arc(0, -s * .84, s * .21, Math.PI, 0); c.fill(); c.fillRect(-s * .25, -s * .86, s * .5, s * .06);   // hard hat
-  c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(s * .14, -s * .95, s * .05, 0, 6.28); c.fill();
-  c.fillStyle = '#2a1a10'; c.fillRect(s * .08, -s * .82, s * .04, s * .05);
-  // pickaxe swinging
-  const sw = P.tgt ? Math.sin(P.swing * Math.PI) * 1.3 - .4 : -.2; c.save(); c.translate(s * .16, -s * .5); c.rotate(-sw);
-  c.fillStyle = '#7a5030'; c.fillRect(0, -s * .03, s * .42, s * .06); c.fillStyle = tool() ? RAR[tool().r][1] : '#b8bcc4'; c.beginPath(); c.moveTo(s * .38, -s * .2); c.quadraticCurveTo(s * .52, 0, s * .38, s * .2); c.lineTo(s * .44, 0); c.fill(); c.restore();
+function drawPlayer(c, x, y, t) { const u = CS / 16, f = P.face, walk = P.ground && Math.abs(P.vx) > .5 ? (Math.floor(P.anim * 8) % 2) : 0, air = !P.ground;
+  c.save(); c.translate(Math.round(x), Math.round(y)); c.scale(f, 1); const R = (col, px, py, w, h) => { c.fillStyle = col; c.fillRect(px * u, py * u, w * u, h * u); };
+  R('rgba(0,0,0,.25)', -5, -1, 10, 1);
+  // boots and legs (they swap while walking)
+  const l1 = walk ? -1 : 0, l2 = walk ? 1 : 0; R('#2b3d66', -4, -8 + (air ? -1 : 0), 3, 6 + l1); R('#2b3d66', 1, -8, 3, 6 + l2); R('#4a2c18', -5, -2 + l1 + (air ? -1 : 0), 4, 2); R('#4a2c18', 1, -2 + l2, 4, 2);
+  // overalls, straps, belt
+  R('#e2742a', -5, -16, 10, 9); R('#b85a1c', -5, -9, 10, 1); R('#ffcf6a', -1, -9, 2, 1); R('#b85a1c', -4, -16, 2, 5); R('#b85a1c', 2, -16, 2, 5); R('#3a5a9a', -3, -14, 6, 3);
+  // head, eye, hard hat with lamp
+  R('#f0c090', -4, -21, 8, 5); R('#d9a070', -4, -17, 8, 1); R('#1e140c', 2, -20, 1, 2); R('#ffcf3a', -5, -24, 10, 3); R('#e0a820', -6, -22, 12, 1); R('#fff6c8', 3, -24, 2, 2);
+  // arm + pickaxe
+  const sw = P.tgt ? Math.sin(P.swing * Math.PI) * 1.4 - .5 : -.25; c.save(); c.translate(2 * u, -13 * u); c.rotate(-sw);
+  R('#f0c090', 0, -1, 3, 2); R('#7a5030', 2, -1, 9, 2); const hc = tool() ? RAR[tool().r][1] : '#b8bcc4'; R(hc, 9, -5, 2, 10); R(shade(hc, -.3), 10, -5, 1, 10); c.restore();
   c.restore(); }
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => clamp(Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k), 0, 255); return `rgb(${f(r)},${f(g)},${f(b)})`; }
@@ -420,7 +439,7 @@ let lastT = performance.now(), saveT = 0, started = false;
 function step(dt) {
   S.time += dt; if (tntCD > 0) tntCD -= dt;
   if (!ending && started) {
-    if (liftT > 0) { liftT -= dt; P.y = lerp(P.y, -1, Math.min(1, dt * 3)); P.vy = 0; if (liftT <= 0) { P.y = -1; P.x = COLS / 2 + 4; } }
+    if (liftT > 0) { liftT -= dt; P.y = lerp(P.y, -1, Math.min(1, dt * 3)); P.vy = 0; if (liftT <= 0) { P.y = -1; P.x = COLS / 2 + .5; } }
     else { movePlayer(dt); dig(dt); }
     const mr = moleRate(); if (mr > 0) { S.dirt += mr * dt; S.total += mr * dt; S.pendWorld += mr * dt; checkMilestones(); }
   }
@@ -438,7 +457,8 @@ function renderWorld(t) { const k = PXK, rw = W, rh = H, rc = CS, rd = DPR, vw =
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(oc, 0, 0, vw * k * DPR, vh * k * DPR); }
 function tick(now) { requestAnimationFrame(tick); let dt = Math.min(.05, (now - lastT) / 1000); lastT = now; if (window.__BD_DT) dt = window.__BD_DT; step(dt); const t = now / 1000; if (ending) drawEnding(dt, t); else renderWorld(t); hud(dt); }
 // ---------- boot ----------
-decodeDug(S.dug); if (S.py > -1 && hitsAt(P.x, P.y)) { P.y = -1; P.x = COLS / 2 + .5; }
+if (S.wv !== WORLDV) { S.wv = WORLDV; S.dug = ''; S.px = COLS / 2 + .5; S.py = -1; S.deepest = 0; P.x = S.px; P.y = -1; }
+decodeDug(S.dug); if (hitsAt(P.x, P.y)) { P.y = -2; P.x = COLS / 2 + .5; }
 camY = P.y; hudStatic(); $('sndB').firstChild.textContent = S.sound ? '🔊' : '🔇';
 $('pad').hidden = !IS_TOUCH; $('howTo').textContent = IS_TOUCH ? 'Hold a block next to you to dig. Dirt buys packs at the top: tools dig faster, clothes multiply dirt, pets dig for you.' : 'Hold the mouse on dirt to dig · A/D walk · W jump · S dig down · packs at the top · E bag · T TNT · B shop · Enter chat';
 if (S.total > 0) $('playB').textContent = 'KEEP DIGGING';
