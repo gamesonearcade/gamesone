@@ -55,7 +55,7 @@ button:hover{border-color:#ffb347}button.big{font:800 22px 'MW Display',sans-ser
 <div id="title" class="scr" hidden>
   <div style="text-align:center"><h1>MECH <span>WARS</span></h1><div class="sub">Fight · salvage · upgrade</div></div>
   <div class="tw"><div class="col"><h3>SORTIES</h3><div id="mlist" class="col" style="overflow:visible"></div></div><div class="gap"></div>
-  <div class="col"><h3>HANGAR</h3><div id="matH"></div><div id="ups" class="col" style="overflow:visible"></div><div class="row"><button id="sQ"></button><button id="sS"></button></div><div class="hint" id="help"></div></div></div>
+  <div class="col"><h3>HANGAR</h3><div id="matH"></div><div id="ups" class="col" style="overflow:visible"></div><div class="row"><button id="sD"></button><button id="sQ"></button><button id="sS"></button></div><div class="hint" id="help"></div></div></div>
 </div>
 <div id="pause" class="scr" hidden><div class="panel"><h2>PAUSED</h2><button class="big" id="pRes">Resume</button><button id="pRetry">Restart</button><button id="pMenu">Hangar</button></div></div>
 <div id="res" class="scr" hidden><div class="panel"><h2 id="rH"></h2><div id="rS"></div><button class="big" id="rList">Hangar</button><button class="big alt" id="rRetry">Again</button></div></div>
@@ -500,6 +500,8 @@ const UPG = {
   reactor: { name: 'Shield reactor', d: lv => `${200 + lv * 70} shield · faster recharge`, cost: lv => ({ circuits: 3 * (lv + 1), cores: lv + 1 }) }
 };
 const UMAX = 5;
+const DIFF = [{ n: 'Normal', hp: 1, dmg: 1, pay: 1 }, { n: 'Hard', hp: 1.4, dmg: 1.35, pay: 1.3 }, { n: 'Extra Hard', hp: 2, dmg: 1.8, pay: 1.7 }, { n: 'Insane', hp: 3, dmg: 2.6, pay: 2.5 }];
+const DF = () => DIFF[SAVE.diff || 0];
 let state = 'loading', paused = false, simT = 0, P = null, PM = null, ENE = [], SHOTS = [], MISS = [], DROPS = [], WRECKS = [], MS = null, cardT = 0, endT = 0, hurtK = 0, flashK = 0, shake = 0, lockT = null, worm = 0, wave = 0;
 const look = { dx: 0, dy: 0 }, keys = {}, touch = { mx: 0, my: 0, fire: false, miss: false, dash: false, use: false, id: null, lid: null, ox: 0, oy: 0, lx: 0, ly: 0 };
 let camYaw = 0, camPitch = 0.12, mouseL = false, mouseR = false;
@@ -514,7 +516,7 @@ function spawnEnemy(kind, a, r) {
   const K = KINDS[kind], x = Math.cos(a) * r, z = Math.sin(a) * r, m = new Mech({ scale: K.scale, color: K.color, seed: Math.random() * 9, kind });
   m.place(x, z, Math.atan2(x, z)); m.fast = kind === 'scout';
   m.stepCB = (f, yaw, s) => { FX.dust(f.clone().add(new V3(0, 0.3, 0)), 6, 2.4 * s, 2, 3 * s); stampPrint(f.x, f.z, yaw, 2.6 * s); const d = camera.position.distanceTo(f); if (d < 160) AUD.step(d, s); if (d < 40 * s) shake = Math.max(shake, 0.25 * s * (1 - d / (40 * s))); };
-  const e = { m, kind, K, hp: K.hp * (MS && MS.waves ? 1 + wave * 0.12 : 1), maxHp: K.hp * (MS && MS.waves ? 1 + wave * 0.12 : 1), fireT: 2 + Math.random() * 2, burst: 0, missT: 6 + Math.random() * 6, strafe: Math.random() < 0.5 ? 1 : -1, strafeT: 3, dead: false, deadT: 0, seen: false };
+  const hpK = K.hp * DF().hp * (MS && MS.waves ? 1 + wave * 0.12 : 1); const e = { m, kind, K, hp: hpK, maxHp: hpK, fireT: 2 + Math.random() * 2, burst: 0, missT: 6 + Math.random() * 6, strafe: Math.random() < 0.5 ? 1 : -1, strafeT: 3, dead: false, deadT: 0, seen: false };
   ENE.push(e); return e;
 }
 function clearWorld() { ENE.forEach(e => e.m.dispose()); ENE = []; SHOTS.forEach(s => scene.remove(s.mesh)); SHOTS = []; MISS.forEach(m => scene.remove(m.mesh)); MISS = []; DROPS.forEach(d => scene.remove(d.mesh)); DROPS = []; WRECKS.forEach(w => scene.remove(w.g)); WRECKS = []; FX.clear(); PRINTS.ctx.fillStyle = '#fff'; PRINTS.ctx.fillRect(0, 0, PRINTS.N, PRINTS.N); PRINTS.tex.needsUpdate = true; }
@@ -546,16 +548,16 @@ function objective() {
 function card(h, p, cls, t) { const c = $('mcard'); c.querySelector('h2').textContent = h; c.querySelector('h2').dataset.t = h; c.querySelector('p').innerHTML = p; c.className = 'show ' + cls; cardT = t; $('mbars').classList.add('on'); }
 function finish(ok, why) {
   if (MS.over) return; MS.over = ok ? 'pass' : 'fail';
-  if (ok) { SAVE.scrap += MS.reward; MS.earned.scrap += MS.reward; SAVE.done[MS.id] = 1; }
+  if (ok) { const rw = Math.round(MS.reward * DF().pay); SAVE.scrap += rw; MS.earned.scrap += rw; SAVE.done[MS.id] = 1; }
   persist();
-  card(ok ? 'MISSION PASSED' : (MS.waves ? 'MECH DOWN' : 'MISSION FAILED'), ok ? `+${MS.reward} scrap bonus` : (why || ''), ok ? 'pass' : 'fail', 4.2); endT = 4.6;
+  card(ok ? 'MISSION PASSED' : (MS.waves ? 'MECH DOWN' : 'MISSION FAILED'), ok ? `+${Math.round(MS.reward * DF().pay)} scrap bonus` : (why || ''), ok ? 'pass' : 'fail', 4.2); endT = 4.6;
 }
 function results() {
   const ok = MS.over === 'pass', E = MS.earned; $('rH').textContent = $('mcard').querySelector('h2').textContent; $('rH').className = ok ? 'pass' : 'fail';
   $('rS').innerHTML = `<div><b>${MS.kills}</b><span>KILLS</span></div><div><b>+${E.scrap}</b><span>SCRAP</span></div><div><b>+${E.circuits}</b><span>CIRCUITS</span></div><div><b>+${E.cores}</b><span>CORES</span></div>${MS.waves ? `<div><b>${wave}</b><span>WAVE</span></div>` : ''}`;
   $('rRetry').onclick = () => startMission(MS.id); state = 'done'; showScreen('res'); $('touch').hidden = true; unlockMouse();
 }
-function gain(kind, n) { SAVE[kind] += n; MS.earned[kind] += n; }
+function gain(kind, n) { n = Math.max(1, Math.round(n * DF().pay)); SAVE[kind] += n; MS.earned[kind] += n; }
 
 // ---------------- weapons ----------------
 const shotGeo = new THREE.CylinderGeometry(0.12, 0.12, 6, 6).rotateX(Math.PI / 2), shotMatP = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6, 2.5), fog: false }), shotMatE = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 2.2, 1.2), fog: false });
@@ -650,8 +652,8 @@ function updateEnemy(e, dt) {
   if (d < 220 && P.alive && !MS.over && worm <= 0) {
     e.fireT -= dt; if (e.fireT <= 0) { if (e.burst <= 0) e.burst = 4 + (Math.random() * 5 | 0); e.burst--; e.fireT = e.burst > 0 ? 1 / K.rof : 1.4 + Math.random() * 1.6;
       const err = 0.012 + d * 0.00012 + (P.dashing > 0 ? 0.04 : 0) + PM.vel.length() * 0.0015, dir = toT.normalize().add(new V3((Math.random() - .5) * err * 2, (Math.random() - .5) * err * 2, (Math.random() - .5) * err * 2)).normalize();
-      fireShot(mu, dir, K.dmg, false, 200); FX.fire(mu, 1, 0.8 * m.s); flashAt(mu, 0xff7040, 80 * m.s, 0.06); AUD.cannon(camera.position.distanceTo(mu)); m.arms.find(a => a.sd > 0).kick = 0.06; }
-    if (K.missiles) { e.missT -= dt; if (e.missT <= 0) { e.missT = 8 + Math.random() * 5; AUD.alarm(); $('warn').classList.add('on'); setTimeout(() => $('warn').classList.remove('on'), 1600); for (let i = 0; i < K.missiles; i++) setTimeout(() => { if (!e.dead && state === 'play') { fireMissile(m.podPoint(i), 'player', false, 26); AUD.missile(camera.position.distanceTo(m.pos)); } }, i * 160); } }
+      fireShot(mu, dir, K.dmg * DF().dmg, false, 200); FX.fire(mu, 1, 0.8 * m.s); flashAt(mu, 0xff7040, 80 * m.s, 0.06); AUD.cannon(camera.position.distanceTo(mu)); m.arms.find(a => a.sd > 0).kick = 0.06; }
+    if (K.missiles) { e.missT -= dt; if (e.missT <= 0) { e.missT = 8 + Math.random() * 5; AUD.alarm(); $('warn').classList.add('on'); setTimeout(() => $('warn').classList.remove('on'), 1600); for (let i = 0; i < K.missiles; i++) setTimeout(() => { if (!e.dead && state === 'play') { fireMissile(m.podPoint(i), 'player', false, 26 * DF().dmg); AUD.missile(camera.position.distanceTo(m.pos)); } }, i * 160); } }
   }
   m.update(dt, simT);
 }
@@ -724,6 +726,7 @@ function hangar() {
   const pb = document.createElement('button'); pb.className = 'up'; pb.innerHTML = `<span class="t">Paint</span><span class="d">${PAINTS[SAVE.paint % PAINTS.length].n} · tap to change</span>`; pb.onclick = () => { SAVE.paint = (SAVE.paint + 1) % PAINTS.length; persist(); hangar(); buildPreview(); }; box.appendChild(pb);
   $('matH').innerHTML = `SCRAP <b>${SAVE.scrap}</b> · CIRCUITS <b>${SAVE.circuits}</b> · CORES <b>${SAVE.cores}</b>`;
   const ml = $('mlist'); ml.innerHTML = ''; MISSIONS.forEach((m, i) => { const b = document.createElement('button'); b.className = 'mi' + (SAVE.done[m.id] ? ' done' : ''); b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${m.name}</span><span class="d">${m.brief.replace(/<[^>]+>/g, '')}</span><span class="s">${SAVE.done[m.id] ? '✓ cleared' : m.reward ? '+' + m.reward + ' scrap' : 'endless'}</span>`; b.onclick = () => { AUD.unlock(); startMission(m.id); }; ml.appendChild(b); });
+  $('sD').textContent = 'Difficulty: ' + DF().n; $('sD').style.color = ['', '#ffb347', '#ff7a4a', '#ff3b5c'][SAVE.diff || 0];
   $('sQ').textContent = 'Graphics: ' + (SAVE.quality === 'high' ? 'High' : 'Low'); $('sS').textContent = 'Sound: ' + (SAVE.sound ? 'On' : 'Off');
 }
 function buildPreview() { clearWorld(); newPlayer(); PM.place(0, 0, 0.6); }
@@ -765,6 +768,7 @@ function togglePause() { if (state !== 'play') return; paused = !paused; showScr
 function showScreen(id) { for (const s of ['title', 'pause', 'res']) $(s).hidden = s !== id; if (id === 'title' || id === 'res') { $('hud').hidden = true; $('touch').hidden = true; $('use').hidden = true; } if (id === 'title') hangar(); }
 function toTitle() { state = 'title'; unlockMouse(); $('mcard').className = ''; $('mbars').classList.remove('on'); buildPreview(); showScreen('title'); }
 $('sQ').onclick = () => { SAVE.quality = SAVE.quality === 'high' ? 'low' : 'high'; persist(); makeTargets(); hangar(); };
+$('sD').onclick = () => { SAVE.diff = ((SAVE.diff || 0) + 1) % DIFF.length; persist(); AUD.click(); hangar(); };
 $('sS').onclick = () => { SAVE.sound = !SAVE.sound; persist(); AUD.mute(!SAVE.sound); hangar(); };
 $('pRes').onclick = togglePause; $('pMenu').onclick = () => { paused = false; toTitle(); }; $('pRetry').onclick = () => { paused = false; startMission(MS.id); }; $('rList').onclick = () => toTitle();
 (function () {

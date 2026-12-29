@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .panel{width:100%;max-width:440px;background:#333338;border-radius:34px;position:relative;padding:66px 22px 22px;flex:none;display:flex;flex-direction:column;align-items:center;gap:18px}
 .face{position:absolute;top:-56px;left:50%;transform:translateX(-50%);width:112px;height:112px;border-radius:50%;background:#333338;display:grid;place-items:center}
 .face svg{width:96px;height:96px}
-.lvl{font-size:44px;letter-spacing:.03em}
+.lvl{font-size:clamp(30px,9vw,44px);letter-spacing:.03em;white-space:nowrap}
 .slider{width:100%;height:60px;border-radius:30px;background:#1d1d20;position:relative;touch-action:none}
 .slider .fill{position:absolute;left:8px;top:8px;bottom:8px;border-radius:22px}
 .slider .knob{position:absolute;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35)}
@@ -165,7 +165,7 @@ function hideWin() { $('win').hidden = true; }
 // ================= games =================
 // each game: make(opts) -> { update(dt), draw(c), down/move/up(id,x,y), resize() }   opts: { n, bot, diff }
 const GAMES = {};
-const BOT_NAMES = ['EASY', 'MEDIUM', 'HARD'];
+const BOT_NAMES = ['EASY', 'MEDIUM', 'HARD', 'EXTRA HARD', 'INSANE'];
 
 // turn banner used by the board games: a big half-disc at the bottom (blue) and top (red, flipped)
 function turnDiscs(c, turn, bot, msg, t) {
@@ -197,11 +197,12 @@ GAMES.c4 = {
       const g = new Int8Array(C * Rw), h = new Int8Array(C); for (let x = 0; x < C; x++) { h[x] = B[x].length; for (let y = 0; y < B[x].length; y++) g[x * Rw + y] = B[x][y] + 1; }
       const legal = []; for (const x of [3, 2, 4, 1, 5, 0, 6]) if (h[x] < Rw) legal.push(x);
       if (o.diff === 0 && R() < .45) return legal[R() * legal.length | 0];
-      const depth = [2, 5, 7][o.diff];
+      const depth = [2, 5, 7, 8, 9][o.diff];
       const win = (x, y, p) => { const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]]; for (const [dx, dy] of dirs) { let n = 1; for (const s of [1, -1]) { let a = x + dx * s, b = y + dy * s; while (a >= 0 && a < C && b >= 0 && b < Rw && g[a * Rw + b] === p) { n++; a += dx * s; b += dy * s; } } if (n >= 4) return true; } return false; };
       const evalB = p => { let s = 0; const q = 3 - p; for (let x = 0; x < C; x++) for (let y = 0; y < Rw; y++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const ex = x + dx * 3, ey = y + dy * 3; if (ex < 0 || ex >= C || ey < 0 || ey >= Rw) continue; let a = 0, b = 0; for (let k = 0; k < 4; k++) { const v = g[(x + dx * k) * Rw + y + dy * k]; if (v === p) a++; else if (v === q) b++; } if (b === 0) s += [0, 1, 6, 40][a] || 0; else if (a === 0) s -= [0, 1, 6, 40][b] || 0; } for (let y = 0; y < Rw; y++) { if (g[3 * Rw + y] === p) s += 4; else if (g[3 * Rw + y] === q) s -= 4; } return s; };
       const ORDER = [3, 2, 4, 1, 5, 0, 6];
-      function nm(d, a, b, p) { let best = -1e9, any = false;
+      const t0 = performance.now(); let timeUp = false;
+      function nm(d, a, b, p) { let best = -1e9, any = false; if (!timeUp && performance.now() - t0 > 700) timeUp = true; if (timeUp && d > 1) d = 1;
         for (const x of ORDER) { if (h[x] >= Rw) continue; any = true; const y = h[x]; g[x * Rw + y] = p; h[x]++;
           let v; if (win(x, y, p)) v = 100000 + d; else if (d === 0) v = evalB(p); else v = -nm(d - 1, -b, -a, 3 - p);
           g[x * Rw + y] = 0; h[x]--; if (v > best) best = v; if (v > a) a = v; if (a >= b) break; }
@@ -243,7 +244,7 @@ GAMES.ttt = {
       turn = 1 - turn; if (o.bot && turn === 1) bot(); }
     function mm(b, p) { const w = winner(b); if (w) return b[w[0]] === 1 ? 10 : -10; if (b.every(v => v >= 0)) return 0; let best = p ? -99 : 99; for (let i = 0; i < 9; i++) if (b[i] < 0) { b[i] = p; const v = mm(b, 1 - p) * .9; b[i] = -1; best = p ? Math.max(best, v) : Math.min(best, v); } return best; }
     function bot() { setTimeout(() => { if (!CUR || CUR.__g !== self || over) return; const free = B.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0); let pick;
-      if (R() < [.6, .25, 0][o.diff]) pick = free[R() * free.length | 0];
+      if (R() < [.6, .25, 0, 0, 0][o.diff]) pick = free[R() * free.length | 0];
       else { let bv = -99; for (const i of free) { B[i] = 1; const v = mm(B, 0); B[i] = -1; if (v > bv) { bv = v; pick = i; } } }
       put(pick); }, 500 + R() * 300); }
     function drawX(c, cx0, cy0, s, k) { c.lineCap = 'round'; c.lineWidth = s * .13; c.strokeStyle = PC[0]; const a = s * .3; c.beginPath(); c.moveTo(cx0 - a, cy0 - a); c.lineTo(cx0 - a + 2 * a * Math.min(1, k * 2), cy0 - a + 2 * a * Math.min(1, k * 2)); c.stroke(); if (k > .5) { const q = (k - .5) * 2; c.beginPath(); c.moveTo(cx0 + a, cy0 - a); c.lineTo(cx0 + a - 2 * a * q, cy0 - a + 2 * a * q); c.stroke(); } }
@@ -273,7 +274,7 @@ GAMES.hockey = {
     function goal(p) { sc[p]++; flash[p] = 1; SND.goal(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { }
       if (sc[p] >= GOALS) { pause = 99; const bot = o.bot; showWin({ two: true, top: bot ? (p ? 'BOT WINS' : 'BOT LOST') : (p ? 'YOU WIN!' : 'YOU LOSE'), bot: p ? 'YOU LOSE' : 'YOU WIN!', topC: !bot && p ? '#ffd34d' : '#fff', botC: p ? '#fff' : '#ffd34d', tro: bot ? (p ? 0 : 1 + o.diff) : 1 }); return; }
       resetPuck(1 - p); }
-    function botAI(dt) { const b = pd[1], sp = [520, 900, 1350][o.diff] * H / 800;
+    function botAI(dt) { const b = pd[1], sp = [520, 900, 1350, 1800, 2400][o.diff] * H / 800;
       let tx, ty; if (pk.y < H / 2 - BR * .5) { // attack: get behind the puck (above it) and drive through
         tx = pk.x + (pk.x - W / 2) * .15; ty = pk.y - PR * (pk.vy < -50 ? 1.6 : .6); if (b.y > pk.y) { tx = pk.x + (pk.x < W / 2 ? PR * 2 : -PR * 2); ty = pk.y - PR * 2; } }
       else { tx = W / 2 + (pk.x - W / 2) * .45; ty = M + H * .1; }
@@ -322,7 +323,7 @@ GAMES.pong = {
     function point(p) { sc[p]++; SND.goal(); if (sc[p] >= 7) { pause = 99; showWin({ two: true, top: o.bot ? (p ? 'BOT WINS' : 'BOT LOST') : (p ? 'YOU WIN!' : 'YOU LOSE'), bot: p ? 'YOU LOSE' : 'YOU WIN!', topC: !o.bot && p ? '#ffd34d' : '#fff', botC: p ? '#fff' : '#ffd34d', tro: o.bot ? (p ? 0 : 1 + o.diff) : 1 }); return; } serve(1 - p); }
     const self = { resize: layout, restart: reset,
       update(dt) { t += dt;
-        if (o.bot) { const p = pa[1]; let aim = b.vy < 0 ? b.x + (b.vx * (b.y - Y1) / -b.vy) : W / 2; while (aim < 0 || aim > W) aim = aim < 0 ? -aim : 2 * W - aim; aim += Math.sin(t * 1.3) * PW * [.45, .25, .08][o.diff]; const sp = [W * .9, W * 1.6, W * 2.6][o.diff]; p.tx = p.x + clamp(aim - p.x, -sp * dt, sp * dt); }
+        if (o.bot) { const p = pa[1]; let aim = b.vy < 0 ? b.x + (b.vx * (b.y - Y1) / -b.vy) : W / 2; while (aim < 0 || aim > W) aim = aim < 0 ? -aim : 2 * W - aim; aim += Math.sin(t * 1.3) * PW * [.45, .25, .08, .03, 0][o.diff]; const sp = [W * .9, W * 1.6, W * 2.6, W * 3.4, W * 4.6][o.diff]; p.tx = p.x + clamp(aim - p.x, -sp * dt, sp * dt); }
         for (const p of pa) p.x = clamp(p.tx, PW / 2 + 6, W - PW / 2 - 6);
         if (pause > 0) { if (pause < 50) pause -= dt; return; }
         const n = 3; for (let k = 0; k < n; k++) { const d = dt / n; b.x += b.vx * d; b.y += b.vy * d;
@@ -352,7 +353,7 @@ GAMES.tug = {
     function reset() { pos = 0; over = false; rip = []; cnt = 3; go = false; }
     const self = { restart: reset,
       update(dt) { t += dt; if (!go) { cnt -= dt; if (cnt <= 0) { go = true; SND.go(); } return; } rip = rip.filter(r => (r.a += dt) < .5);
-        if (o.bot && !over) { botT -= dt; if (botT <= 0) { botT = 1 / ([4.5, 6.5, 8.5][o.diff] * (.8 + R() * .4)); pull(1, W / 2 + (R() - .5) * W * .6, H * .25 + (R() - .5) * H * .2); } } },
+        if (o.bot && !over) { botT -= dt; if (botT <= 0) { botT = 1 / ([4.5, 6.5, 8.5, 10.5, 13][o.diff] * (.8 + R() * .4)); pull(1, W / 2 + (R() - .5) * W * .6, H * .25 + (R() - .5) * H * .2); } } },
       draw(c) { const mid = H / 2 + pos * H * .38; c.fillStyle = PC[1]; c.fillRect(0, 0, W, mid); c.fillStyle = PC[0]; c.fillRect(0, mid, W, H - mid);
         c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, H * .12 - 3, W, 6); c.fillRect(0, H * .88 - 3, W, 6);
         c.strokeStyle = '#7a5530'; c.lineWidth = 16; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke(); c.strokeStyle = '#a77a48'; c.lineWidth = 6; c.setLineDash([10, 12]); c.lineDashOffset = -pos * 400; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(W / 2, H); c.stroke(); c.setLineDash([]);
@@ -401,7 +402,7 @@ GAMES.react = {
       if (st === 'go') award(i); }
     const self = { restart: reset, resize: () => Z = zones(N),
       update(dt) { t += dt; if (st === 'end') return; tm -= dt;
-        if (st === 'wait' && tm <= 0) { st = 'go'; goT = t; SND.go(); if (o.bot) botAt = t + [.48, .34, .245][o.diff] + R() * .12; }
+        if (st === 'wait' && tm <= 0) { st = 'go'; goT = t; SND.go(); if (o.bot) botAt = t + [.48, .34, .245, .2, .165][o.diff] + R() * .12; }
         if (st === 'wait' && o.bot && !out[1] && o.diff === 0 && R() < dt * .04) tapBy(1);
         if (st === 'go' && botAt && t >= botAt) tapBy(1);
         if (st === 'res' && tm <= 0) next(); },
@@ -432,7 +433,7 @@ GAMES.snake = {
     const free = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !G[y * cols + x];
     function flood(x, y, lim) { if (!free(x, y)) return 0; const seen = new Set([y * cols + x]), st2 = [[x, y]]; let n = 0; while (st2.length && n < lim) { const [a, b] = st2.pop(); n++; for (let k = 0; k < 4; k++) { const nx = a + DX[k], ny = b + DY[k], id = ny * cols + nx; if (free(nx, ny) && !seen.has(id)) { seen.add(id); st2.push([nx, ny]); } } } return n; }
     function botThink(s) { const opts = [s.d, (s.d + 3) % 4, (s.d + 1) % 4]; let best = s.d, bv = -1;
-      for (const d of opts) { const nx = s.x + DX[d], ny = s.y + DY[d]; let v = free(nx, ny) ? flood(nx, ny, [40, 160, 400][o.diff]) : -1; if (d === s.d) v += 3; v += R() * [30, 8, 1][o.diff]; if (v > bv) { bv = v; best = d; } }
+      for (const d of opts) { const nx = s.x + DX[d], ny = s.y + DY[d]; let v = free(nx, ny) ? flood(nx, ny, [40, 160, 400, 700, 1100][o.diff]) : -1; if (d === s.d) v += 3; v += R() * [30, 8, 1, .4, 0][o.diff]; if (v > bv) { bv = v; best = d; } }
       if (o.diff === 0 && R() < .04) best = opts[R() * 3 | 0]; s.d = best; }
     function tick() { for (const s of sn) { if (!s.alive) continue; if (s.q.length) s.d = s.q.shift(); }
       if (o.bot) { const b = sn[1]; if (b.alive) botThink(b); }
@@ -535,15 +536,17 @@ let GID = null, OPTS = null, nPick = 2;
 const FACES = ['<circle cx="50" cy="50" r="40" fill="#45d16b"/><circle cx="36" cy="44" r="7" fill="#111"/><circle cx="64" cy="44" r="7" fill="#111"/><path d="M32 62q18 16 36 0" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/>',
   '<circle cx="50" cy="50" r="40" fill="#ffa90a"/><path d="M24 34l22 8M76 34l-22 8" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="48" r="8" fill="#111"/><circle cx="64" cy="48" r="8" fill="#111"/><circle cx="38" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="2.5" fill="#fff"/><path d="M36 70q14-10 28 0z" fill="#111"/>',
   '<circle cx="50" cy="50" r="40" fill="#ff4a3d"/><path d="M22 30l26 14M78 30l-26 14" stroke="#111" stroke-width="7" stroke-linecap="round"/><circle cx="36" cy="50" r="8" fill="#111"/><circle cx="64" cy="50" r="8" fill="#111"/><path d="M30 74q20-16 40 0" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/><path d="M36 70l4 6 4-7 4 7 4-7 4 7 4-6" fill="#fff"/>'];
-const DCOL = ['#45d16b', '#ffa90a', '#ff4a3d'];
+FACES.push('<circle cx="50" cy="50" r="40" fill="#b04aff"/><path d="M20 28l28 16M80 28l-28 16" stroke="#111" stroke-width="8" stroke-linecap="round"/><circle cx="36" cy="52" r="8" fill="#111"/><circle cx="64" cy="52" r="8" fill="#111"/><circle cx="36" cy="52" r="3" fill="#ff3b3b"/><circle cx="64" cy="52" r="3" fill="#ff3b3b"/><path d="M28 76q22-18 44 0" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/><path d="M33 72l5 7 5-8 5 8 5-8 5 8 5-7" fill="#fff"/>',
+  '<circle cx="50" cy="50" r="40" fill="#1b1b1f" stroke="#ff1f4f" stroke-width="5"/><path d="M14 22l20 8M86 22l-20 8" stroke="#ff1f4f" stroke-width="6" stroke-linecap="round"/><path d="M24 40l22 10-22 10zM76 40L54 50l22 10z" fill="#ff1f4f"/><path d="M26 74h48l-6 10H32z" fill="#ff1f4f"/><path d="M33 74v8M41 74v10M50 74v10M59 74v10M67 74v8" stroke="#1b1b1f" stroke-width="3"/><path d="M30 12l6 10 6-14 8 12 8-12 6 14 6-10" fill="none" stroke="#ff7a1f" stroke-width="4" stroke-linejoin="round"/>');
+const DCOL = ['#45d16b', '#ffa90a', '#ff4a3d', '#b04aff', '#ff1f4f'];
 function intro(id, forceN) { GID = id; const G = GAMES[id]; $('inT').textContent = G.name; $('inD').textContent = G.desc; $('inArt').innerHTML = ART[id]; $('inArt').setAttribute('viewBox', '0 0 100 125'); $('intro').style.background = G.bg;
   const box = $('inBot'); box.innerHTML = '';
   nPick = forceN && G.n.includes(forceN) ? forceN : G.n[0];
   if (G.solo) { box.appendChild(bigBtn('go', 'TAP TO', 'PLAY', '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg>', () => go({ n: 1 }))); box.firstChild.style.marginTop = '30px'; show('intro'); return; }
   if (G.bot) { let d = S.diff[id] ?? 1; const p = document.createElement('div'); p.className = 'panel';
     p.innerHTML = `<div class="face"><svg viewBox="0 0 100 100"></svg></div><div class="lvl"></div><div class="slider"><div class="fill"></div><div class="knob"><i></i></div></div>`; box.appendChild(p);
-    const sl = p.querySelector('.slider'); const set = v => { d = v; S.diff[id] = v; save(); const pc = [.08, .5, .92][v]; p.querySelector('.knob').style.left = pc * 100 + '%'; p.querySelector('.fill').style.width = `calc(${pc * 100}% - 8px)`; p.querySelector('.fill').style.background = DCOL[v]; p.querySelector('.knob i').style.background = shade(DCOL[v], -.2); p.querySelector('.lvl').textContent = BOT_NAMES[v]; p.querySelector('.lvl').style.color = DCOL[v]; p.querySelector('.face svg').innerHTML = FACES[v]; };
-    const pick = e => { const r = sl.getBoundingClientRect(); set(clamp(Math.round((e.clientX - r.left) / r.width * 2), 0, 2)); };
+    const sl = p.querySelector('.slider'); const set = v => { d = v; S.diff[id] = v; save(); const pc = [.07, .285, .5, .715, .93][v]; p.querySelector('.knob').style.left = pc * 100 + '%'; p.querySelector('.fill').style.width = `calc(${pc * 100}% - 8px)`; p.querySelector('.fill').style.background = DCOL[v]; p.querySelector('.knob i').style.background = shade(DCOL[v], -.2); p.querySelector('.lvl').textContent = BOT_NAMES[v]; p.querySelector('.lvl').style.color = DCOL[v]; p.querySelector('.face svg').innerHTML = FACES[v]; };
+    const pick = e => { const r = sl.getBoundingClientRect(); set(clamp(Math.round((e.clientX - r.left) / r.width * 4), 0, 4)); };
     sl.addEventListener('pointerdown', e => { sl.setPointerCapture(e.pointerId); pick(e); SND.click(); }); sl.addEventListener('pointermove', e => { if (e.buttons || e.pressure) pick(e); });
     set(d); p.appendChild(bigBtn('vb', 'PLAY VS.', 'BOT', '<svg viewBox="0 0 48 48"><circle cx="24" cy="5" r="3.5" fill="#fff"/><path d="M24 8v5" stroke="#fff" stroke-width="3"/><rect x="9" y="13" width="30" height="22" rx="9" fill="#fff"/><circle cx="18" cy="23" r="3" fill="#ffa90a"/><circle cx="30" cy="23" r="3" fill="#ffa90a"/><path d="M19 29h10" stroke="#ffa90a" stroke-width="3" stroke-linecap="round"/><rect x="5" y="19" width="4" height="10" rx="2" fill="#fff"/><rect x="39" y="19" width="4" height="10" rx="2" fill="#fff"/><rect x="15" y="37" width="18" height="9" rx="4" fill="#fff"/></svg>', () => go({ n: 2, bot: true, diff: d }))); }
   if (G.n.length > 1) { const np = document.createElement('div'); np.className = 'npick'; if (!G.bot) np.style.marginTop = '24px';
