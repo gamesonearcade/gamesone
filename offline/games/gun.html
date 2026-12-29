@@ -185,7 +185,9 @@ button.small{font-size:11px;padding:8px 12px}
 #jcard .who{color:#ffd23f}#jcard .cash{font:800 44px 'GW Display',sans-serif;color:#8ef0a0;text-shadow:0 3px 0 #0b2a12}#jcard .dim{opacity:.6;font-size:15px}#jcard .y{color:#ffd23f}
 #jcard.show{animation:jcard .5s ease-out forwards}@keyframes jcard{from{opacity:0;transform:translate(-50%,-50%) scale(1.12)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 #jcard.pass h2{color:#ffd23f}#jcard.fail h2{color:#ff5a36}#jcard.intro h2{color:#f2ede0}
-body.jet #touch #tMg{display:none}
+body.jet #touch #tMg{background:rgba(255,74,54,.5);border-color:#ff7a5a;font-size:13px}
+#jwant{font:800 30px 'GW Display',sans-serif;letter-spacing:2px;color:rgba(255,255,255,.35);text-shadow:0 2px 4px rgba(0,0,0,.7)}#jwant b{color:#fff;font-weight:800}#jwant.blink b{animation:jwb .5s steps(2) infinite}@keyframes jwb{50%{color:#5ab8ff}}
+#jmines{font:800 15px 'GW Display',sans-serif;letter-spacing:.14em;color:#ff9a7a;text-shadow:0 1px 3px #000}
 body.jet #touch #tFire{background:rgba(42,164,255,.55);border-color:#5ab8ff;font-size:15px}
 @media (max-width:900px),(max-height:520px){#jmapw{width:118px;height:118px}#jcash{font-size:22px}#jtime{font-size:26px}#jspd b{font-size:44px}#jtop{right:calc(66px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}#jbr{width:140px;bottom:auto;top:calc(10px + env(safe-area-inset-top));right:calc(196px + env(safe-area-inset-right))}#jobj{font-size:14px;width:min(520px,58vw);bottom:calc(14px + env(safe-area-inset-bottom))}#jcard p{font-size:15px}#jtoast{font-size:22px}#jmname{font-size:18px}}
 </style></head><body>
@@ -213,7 +215,7 @@ body.jet #touch #tFire{background:rgba(42,164,255,.55);border-color:#5ab8ff;font
   <div class="fl-bar"><span id="flPlace"><button id="flRot" class="small">↻ Turn ship</button><button id="flRandom" class="small">Random fleet</button><button id="flClear" class="small">Clear</button><button id="flStart" class="big">Start battle</button></span><button id="flSkip" class="small" hidden>Skip ▸</button><button id="flQuit" class="small">Quit</button></div>
 </div>
 <div id="jhud" hidden>
-  <div id="jtop"><div id="jmapw"><canvas id="jmap"></canvas><div id="jN">N</div></div><div id="jcash">$0</div><div id="jtime" hidden>0:00</div></div>
+  <div id="jtop"><div id="jmapw"><canvas id="jmap"></canvas><div id="jN">N</div></div><div id="jcash">$0</div><div id="jwant"></div><div id="jmines"></div><div id="jtime" hidden>0:00</div></div>
   <div id="jtl"><div id="jmname"></div><div id="jprog"></div></div>
   <div id="jtag"><i></i></div>
   <div id="jobj"></div><div id="jtoast"></div>
@@ -1689,6 +1691,7 @@ const TYPES = {
   patrol: { L: 22, B: 5.4, D: 1.35, F: 2.6, mass: 48000, thrust: 230000, top: 22, turn: 0.34, hp: 340, cannon: { dmg: 62, rel: 1.5, v: 270, spread: 0.0035 }, mg: { dmg: 3.2, rps: 13, v: 640, spread: 0.008, range: 520 }, hull: 0x5d666c, num: 'P-17', col: 0x7c858b },
   raider: { L: 12, B: 3.3, D: 0.75, F: 1.5, mass: 9000, thrust: 78000, top: 25, turn: 0.55, hp: 75, mg: { dmg: 2.2, rps: 9, v: 600, spread: 0.022, range: 460 }, hull: 0x3a3f37, num: '', col: 0x4a4d42, score: 100 },
   gunboat: { L: 27, B: 6.2, D: 1.6, F: 2.9, mass: 90000, thrust: 260000, top: 15, turn: 0.22, hp: 240, cannon: { dmg: 30, rel: 3.6, v: 240, spread: 0.012 }, mg: { dmg: 2.0, rps: 7, v: 600, spread: 0.03, range: 420 }, hull: 0x58463a, num: 'G-44', col: 0x6a5a4a, score: 300 },
+  police: { L: 12, B: 3.3, D: 0.75, F: 1.5, mass: 9000, thrust: 86000, top: 27, turn: 0.6, hp: 120, mg: { dmg: 1.25, rps: 8, v: 600, spread: 0.03, range: 380 }, hull: 0xeef1f3, num: 'POLICE-1', col: 0x1d4fa8, score: 0 },
   jetski: { L: 3.4, B: 1.22, D: 0.3, F: 0.5, mass: 420, thrust: 3100, top: 29, turn: 1.15, hp: 100, hull: 0xecebe6, num: '', col: 0x1f86d6 },
   corvette: { L: 62, B: 10, D: 3.0, F: 4.6, mass: 900000, thrust: 1300000, top: 11, turn: 0.1, hp: 1300, cannon: { dmg: 34, rel: 2.6, v: 250, spread: 0.01 }, mg: { dmg: 2.0, rps: 9, v: 600, spread: 0.03, range: 480 }, hull: 0x4b4f55, num: 'K-310', col: 0x5d6168, score: 2000 }
 };
@@ -1812,9 +1815,9 @@ function buildBoat(type, numTxt) {
   { const pts = []; const n = 14;
     for (let i = 0; i <= n; i++) { const t = 0.03 + i / n * 0.93, bow = S01((t - 0.62) / 0.38); pts.push(new V3(B / 2 * 0.93 * (1 - Math.pow(bow, 1.35) * 0.96), deckAt(t) + 0.06, (0.5 - t) * L)); }
     const full = [...pts.slice().reverse().map(p => new V3(-p.x, p.y, p.z)), ...pts.slice(1)];
-    if (type !== 'raider' && type !== 'jetski') railing(body, full, type === 'corvette' ? 1.1 : 0.95, false); }
+    if (type !== 'raider' && type !== 'police' && type !== 'jetski') railing(body, full, type === 'corvette' ? 1.1 : 0.95, false); }
   if (type === 'jetski') JS_buildSki(parts, add, M, hullMat, supMat, deckY, L, B);
-  else if (type === 'raider') {
+  else if (type === 'raider' || type === 'police') {
     // fast open boat: console with windscreen, bow gun, twin big outboards
     // centre console with a wrap-round screen, leaning post, fuel drums
     add(rboxG(1.2, 1.0, 1.1, 0.1), supMat, 0, deckY + 0.55, 0.4);
@@ -1839,6 +1842,14 @@ function buildBoat(type, numTxt) {
       parts.engines = (parts.engines || []).concat(e);
     }
     const mg = buildMG(1); mg.g.position.set(0, deckY, -L * 0.3); body.add(mg.g); parts.mgs.push(mg);
+    if (type === 'police') {   // light bar on the T-top: red and blue that flash while chasing
+      add(rboxG(1.5, 0.12, 0.3, 0.04), M.dark, 0, deckY + 2.12, 1.2);
+      const red = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 0.3, 0.25) }), blue = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 0.9, 7) });
+      parts.siren = [add(rboxG(0.6, 0.16, 0.26, 0.05), red, -0.42, deckY + 2.25, 1.2), add(rboxG(0.6, 0.16, 0.26, 0.05), blue, 0.42, deckY + 2.25, 1.2)];
+      parts.sirenL = new THREE.PointLight(0xff3030, 0, 40, 2); parts.sirenL.position.set(0, deckY + 2.6, 1.2); body.add(parts.sirenL);
+      add(rboxG(0.06, 0.5, L * 0.55, 0.02), new THREE.MeshStandardMaterial({ color: 0x1d4fa8, roughness: 0.5 }), B / 2 * 0.92, deckY - 0.35, -0.2).rotation.y = 0.04;
+      add(rboxG(0.06, 0.5, L * 0.55, 0.02), new THREE.MeshStandardMaterial({ color: 0x1d4fa8, roughness: 0.5 }), -B / 2 * 0.92, deckY - 0.35, -0.2).rotation.y = -0.04;
+    }
   } else {
     const big = type === 'corvette', s = big ? 1.6 : type === 'gunboat' ? 1.15 : 1;
     // bridge + superstructure (subdivided blocks), windows, mast with radar, searchlight, life rafts, flag
@@ -2178,13 +2189,13 @@ function damage(b, d, by) {
 function aiStep(b, dt) {
   if (!b.alive || !player) return;
   const A = b.ai, P = player, dx = P.x - b.x, dz = P.z - b.z, dist = Math.hypot(dx, dz), f = fwdOf(b.h);
-  A.t += dt; A.err = clamp(dist / 900, 0.2, 1.4) * (b.type === 'raider' ? 1.3 : 1) * Math.max(0.45, 1 - wave * 0.06);
+  A.t += dt; A.err = clamp(dist / 900, 0.2, 1.4) * (b.type === 'raider' ? 1.3 : b.type === 'police' ? 1.5 : 1) * Math.max(0.45, 1 - wave * 0.06);
   // where to go: raiders close in and circle, gunboats & the corvette hold off at gun range
-  const want = b.type === 'raider' ? 170 : b.type === 'gunboat' ? 520 : 720;
+  const want = b.type === 'raider' ? 170 : b.type === 'police' ? 120 : b.type === 'gunboat' ? 520 : 720;
   let tx, tz; const ang = Math.atan2(-dx, -dz);
   if (dist > want * 1.35) { tx = P.x; tz = P.z; }
-  else { const a2 = Math.atan2(b.x - P.x, b.z - P.z) + A.side * (b.type === 'raider' ? 0.9 : 0.45); tx = P.x + Math.sin(a2) * want; tz = P.z + Math.cos(a2) * want; }
-  if (b.type === 'raider' && A.t % 9 < 1.2) A.side = -A.side * (Math.random() < 0.5 ? 1 : -1) || 1;
+  else { const a2 = Math.atan2(b.x - P.x, b.z - P.z) + A.side * (b.type === 'raider' || b.type === 'police' ? 0.9 : 0.45); tx = P.x + Math.sin(a2) * want; tz = P.z + Math.cos(a2) * want; }
+  if ((b.type === 'raider' || b.type === 'police') && A.t % 9 < 1.2) A.side = -A.side * (Math.random() < 0.5 ? 1 : -1) || 1;
   // steer clear of islands by looking ahead
   let hd = Math.atan2(-(tx - b.x), -(tz - b.z));
   for (const la of [60, 120]) { const px = b.x + f.x * la, pz = b.z + f.z * la; if (islandAt(px, pz) > -3) { hd = b.h + A.side * 1.2; break; } }
@@ -2277,6 +2288,7 @@ const AUD = (() => {
     slam(k, b) { if (!ctx) return; const t0 = now(); nz(t0, 'lowpass', 900, 90, 0.45, 0.9 * k, 0.9, 0.2); thump(t0, 55, 30, 0.3, 0.7 * k); nz(t0 + 0.03, 'bandpass', 1800, 700, 0.9, 0.3 * k, 0.6, 0.2); },
     mg(p, own) { if (!ctx) return; const a = at(own ? null : p), t0 = now() + a.d, v = (own ? 0.55 : 0.45) * a.g; nz(t0, 'bandpass', 1600, 500, 0.09, v, 1.2, 0.25); thump(t0, 180, 70, 0.06, 0.4 * v); },
     ping(p) { if (!ctx) return; const t0 = now(); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = 2400 + Math.random() * 1500; g.gain.setValueAtTime(0.08, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.15); },
+    siren(v) { if (!ctx) return; if (!this._sg) { const o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'square'; o.frequency.value = 880; l.type = 'triangle'; l.frequency.value = 0.9; lg.gain.value = 300; l.connect(lg); lg.connect(o.frequency); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.8; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(master); o.start(); l.start(); this._sg = g; } this._sg.gain.setTargetAtTime(v * 0.03, now(), 0.25); },
     horn() { if (!ctx) return; const t0 = now(); for (const f of [110, 138.6]) { const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 700; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.15); g.gain.setValueAtTime(0.09, t0 + 1.4); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2); o.connect(fl); fl.connect(g); g.connect(master); const r = ctx.createGain(); r.gain.value = 0.6; g.connect(r); r.connect(rev); o.start(t0); o.stop(t0 + 2.3); } },
     pick() { if (!ctx) return; const t0 = now(); [660, 880, 1320].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.1, t0 + i * 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.08 + 0.3); o.connect(g); g.connect(master); o.start(t0 + i * 0.08); o.stop(t0 + i * 0.08 + 0.35); }); }
   };
@@ -2367,7 +2379,7 @@ function readInput() {
   let thr = (k('KeyW') + k('ArrowUp')) - (k('KeyS') + k('ArrowDown')), rud = (k('KeyD') + k('ArrowRight')) - (k('KeyA') + k('ArrowLeft'));
   thr += -touch.y * 1.2; rud += touch.x * 1.2;
   if (!locked && !IS_TOUCH && !JS.on) { const ex = mx - 0.5; if (Math.abs(ex) > 0.32) camYaw -= Math.sign(ex) * (Math.abs(ex) - 0.32) * 0.09; camPitch = clamp(-(my - 0.5) * 0.5 + 0.04, -0.55, 0.25); }
-  return { thr: clamp(thr, -1, 1), rud: clamp(rud, -1, 1), fire: mouseL || touch.fire || k('KeyF'), mg: mouseR || touch.mg || k('Space'), boost: !!(k('ShiftLeft') || k('ShiftRight') || k('Space') || mouseL || touch.fire) };
+  return { thr: clamp(thr, -1, 1), rud: clamp(rud, -1, 1), fire: mouseL || touch.fire || k('KeyF'), mg: mouseR || touch.mg || k('Space'), mine: !!(mouseR || touch.mg || k('KeyQ') || k('KeyE')), boost: !!(k('ShiftLeft') || k('ShiftRight') || k('Space') || mouseL || touch.fire) };
 }
 function togglePause() {
   if (state === 'fleet' && !paused) { paused = true; showScreen('pause'); $('fleet').hidden = true; AUD.setPaused(true); return; }
@@ -2940,22 +2952,43 @@ function JS_buildSki(parts, add, M, hullMat, supMat, deckY, L, B) {
   const cargo = new THREE.Group(); cargo.position.set(0, deckY + 0.32, 1.25); body.add(cargo);
   add(rboxG(0.52, 0.34, 0.42, 0.04), M.orange, 0, 0.0, 0, cargo); add(rboxG(0.54, 0.06, 0.44, 0.02), M.white, 0, 0.08, 0, cargo);
   cargo.visible = false; parts.cargo = cargo;
-  // rider: wetsuit, life vest, helmet; arms reach the grips, legs in the footwells
-  const skin = JS_mat('skin', () => new THREE.MeshStandardMaterial({ color: 0xc58a62, roughness: 0.6 }));
-  const suit = JS_mat('suit', () => new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.55, metalness: 0.05 }));
-  const vest = JS_mat('vest', () => new THREE.MeshStandardMaterial({ color: 0xe8541c, roughness: 0.65 }));
-  const helm = JS_mat('helm', () => new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, roughness: 0.25, clearcoat: 1 }));
+  // rider: shaped wetsuit body, hi-vis life vest with straps and buckles, gloves, boots, a full-face helmet
+  const skin = JS_mat('skin', () => new THREE.MeshStandardMaterial({ color: 0xc58a62, roughness: 0.55 }));
+  const suit = JS_mat('suit', () => new THREE.MeshPhysicalMaterial({ color: 0x1a1d22, roughness: 0.42, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: new THREE.Color(0x335566) }));
+  const panel = JS_mat('suitP', () => new THREE.MeshStandardMaterial({ color: 0x1f86d6, roughness: 0.45 }));
+  const vest = JS_mat('vest', () => new THREE.MeshStandardMaterial({ color: 0xff5a1a, roughness: 0.6 }));
+  const strap = JS_mat('strap', () => new THREE.MeshStandardMaterial({ color: 0x111316, roughness: 0.7 }));
+  const buckle = JS_mat('buckle', () => new THREE.MeshStandardMaterial({ color: 0xd8d8d0, roughness: 0.3, metalness: 0.6 }));
+  const boot = JS_mat('boot', () => new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.8 }));
+  const helm = JS_mat('helm', () => new THREE.MeshPhysicalMaterial({ color: 0xf4f4f0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 }));
+  const helmS = JS_mat('helmS', () => new THREE.MeshPhysicalMaterial({ color: 0x1f86d6, roughness: 0.25, clearcoat: 1 }));
   const rider = new THREE.Group(); rider.position.set(0, deckY + 0.3, 0.42); rider.scale.setScalar(1.12); body.add(rider); parts.rider = rider;
-  const limb = (x0, y0, z0, x1, y1, z1, r, m, p) => { const a = new V3(x0, y0, z0), b = new V3(x1, y1, z1), len = a.distanceTo(b);
-    const o = new THREE.Mesh(gc('limb' + r, () => new THREE.CapsuleGeometry(r, 1, 4, 10)), m); o.scale.set(1, (len) / (1 + 2 * r), 1);
+  const limb = (x0, y0, z0, x1, y1, z1, r, m, p, r2) => { const a = new V3(x0, y0, z0), b = new V3(x1, y1, z1), len = a.distanceTo(b);
+    const g = r2 ? gc('tl' + r + '_' + r2, () => { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, rr = lerp(r, r2, t) * (1 + 0.12 * Math.sin(t * Math.PI)); pts.push(new THREE.Vector2(i === 0 || i === 8 ? 0.001 : rr, t)); } pts[0] = new THREE.Vector2(0.001, -r * 0.6); pts[8] = new THREE.Vector2(0.001, 1 + r2 * 0.6); pts.splice(1, 0, new THREE.Vector2(r * 0.8, -r * 0.35)); pts.splice(pts.length - 1, 0, new THREE.Vector2(r2 * 0.8, 1 + r2 * 0.35)); return new THREE.LatheGeometry(pts, 14).translate(0, -0.5, 0); }) : gc('limb' + r, () => new THREE.CapsuleGeometry(r, 1, 4, 10));
+    const o = new THREE.Mesh(g, m); o.scale.set(1, r2 ? len : len / (1 + 2 * r), 1);
     o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); o.castShadow = true; (p || rider).add(o); return o; };
-  for (const x of [-1, 1]) { limb(x * 0.13, 0.05, 0.05, x * 0.2, 0.2, -0.38, 0.075, suit); limb(x * 0.2, 0.2, -0.38, x * 0.32, -0.18, -0.25, 0.06, suit); }
+  // hips, thighs to the knees, shins down into the footwells, boots
+  rider.add(Object.assign(new THREE.Mesh(gc('hips', () => new THREE.SphereGeometry(0.17, 16, 12).scale(1.05, 0.62, 0.9)), suit), { castShadow: true }));
+  for (const x of [-1, 1]) { limb(x * 0.12, 0.03, 0.04, x * 0.2, 0.2, -0.38, 0.085, suit, null, 0.062); limb(x * 0.2, 0.2, -0.38, x * 0.31, -0.16, -0.25, 0.058, suit, null, 0.045);
+    const kp = new THREE.Mesh(gc('knee', () => new THREE.SphereGeometry(0.06, 12, 8).scale(1, 1, 0.6)), panel); kp.position.set(x * 0.205, 0.22, -0.42); rider.add(kp);
+    const bt = new THREE.Mesh(gc('boot', () => new THREE.CapsuleGeometry(0.055, 0.16, 4, 10).rotateX(Math.PI / 2)), boot); bt.position.set(x * 0.32, -0.2, -0.3); bt.castShadow = true; rider.add(bt); }
   const torso = new THREE.Group(); torso.position.set(0, 0.12, 0.02); torso.rotation.x = -0.32; rider.add(torso); parts.torso = torso;
-  limb(0, 0, 0, 0, 0.46, 0, 0.15, vest, torso);
-  const head = new THREE.Mesh(gc('skiHead', () => new THREE.SphereGeometry(0.135, 20, 14)), helm); head.position.set(0, 0.72, -0.02); head.castShadow = true; torso.add(head);
-  const visor = new THREE.Mesh(gc('skiVis', () => new THREE.SphereGeometry(0.138, 20, 10, -0.9, 1.8, 1.2, 0.75)), M.glass); visor.position.copy(head.position); visor.rotation.y = Math.PI; torso.add(visor);
-  // arms run from the shoulders to the grips; re-solved every frame so they follow the bars
-  parts.arms = [-1, 1].map(x => ({ x, up: limb(0, 0, 0, 0, 0.3, 0, 0.052, suit, rider), lo: limb(0, 0, 0, 0, 0.3, 0, 0.045, skin, rider) }));
+  // chest and waist from a lathe profile, squashed front to back
+  const chestG = gc('chest', () => new THREE.LatheGeometry([[0.001, -0.02], [0.13, 0.0], [0.15, 0.1], [0.165, 0.24], [0.18, 0.36], [0.17, 0.44], [0.12, 0.5], [0.06, 0.53], [0.001, 0.54]].map(([r, y]) => new THREE.Vector2(r, y)), 18).scale(1, 1, 0.74));
+  const ch = new THREE.Mesh(chestG, suit); ch.castShadow = true; torso.add(ch);
+  const vs = new THREE.Mesh(gc('vestG', () => new THREE.LatheGeometry([[0.15, 0.08], [0.172, 0.12], [0.19, 0.26], [0.2, 0.38], [0.186, 0.45], [0.14, 0.49]].map(([r, y]) => new THREE.Vector2(r, y)), 18, 0, Math.PI * 2).scale(1, 1, 0.8)), vest); vs.castShadow = true; torso.add(vs);
+  for (const y of [0.17, 0.3]) { const st = new THREE.Mesh(gc('strap', () => new THREE.TorusGeometry(0.2, 0.014, 6, 28).rotateX(Math.PI / 2).scale(1.0, 1, 0.8)), strap); st.position.y = y; torso.add(st);
+    const bk = new THREE.Mesh(rboxG(0.06, 0.035, 0.02, 0.008), buckle); bk.position.set(0, y, -0.16); torso.add(bk); }
+  for (const x of [-1, 1]) { const sh = new THREE.Mesh(gc('shpad', () => new THREE.SphereGeometry(0.075, 12, 8)), vest); sh.position.set(x * 0.17, 0.43, 0); sh.scale.set(1, 0.7, 1.1); torso.add(sh); }
+  const neck = new THREE.Mesh(gc('neck', () => new THREE.CylinderGeometry(0.05, 0.058, 0.1, 12)), skin); neck.position.set(0, 0.57, 0); torso.add(neck);
+  // full-face helmet: shell, a colour stripe over the top, dark visor and a chin guard
+  const head = new THREE.Mesh(gc('skiHead', () => new THREE.SphereGeometry(0.135, 24, 16).scale(1, 1.05, 1.12)), helm); head.position.set(0, 0.72, -0.01); head.castShadow = true; torso.add(head);
+  const stripe = new THREE.Mesh(gc('hStr', () => new THREE.SphereGeometry(0.138, 24, 16, Math.PI / 2 - 0.22, 0.44, 0, Math.PI * 0.62).scale(1, 1.05, 1.12)), helmS); stripe.position.copy(head.position); stripe.rotation.y = Math.PI / 2; torso.add(stripe);
+  const visor = new THREE.Mesh(gc('skiVis', () => new THREE.SphereGeometry(0.14, 24, 10, -0.85, 1.7, 1.15, 0.62).scale(1, 1.05, 1.12)), M.glass); visor.position.copy(head.position); visor.rotation.y = Math.PI; torso.add(visor);
+  const chin = new THREE.Mesh(gc('chin', () => new THREE.SphereGeometry(0.1, 16, 10, -0.9, 1.8, 1.9, 0.9).scale(1, 0.8, 1.3)), helm); chin.position.set(0, 0.66, -0.03); chin.rotation.y = Math.PI; torso.add(chin);
+  // arms run from the shoulders to the grips; re-solved every frame so they follow the bars. gloves sit on the grips
+  parts.arms = [-1, 1].map(x => ({ x, up: limb(0, 0, 0, 0, 0.3, 0, 0.056, suit, rider), lo: limb(0, 0, 0, 0, 0.3, 0, 0.047, suit, rider) }));
+  for (const x of [-1, 1]) { const gl = new THREE.Mesh(gc('glove', () => new THREE.SphereGeometry(0.048, 12, 8).scale(1.1, 0.9, 1.25)), strap); gl.position.set(x * 0.34, 0.15, 0.05); bars.add(gl); }
 }
 const JS_MATS = {}; function JS_mat(k, f) { return JS_MATS[k] || (JS_MATS[k] = f()); }
 function JS_syncSki(b, V, dt) {
@@ -2989,9 +3022,15 @@ const JS = (() => {
     { id: 'cargo', dock: 3, kind: 'escape', name: 'HOT CARGO', to: 4, pay: 1400, line: 'A <b>crate</b> is floating off the point. Raiders want it too. Grab it and run for Driftwood.' },
     { id: 'mail', dock: 3, kind: 'deliver', name: 'NIGHT MAIL', to: 0, pay: 900, line: 'Mailbag for <b>Pelican Wharf</b>. Long way, so use your boost.' },
     { id: 'smug', dock: 4, kind: 'chase', name: 'SMUGGLER', pay: 1200, fast: true, line: 'That runner owes me. He is quick, so boost and stay on his <b class="r">boat</b>.' },
-    { id: 'tour', dock: 4, kind: 'tour', name: 'GRAND TOUR', pay: 2500, line: 'The big one. <b>Rings</b> around the whole archipelago. Legends only.' }];
+    { id: 'tour', dock: 4, kind: 'tour', name: 'GRAND TOUR', pay: 2500, line: 'The big one. <b>Rings</b> around the whole archipelago. Legends only.' },
+    { id: 'heist', dock: 0, kind: 'heist', name: 'CARGO HEIST', pay: 2200, mines: 3, line: 'A freighter off the point is loading <b class="g">gold crates</b>. Snatch one, lose the cops, and bring it to <b>Smugglers Cove</b>.' },
+    { id: 'pursuit', dock: 1, kind: 'lose', name: 'HOT PURSUIT', pay: 1500, mines: 4, stars: 3, line: 'The coast police think you stole that ski. <b class="r">Three stars</b>. Lose them before they box you in.' },
+    { id: 'bomb', dock: 3, kind: 'bomb', name: 'SINK THE SHIP', pay: 3000, mines: 3, line: 'That rust bucket runs guns for the gang. Pull up alongside, plant a <b class="r">bomb</b> on the hull, and get clear.' },
+    { id: 'convoy', dock: 4, kind: 'convoy', name: 'CONVOY RAID', pay: 3500, mines: 9, line: 'Three gang <b class="r">barges</b> are running cargo past the marina. Drop <b>mines</b> in their path and sink every one.' }];
   const DOCKS = [], RAMPS = [], OBJ = [];        // OBJ: mission props to clear
   let on = false, mode = 'free', M = null, cardT = 0, wipeT = 0, fuel = 1, mapImg = null, mapCtx = null, beaconMat = null, ringMatA, ringMatB, toastT = 0;
+  // GTA-style heat: crimes raise the wanted level, police boats hunt you, break line of sight to lose them
+  let wanted = 0, evade = 0, copCD = 0, bustT = 0, mines = 3, mineCD = 0, seen = false; const COPS = [], MINES = [];
   const SV = () => SAVE.jet || (SAVE.jet = { cash: 0, done: {}, next: {} });
   const $j = id => document.getElementById(id);
 
@@ -3127,6 +3166,62 @@ const JS = (() => {
   function mkCrate(x, z) { const g = new THREE.Group(), M2 = baseMats(); const b = new THREE.Mesh(rboxG(1.2, 0.9, 1.2, 0.1), M2.orange); b.castShadow = true; g.add(b); const s2 = new THREE.Mesh(rboxG(1.25, 0.2, 1.25, 0.04), M2.dark); g.add(s2); scene.add(g); OBJ.push(g); return g; }
   function mkNpc(type, x, z, h, jet) { const e = mkBoat(type, x, z, h, false, 'B'); if (jet) { e.ai.jet = true; } OBJ.push({ boat: e }); return e; }
 
+  // ---------- wanted level, police, mines ----------
+  function addWanted(n, why) { const b4 = wanted; wanted = Math.min(5, wanted + n); evade = 0; if (wanted > b4) { toast(`<span class="r">${'★'.repeat(wanted)}</span>  ${why || 'WANTED'}`); AUD.horn(); } }
+  function clearWanted(silent) { wanted = 0; evade = 0; bustT = 0; for (const c of COPS) c.leaving = c.leaving || simT; if (!silent) toast('<b>Lost the cops</b>'); }
+  function removeBoat(b) { const k = BOATS.indexOf(b); if (k >= 0) BOATS.splice(k, 1); scene.remove(b.vis.root); }
+  function dropCops() { for (const c of COPS) removeBoat(c); COPS.length = 0; }
+  function spawnCop() { const P = player; for (let k = 0; k < 12; k++) { const a = camYaw + Math.PI + (Math.random() - 0.5) * 2.4, r = 330 + Math.random() * 160, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r;
+      if (islandAt(x, z) > -8) continue; const c = mkBoat('police', x, z, Math.atan2(x - P.x, z - P.z), false, 'B'); c.cop = true; c.u = 18; c.T = Object.assign({}, c.T, { top: 26 + wanted * 1.6, thrust: c.T.thrust * (1 + wanted * 0.12) }); COPS.push(c); return c; } return null; }
+  function updWanted(dt) { const P = player; if (!P) return;
+    // police boats that have given up drift off and vanish; wrecks sink away
+    for (let i = COPS.length - 1; i >= 0; i--) { const c = COPS[i], d = Math.hypot(c.x - P.x, c.z - P.z);
+      if ((!c.alive && c.sinkT > 9) || (c.leaving && (d > 260 || simT - c.leaving > 14))) { removeBoat(c); COPS.splice(i, 1); continue; }
+      if (c.leaving && c.alive) { c.ai.idle = true; c.thr = 0.6; c.rud = 0.4; }
+      if (c.vis.siren) { const on = c.alive && !c.leaving, ph = (simT * 3 + i) % 1 < 0.5; c.vis.siren[0].visible = on && ph; c.vis.siren[1].visible = on && !ph; c.vis.sirenL.intensity = on ? 900 : 0; c.vis.sirenL.color.setHex(ph ? 0xff3030 : 0x3050ff); } }
+    const live = COPS.filter(c => c.alive && !c.leaving);
+    if (wanted > 0) {
+      const want = [0, 1, 2, 3, 4, 6][wanted]; copCD -= dt; if (live.length < want && copCD <= 0) { spawnCop(); copCD = 3.5; }
+      const R = 230 + wanted * 40; seen = live.some(c => Math.hypot(c.x - P.x, c.z - P.z) < R);
+      if (seen) evade = 0; else { evade += dt; if (evade > 5 + wanted * 2.5) clearWanted(); }
+      // stopped with a police boat right on you: busted
+      const close = live.some(c => Math.hypot(c.x - P.x, c.z - P.z) < 16); if (close && Math.abs(P.u) < 3.5 && P.alive) bustT += dt; else bustT = Math.max(0, bustT - dt * 2);
+      if (bustT > 2.6) busted();
+    } else seen = false;
+    let nd = 1e9; for (const c of live) nd = Math.min(nd, Math.hypot(c.x - P.x, c.z - P.z)); AUD.siren(wanted > 0 ? clamp(1 - nd / 420, 0, 1) : 0);
+    if (wanted === 0 && P.alive) P.hp = Math.min(P.T.hp, P.hp + dt * 2.5);
+  }
+  function busted() { const fine = Math.round(SV().cash * 0.1); SV().cash -= fine; persist(); const was = mode === 'run'; if (was) { M.over = 1; finish(false, `Busted by the coast police. Fine: $${fmt(fine)}.`); } else card('BUSTED', `Fine: <span class="cash">-$${fmt(fine)}</span>`, 3.4, 'fail'); clearWanted(true); dropCops(); wipeT = 3.2; }
+  const mineGeo = () => gc('mine', () => new THREE.SphereGeometry(0.45, 14, 10)), spikeGeo = () => gc('spk', () => new THREE.CylinderGeometry(0.04, 0.06, 0.32, 6));
+  function dropMine(P) { if (mines <= 0 || mineCD > 0 || !P.alive) return; mines--; mineCD = 0.55; const f = fwdOf(P.h), x = P.x - f.x * 3.2, z = P.z - f.z * 3.2, g = new THREE.Group();
+    const body = new THREE.Mesh(mineGeo(), baseMats().dark); body.castShadow = true; g.add(body);
+    for (let k = 0; k < 6; k++) { const sp = new THREE.Mesh(spikeGeo(), baseMats().steel); const dir = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.7, 0]][k]; sp.position.set(dir[0] * 0.48, dir[1] * 0.48, dir[2] * 0.48); sp.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(...dir).normalize()); g.add(sp); }
+    const led = new THREE.Mesh(gc('led', () => new THREE.SphereGeometry(0.09, 8, 6)), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 0.4, 0.3) })); led.position.y = 0.52; g.add(led);
+    scene.add(g); MINES.push({ g, led, x, z, t: 0 }); AUD.ping(new V3(x, 0, z)); toast(`MINE DROPPED · ${mines} left`); }
+  function updMines(dt) { const P = player; mineCD = Math.max(0, mineCD - dt);
+    for (let i = MINES.length - 1; i >= 0; i--) { const m = MINES[i]; m.t += dt; const y = waveH(m.x, m.z); m.g.position.set(m.x, y - 0.1, m.z); m.led.visible = (m.t * (m.t > 1 ? 4 : 1.5)) % 1 < 0.5;
+      let hit = m.t > 0.8 ? BOATS.find(b => !b.isPlayer && b.alive && Math.hypot(b.x - m.x, b.z - m.z) < 4 + b.T.B * 0.9 + b.T.L * 0.25) : null;
+      if (hit || m.t > 45) { scene.remove(m.g); MINES.splice(i, 1); if (!hit) continue; const p = new V3(m.x, y + 0.5, m.z); explode(p, 1.5, null); FX.column(new V3(m.x, y, m.z), 22, 0.9);
+        damage(hit, 150, P); for (const b of BOATS) { if (!b.alive || b === hit) continue; const d = Math.hypot(b.x - m.x, b.z - m.z); if (d < 14) damage(b, b.isPlayer ? 35 * (1 - d / 14) : 90 * (1 - d / 14), P); }
+        if (hit.cop) addWanted(1, 'Police boat hit'); else if (!(M && (M.kind === 'convoy' || M.kind === 'heist'))) addWanted(1, 'Explosion'); } } }
+  function mkShip(x, z, h) {  // a rusty freighter: hull, stern bridge, funnel, stacked containers, a crane
+    const g = new THREE.Group(), M2 = baseMats(), rust = JS_mat('shipH', () => new THREE.MeshStandardMaterial({ color: 0x5a2a22, roughness: 0.85, metalness: 0.2 })), white = JS_mat('shipW', () => new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: 0.7 }));
+    const add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    add(rboxG(10, 6, 52, 0.8), rust, 0, 1.5, 0); add(rboxG(10.2, 0.6, 52.2, 0.2), M2.dark, 0, -0.6, 0); add(rboxG(9, 0.3, 50, 0.1), JS_mat('shipD', () => new THREE.MeshStandardMaterial({ color: 0x4a4e4a, roughness: 0.9 })), 0, 4.6, 0);
+    add(rboxG(4, 3, 8, 0.6), rust, 0, 3.4, -25);
+    add(rboxG(9, 7, 8, 0.3), white, 0, 8, 20); add(rboxG(9.4, 1.2, 8.4, 0.2), M2.glass, 0, 10.8, 19.4); add(rboxG(10, 0.4, 9, 0.1), white, 0, 11.6, 20);
+    add(gc('fun', () => new THREE.CylinderGeometry(1.3, 1.5, 6, 16)), JS_mat('fun', () => new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.6 })), 0, 14, 22.5);
+    const cols = [0x2b6cb0, 0xc0392b, 0x2f8f4e, 0xd68910, 0x7d3c98, 0x95a5a6];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) for (let lv = 0; lv < 1 + ((r + c) % 3 ? 1 : 0); lv++) add(rboxG(2.6, 2.5, 6, 0.08), JS_mat('ct' + ((r * 3 + c + lv) % 6), () => new THREE.MeshStandardMaterial({ color: cols[(r * 3 + c + lv) % 6], roughness: 0.75, metalness: 0.2 })), (c - 1) * 2.8, 6 + lv * 2.55, -16 + r * 7);
+    add(gc('crane', () => new THREE.CylinderGeometry(0.35, 0.4, 9, 10)), M2.dark, 3.8, 9.3, 9); const jib = add(rboxG(0.5, 0.5, 14, 0.1), M2.dark, 3.8, 13.6, 4); jib.rotation.x = -0.25;
+    g.rotation.y = h; g.position.set(x, 0, z); g.traverse(o => o.frustumCulled = false); scene.add(g); OBJ.push(g);
+    return { g, x, z, h, L: 52, B: 10, sink: 0 };
+  }
+  function shipDist(S, x, z) { const fx = Math.sin(S.h), fz = Math.cos(S.h), dx = x - S.x, dz = z - S.z, along = clamp(dx * fx + dz * fz, -S.L / 2, S.L / 2); return Math.hypot(dx - fx * along, dz - fz * along) - S.B / 2; }
+  function shipSolid(S, b) { const fx = Math.sin(S.h), fz = Math.cos(S.h), dx = b.x - S.x, dz = b.z - S.z, al = dx * fx + dz * fz, lat = dx * fz - dz * fx;
+    if (Math.abs(al) < S.L / 2 + 1 && Math.abs(lat) < S.B / 2 + 1.2) { const s2 = Math.sign(lat) || 1, push = S.B / 2 + 1.2 - Math.abs(lat); b.x += fz * s2 * push; b.z -= fx * s2 * push; if (b.u > 8) { damage(b, b.u * 0.5, null); AUD.slam(0.6, b); } b.u *= 0.5; } }
+  function hideout(d) { const I = ISLES[(d.isle + 2) % ISLES.length]; const a = Math.atan2(I.x, I.z); let r = I.r * 1.25; while (islandAt(I.x + Math.sin(a) * r, I.z + Math.cos(a) * r) > -5 && r < I.r * 3) r += 6; return { x: I.x + Math.sin(a) * r, z: I.z + Math.cos(a) * r, name: 'SMUGGLERS COVE' }; }
+
   // ---------- missions ----------
   const DID = id => !!SV().done[id];
   function nextFor(d) { const list = MS.filter(m => m.dock === d.i); const nd = list.find(m => !DID(m.id)); if (nd) return nd; const k = (SV().next[d.i] || 0) % list.length; return list[k]; }
@@ -3144,6 +3239,17 @@ const JS = (() => {
     if (m.kind === 'stunt') { M.lim = 75; for (let k = 0; k < 3; k++) { const r = addRamp(d.x + d.dx * (150 + k * 55) + d.dz * (k - 1) * 30, d.z + d.dz * (150 + k * 55) - d.dx * (k - 1) * 30, Math.atan2(d.dx, d.dz) + Math.PI + (k - 1) * 0.3, true); if (r) OBJ.push({ ramp: r }); } M.obj = `Jump off the <b>ramps</b>. Get ${m.need} seconds of air.`; }
     if (m.kind === 'rescue') { M.sw = []; for (let k = 0; k < m.n; k++) { const a = Math.atan2(d.dx, d.dz) + (k - 1) * 0.9, r = 180 + k * 70; const [x, z] = waterPt(d.x + Math.sin(a) * r, d.z + Math.cos(a) * r, -5); M.sw.push(mkSwimmer(x, z)); } M.lim = 150; M.obj = 'Pick up the <b class="bl">swimmers</b>.'; }
     if (m.kind === 'escape') { const [x, z] = waterPt(d.x + d.dx * 320, d.z + d.dz * 320, -8); M.crate = { g: mkCrate(x, z), x, z }; M.bea = beacon(GRN, 3, 18); OBJ.push(M.bea); M.dest = tdock; M.obj = 'Grab the <b class="g">crate</b>.'; }
+    if (m.mines) mines = Math.max(mines, m.mines);
+    const MK = IS_TOUCH ? 'MINE' : 'Q';
+    if (m.kind === 'heist') { const [x, z] = waterPt(d.x + d.dx * 360 + d.dz * 80, d.z + d.dz * 360 - d.dx * 80, -14); M.ship = mkShip(x, z, Math.atan2(d.dz, -d.dx));
+      const fx = Math.sin(M.ship.h), fz = Math.cos(M.ship.h), cx = x + fz * 9, cz = z - fx * 9; M.crate = { g: mkCrate(cx, cz), x: cx, z: cz }; M.crate.g.children[0].material = JS_mat('gold', () => new THREE.MeshStandardMaterial({ color: 0xe0b23a, metalness: 0.7, roughness: 0.3 }));
+      M.bea = beacon(GRN, 3, 18); OBJ.push(M.bea); M.dest = hideout(d); M.obj = `Snatch the <b class="g">gold crate</b> beside the freighter. Drop mines with <b>${MK}</b> to stop chasers.`; }
+    if (m.kind === 'lose') { addWanted(m.stars || 3, 'WANTED'); M.lim = 150; M.lose = true; M.obj = `Lose the <b class="r">cops</b>. Get out of their sight and stay hidden. Mines: <b>${MK}</b>.`; }
+    if (m.kind === 'bomb') { const [x, z] = waterPt(d.x + d.dx * 380 - d.dz * 90, d.z + d.dz * 380 + d.dx * 90, -14); M.ship = mkShip(x, z, Math.atan2(-d.dz, d.dx) + 0.4); M.lim = 240; M.obj = 'Pull up <b>right next to</b> the freighter and slow down to plant the bomb.';
+      for (let k = 0; k < 2; k++) { const e = mkNpc('raider', x + (k ? 40 : -40), z + 30, 0, false); e.ai.idle = true; M.guards = (M.guards || []).concat(e); } }
+    if (m.kind === 'convoy') { const a = DOCKS[(m.dock + 1) % DOCKS.length], st = waterPt(d.x + d.dz * 260 + d.dx * 120, d.z - d.dx * 260 + d.dz * 120, -12); const path = ringsPath(st[0], st[1], a.x, a.z); M.bar = [];
+      for (let k = 0; k < 3; k++) { const e = mkNpc('gunboat', st[0] - d.dx * k * 45, st[1] - d.dz * k * 45, Math.atan2(st[0] - path[0][0], st[1] - path[0][1]), true); e.ai.path = path; e.ai.pi = 0; e.ai.thr = 0.7; e.u = 8; e.hp = e.T.hp = 240; e.convoy = true; M.bar.push(e); }
+      M.lim = 260; M.obj = `Sink the <b class="r">barges</b>: get ahead of them and drop mines with <b>${MK}</b>.`; }
     card(m.name, `<span class="who">${d.who}:</span> ${m.line}`, 3.4, 'intro');
     subtitle(M.obj); AUD.horn();
   }
@@ -3151,7 +3257,7 @@ const JS = (() => {
   function finish(ok, why) {
     if (mode !== 'run') return;
     const m = M; mode = 'free';
-    if (ok) { const first = !DID(m.id), pay = first ? m.pay : Math.round(m.pay * 0.5); SV().cash += pay; SV().done[m.id] = 1; SV().next[m.dock] = (SV().next[m.dock] || 0) + 1; persist();
+    if (ok) { if (wanted) clearWanted(true); const first = !DID(m.id), pay = first ? m.pay : Math.round(m.pay * 0.5); SV().cash += pay; SV().done[m.id] = 1; SV().next[m.dock] = (SV().next[m.dock] || 0) + 1; persist();
       card('MISSION COMPLETE', `<span class="cash">+$${fmt(pay)}</span>${first ? '' : ' <span class="dim">replay</span>'}`, 4, 'pass'); AUD.pick(); setTimeout(() => AUD.horn(), 300);
       if (player) player.hp = player.T.hp;
       const left = MS.filter(x => !DID(x.id)).length; setTimeout(() => { if (mode === 'free' && on) subtitle(left ? `${left} job${left > 1 ? 's' : ''} left. Ride into a <b>yellow marker</b> at any dock.` : 'Every job done. Replays pay half. Keep riding!'); }, 4200);
@@ -3161,6 +3267,7 @@ const JS = (() => {
     M = null;
   }
   function cleanup() {
+    if (M && M.ship) M.ship = null;
     for (const o of OBJ) {
       if (o.boat) { const k = BOATS.indexOf(o.boat); if (k >= 0) BOATS.splice(k, 1); scene.remove(o.boat.vis.root); }
       else if (o.ramp) { const k = RAMPS.indexOf(o.ramp); if (k >= 0) RAMPS.splice(k, 1); scene.remove(o.ramp.g); }
@@ -3203,9 +3310,32 @@ const JS = (() => {
     if (m.kind === 'escape') {
       if (!m.got) { const c = m.crate, y = waveH(c.x, c.z); c.g.position.set(c.x, y + 0.2, c.z); c.g.rotation.y += dt * 0.5; m.bea.position.set(c.x, y, c.z); setTarget(c.x, c.z, GRN, 'CRATE');
         if (Math.hypot(P.x - c.x, P.z - c.z) < 6) { m.got = true; P.cargo = true; scene.remove(c.g); scene.remove(m.bea); AUD.pick(); m.lim = Math.round(m.t + Math.hypot(m.dest.x - P.x, m.dest.z - P.z) * 1.4 / 22 + 25);
-          subtitle(`Raiders! Get the crate to <b>${m.dest.name}</b>.`); for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28; const [x, z] = waterPt(P.x + Math.sin(a) * 480, P.z + Math.cos(a) * 480, -10); const e = mkNpc('raider', x, z, Math.atan2(x - P.x, z - P.z), false); e.u = 16; } AUD.horn(); } }
+          subtitle(`Raiders! Get the crate to <b>${m.dest.name}</b>.`); addWanted(1, 'Cargo stolen'); for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28; const [x, z] = waterPt(P.x + Math.sin(a) * 480, P.z + Math.cos(a) * 480, -10); const e = mkNpc('raider', x, z, Math.atan2(x - P.x, z - P.z), false); e.u = 16; } AUD.horn(); } }
       $j('jprog').textContent = m.got ? `${BOATS.filter(b => !b.isPlayer && b.alive).length} RAIDERS` : '';
     }
+    if (m.ship) { const S = m.ship; shipSolid(S, P); for (const b of BOATS) if (!b.isPlayer && b.alive) shipSolid(S, b);
+      const y = waveH(S.x, S.z); S.g.position.y = y - 1.4 - S.sink * 9; S.g.rotation.z = Math.sin(simT * 0.5) * 0.015 + S.sink * 0.25; S.g.rotation.x = S.sink * 0.08; }
+    if (m.kind === 'heist') {
+      if (!m.got) { const c = m.crate, y = waveH(c.x, c.z); c.g.position.set(c.x, y + 0.2, c.z); c.g.rotation.y += dt * 0.5; m.bea.position.set(c.x, y, c.z); setTarget(c.x, c.z, GRN, 'GOLD CRATE');
+        if (Math.hypot(P.x - c.x, P.z - c.z) < 6) { m.got = true; P.cargo = true; scene.remove(c.g); scene.remove(m.bea); AUD.pick(); addWanted(2, 'Cargo stolen'); m.lose = true;
+          for (let k = 0; k < 2; k++) { const fx = Math.sin(m.ship.h), fz = Math.cos(m.ship.h); const e = mkNpc('raider', m.ship.x - fx * (35 + k * 12), m.ship.z - fz * (35 + k * 12), m.ship.h + Math.PI, false); e.u = 14; } } }
+      else if (wanted === 0) { const D = m.dest; setTarget(D.x, D.z, YEL, D.name); if (!m.destBea) { m.destBea = beacon(GRN); m.destBea.position.set(D.x, 0, D.z); OBJ.push(m.destBea); subtitle(`Clean. Take the crate to <b>${D.name}</b>.`); } m.destBea.visible = true; if (Math.hypot(P.x - D.x, P.z - D.z) < 9) return finish(true); }
+      else { if (m.destBea) m.destBea.visible = false; subtitle('Lose the <b class="r">cops</b> before you go to the cove.'); }
+      $j('jprog').textContent = m.got ? (wanted ? 'WANTED · LOSE THEM' : 'TO THE COVE') : ''; }
+    if (m.kind === 'bomb') { const S = m.ship;
+      if (!m.planted) { setTarget(S.x, S.z, RED, 'FREIGHTER'); const d = shipDist(S, P.x, P.z);
+        if (d < 7 && Math.abs(P.u) < 9) { m.prog += dt / 2.2; $j('jtag').classList.add('on'); if (m.prog >= 1) { m.planted = true; m.fuse = 10; $j('jtag').classList.remove('on'); AUD.horn(); subtitle('Bomb planted! <b class="r">Get clear</b>, 120 m at least.'); for (const g of m.guards || []) { g.ai.idle = false; } } }
+        else { m.prog = Math.max(0, m.prog - dt * 0.3); $j('jtag').classList.remove('on'); }
+        $j('jtag').firstChild.style.width = (m.prog * 100) + '%'; $j('jprog').textContent = d < 7 ? (Math.abs(P.u) < 9 ? 'PLANTING…' : 'SLOW DOWN') : Math.round(Math.max(0, d)) + ' m'; }
+      else if (m.fuse > 0) { m.fuse -= dt; $j('jprog').textContent = `BOMB ${m.fuse.toFixed(1)}s`; if (Math.floor(m.fuse * 2) !== Math.floor((m.fuse + dt) * 2)) AUD.ping(new V3(S.x, 2, S.z));
+        if (m.fuse <= 0) { const fx = Math.sin(S.h), fz = Math.cos(S.h); for (let k = 0; k < 6; k++) setTimeout(() => explode(new V3(S.x + fx * (k - 2.5) * 9, waveH(S.x, S.z) + 4, S.z + fz * (k - 2.5) * 9), 2.6, null), k * 220);
+          const d = Math.hypot(P.x - S.x, P.z - S.z); if (d < 70) damage(P, 90 * (1 - d / 70), null); shake = Math.max(shake, 1.2); addWanted(3, 'Ship destroyed'); m.lose = true; m.sinking = true; subtitle('Boom. Now lose the <b class="r">cops</b>.'); } }
+      if (m.sinking) { S.sink = Math.min(1, S.sink + dt * 0.05); const fx = Math.sin(S.h), fz = Math.cos(S.h), yy = waveH(S.x, S.z) + 4 - S.sink * 6;
+        if (S.sink < 0.95 && Math.random() < dt * 10) { const k = (Math.random() - 0.5) * S.L * 0.8, p = new V3(S.x + fx * k, yy, S.z + fz * k); FX.smoke(p, new V3(0, 3, 0), 1, 4, 1); if (Math.random() < 0.5) FX.fire(p, new V3(0, 3, 0), 3, 1.4); } } }
+    if (m.kind === 'convoy') { const al = m.bar.filter(b => b.alive); if (!m.lose) { let n = null, bd = 1e9; for (const b of al) { const d = Math.hypot(b.x - P.x, b.z - P.z); if (d < bd) { bd = d; n = b; } } if (n) setTarget(n.x, n.z, RED, 'BARGE');
+        $j('jprog').textContent = `BARGES ${3 - al.length}/3 · MINES ${mines}`; if (!al.length) { m.lose = true; subtitle(wanted ? 'All sunk! Now lose the <b class="r">cops</b>.' : 'All sunk!'); }
+        if (al.some(b => b.ai.pi >= b.ai.path.length)) return finish(false, 'A barge got through.'); if (mines <= 0 && !MINES.length && al.length) return finish(false, 'Out of mines.'); } }
+    if (m.lose) { if (wanted === 0 && m.kind !== 'heist') return finish(true); if (wanted > 0) { if (m.kind !== 'heist' && m.kind !== 'convoy') $j('jprog').textContent = seen ? 'THEY SEE YOU' : `HIDING ${evade.toFixed(0)}s`; tgt = null; } }
     const left = m.lim ? Math.max(0, m.lim - m.t) : 0; $j('jtime').hidden = !m.lim; $j('jtime').textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`; $j('jtime').classList.toggle('low', left < 10);
   }
   function nearestRamp(P) { let best = null, bd = 1e9; const f = fwdOf(P.h); for (const r of RAMPS) { const dx = r.x - P.x, dz = r.z - P.z, d = Math.hypot(dx, dz); const s = d * (dx * f.x + dz * f.z > 0 ? 1 : 2.5); if (s < bd) { bd = s; best = r; } } return best; }
@@ -3213,7 +3343,7 @@ const JS = (() => {
 
   // ---------- public ----------
   return {
-    _begin(id) { begin(MS.find(x => x.id === id)); }, get cash() { return SV().cash; },
+    _begin(id) { begin(MS.find(x => x.id === id)); }, get wanted() { return wanted; }, set wanted(v) { wanted = v; }, COPS, MINES, get mines() { return mines; }, _addWanted: addWanted, _drop() { dropMine(player); }, get cash() { return SV().cash; },
     get on() { return on; }, get mode() { return mode; }, DOCKS, RAMPS, get M() { return M; }, get fuel() { return fuel; }, set fuel(v) { fuel = v; },
     init() { DOCK_DEF.forEach((d, i) => buildDock(d, i)); mapImg = mapImage(); DOCKS.forEach(d => d.bea.visible = false); RAMPS.forEach(r => r.g.visible = false); },
     start() {
@@ -3224,15 +3354,16 @@ const JS = (() => {
       showScreen(null); $('hud').hidden = true; $j('jhud').hidden = false; document.body.classList.add('jet'); $('touch').hidden = !IS_TOUCH; $('tFire').textContent = 'BOOST';
       AUD.start(); rotTip();
       card('JET SKI JOBS', 'Ride into a <span class="y">yellow marker</span> at a dock to start a job.', 3.2, 'intro');
-      subtitle(`Head for the <b>yellow marker</b>. Five docks, ten jobs. Cash: $${fmt(SV().cash)}`);
+      subtitle(`Head for the <b>yellow marker</b>. Five docks, ${MS.length} jobs, and the coast police are watching. Cash: $${fmt(SV().cash)}`);
     },
-    stop() { if (!on) return; finishSilently(); on = false; $j('jhud').hidden = true; document.body.classList.remove('jet'); $('tFire').textContent = 'FIRE'; DOCKS.forEach(d => d.bea.visible = false); RAMPS.forEach(r => r.g.visible = false); },
-    clear() { if (M) { cleanup(); M = null; mode = 'free'; } },
+    stop() { if (!on) return; finishSilently(); wanted = 0; dropCops(); MINES.forEach(m => scene.remove(m.g)); MINES.length = 0; AUD.siren(0); on = false; $j('jhud').hidden = true; document.body.classList.remove('jet'); $('tFire').textContent = 'FIRE'; DOCKS.forEach(d => d.bea.visible = false); RAMPS.forEach(r => r.g.visible = false); },
+    clear() { if (M) { cleanup(); M = null; mode = 'free'; } wanted = 0; evade = 0; COPS.length = 0; MINES.forEach(m => scene.remove(m.g)); MINES.length = 0; AUD.siren(0); },
     input(inp, dt) {
       const P = player; if (!P || !P.alive) return;
       const want = inp.boost && fuel > 0.02 && P.thr > 0.2 && !P.air;
       P.boost = want ? Math.min(1, (P.boost || 0) + dt * 4) : Math.max(0, (P.boost || 0) - dt * 3);
       fuel = want ? Math.max(0, fuel - dt * 0.2) : Math.min(1, fuel + dt * 0.035);
+      if (inp.mine) dropMine(P);
     },
     key(c) { if (c === 'KeyR') { if (mode === 'run') finish(false, 'You reset the jet ski.'); spawnAt(nearestDock(player.x, player.z)); } },
     land(b, yT) {
@@ -3250,7 +3381,8 @@ const JS = (() => {
       b.airT = 0;
     },
     onSunk(b) {
-      if (!b.isPlayer) return true;
+      if (!b.isPlayer) { if (b.cop) { addWanted(1, 'Police boat sunk'); } else if (b.convoy) toast('<b>Barge sunk!</b>'); return true; }
+      if (wanted) { clearWanted(true); dropCops(); }
       if (mode === 'run') finish(false, 'You wrecked the jet ski.');
       wipeT = 3.2; card('WIPED OUT', M === null && mode === 'free' ? 'Back to the nearest dock…' : '', 3, 'fail');
       return true;
@@ -3268,6 +3400,7 @@ const JS = (() => {
       const P = player; if (!P) return;
       cardT = Math.max(0, cardT - dt); if (cardT <= 0) { $j('jcard').className = ''; $j('jhud').classList.remove('cine'); }
       if (wipeT > 0) { wipeT -= dt; if (wipeT <= 0) { spawnAt(nearestDock(P.x, P.z)); subtitle('Ride into a <b>yellow marker</b> to start a job.'); } return; }
+      updWanted(dt); updMines(dt);
       // floating props ride the swell
       for (const d of DOCKS) { if (!d.bea.visible) continue; d.bea.position.y = waveH(d.x, d.z); d.bea.userData.ring.scale.setScalar(1 + Math.sin(simT * 3) * 0.04); }
       for (const r of RAMPS) { if (!r.g.visible) continue; const y = waveH(r.x, r.z); r.g.position.set(r.x, y - 0.35, r.z); r.g.rotation.set(0, r.h, 0); }
@@ -3289,7 +3422,8 @@ const JS = (() => {
       if (mode === 'free') {
         tgt = null; let best = null, bd = 1e9; for (const d of DOCKS) { const dd = Math.hypot(P.x - d.x, P.z - d.z); if (dd > 20) d.armed = true; if (dd < bd) { bd = dd; best = d; } }
         if (best) setTarget(best.x, best.z, YEL, `${best.name} · ${nextFor(best).name}`);
-        if (best && bd < 6.5 && best.armed && P.alive && cardT < 1.5) { best.armed = false; begin(nextFor(best)); }
+        if (best && bd < 60 && wanted === 0) mines = Math.max(mines, 3);
+        if (best && bd < 6.5 && best.armed && P.alive && cardT < 1.5) { best.armed = false; if (wanted) { toast('<span class="r">Lose the cops first</span>'); } else begin(nextFor(best)); }
         $j('jtime').hidden = true; $j('jprog').textContent = ''; $j('jtag').classList.remove('on');
       } else if (mode === 'run' && P.alive) runMission(dt);
     },
@@ -3300,6 +3434,8 @@ const JS = (() => {
       $j('jboost').style.width = (fuel * 100) + '%'; $j('jboost').parentNode.classList.toggle('on', (P.boost || 0) > 0.3);
       $j('jhp').style.width = (P.hp / P.T.hp * 100) + '%'; $j('jhp').style.background = P.hp < 35 ? '#ff5a36' : '#7be08a';
       $j('jmname').textContent = M ? M.name : '';
+      const wv = $j('jwant'); wv.innerHTML = wanted ? '<b>' + '★'.repeat(wanted) + '</b>' + '☆'.repeat(5 - wanted) : ''; wv.classList.toggle('blink', wanted > 0 && !seen);
+      $j('jmines').textContent = mines ? `MINES ${mines}` : ''; const tm = $('tMg'); if (tm) tm.textContent = `MINE ${mines}`;
       // screen marker toward the current target
       const mk = $j('jmk');
       if (tgt && P.alive) {
@@ -3338,4 +3474,5 @@ const JS = (() => {
 function GW_setPlayer(p) { player = p; }
 function GW_setState(s) { state = s; paused = false; }
 </script>
+
 <a id="g1home" href="../index.html" aria-label="All offline games" style="position:fixed;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483647;width:30px;height:46px;border-radius:0 12px 12px 0;margin-left:-8px;background:rgba(10,14,20,.55);color:#fff;font:700 16px/46px system-ui,sans-serif;text-align:center;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.7">‹</a></body></html>
