@@ -28,7 +28,7 @@ button.alt{background:rgba(14,15,17,.7);color:#ecebe6;border-color:rgba(236,235,
 #dot{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:rgba(255,255,255,.55)}
 #dmg{position:absolute;left:50%;top:50%;width:min(60vh,60vw);height:min(60vh,60vw);transform:translate(-50%,-50%);opacity:0;background:radial-gradient(circle at 50% 2%,rgba(255,40,30,.75),transparent 22%)}
 #mk{position:absolute;display:none;transform:translate(-50%,-100%);text-align:center;font-size:12px;text-shadow:0 1px 3px #000}#mk b{display:block;width:12px;height:12px;margin:0 auto 4px;border:2px solid #ffd34d;transform:rotate(45deg)}
-#use{position:absolute;left:50%;top:60%;transform:translateX(-50%);padding:9px 16px;border-radius:3px;background:rgba(10,11,13,.7);border:1px solid rgba(255,211,77,.7);font-size:13px;letter-spacing:.1em;pointer-events:auto;--p:0;background-image:linear-gradient(90deg,rgba(255,211,77,.45) calc(var(--p)*100%),transparent 0)}
+#use{position:fixed;z-index:8;touch-action:none;left:50%;top:60%;transform:translateX(-50%);padding:9px 16px;border-radius:3px;background:rgba(10,11,13,.7);border:1px solid rgba(255,211,77,.7);font-size:13px;letter-spacing:.1em;pointer-events:auto;--p:0;background-image:linear-gradient(90deg,rgba(255,211,77,.45) calc(var(--p)*100%),transparent 0)}
 #mbars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:6;transition:height .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}#mbars i:first-child{top:0}#mbars i:last-child{bottom:0}#mbars.on i{height:10vh}
 #mcard{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:7;text-align:center;pointer-events:none;opacity:0;padding:26px 20px 30px}
 #mcard .band{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(4,5,7,.8) 18%,rgba(4,5,7,.8) 82%,transparent);transform:scaleX(0)}
@@ -47,7 +47,7 @@ button.alt{background:rgba(14,15,17,.7);color:#ecebe6;border-color:rgba(236,235,
 #tLight{right:calc(104px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom))}#tPause{left:calc(14px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));width:44px;height:44px;border-radius:4px}
 #loading{background:#000}
 @media (max-width:900px),(max-height:500px){#bc{font-size:10px}#ammo{bottom:auto;top:calc(70px + env(safe-area-inset-top))}#ammo b{font-size:28px}#obj{font-size:12px}#hpw{bottom:auto;top:calc(48px + env(safe-area-inset-top));width:120px}#mcard p{font-size:14px}.mi .d{display:none}}
-</style></head><body>
+@media (pointer:coarse){#use{padding:16px 26px!important;font-size:16px!important;top:56%!important;border-width:2px!important}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="loading" class="scr"><h1>RAW <span>FEED</span></h1><div class="sub" id="loadTxt">Loading…</div></div>
 <div id="title" class="scr" hidden>
@@ -707,7 +707,7 @@ function updatePlayer(dt) {
   PL.pitch += PL.kick * dt * 6; PL.yaw += PL.kickY * dt * 6;   // recoil climbs the aim
   hurtK = Math.max(0, hurtK - dt * 0.35); if (simT - PL.lastHit > 4 && PL.hp < 100) PL.hp = Math.min(100, PL.hp + dt * 4);
   // interact (E or USE): free the hostage, take the laptop
-  const near = interactTarget(); $('use').hidden = !near; if (near) $('use').textContent = IS_TOUCH ? near.label : 'E · ' + near.label;
+  const near = interactTarget(); $('use').hidden = !near; if (!near) touch.use = false; if (near) $('use').textContent = IS_TOUCH ? near.label : 'E · ' + near.label;
   if (near && (keys.KeyE || touch.use)) { holdE += dt; $('use').style.setProperty('--p', Math.min(1, holdE / near.hold)); if (holdE >= near.hold) { near.fn(); holdE = 0; } } else { holdE = 0; $('use').style.setProperty('--p', 0); }
 }
 function interactTarget() {

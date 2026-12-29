@@ -28,7 +28,7 @@ button.alt{background:rgba(14,15,17,.7);color:#ecebe6;border-color:rgba(236,235,
 #dot{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:rgba(255,255,255,.55)}
 #dmg{position:absolute;left:50%;top:50%;width:min(60vh,60vw);height:min(60vh,60vw);transform:translate(-50%,-50%);opacity:0;background:radial-gradient(circle at 50% 2%,rgba(255,40,30,.75),transparent 22%)}
 #mk{position:absolute;display:none;transform:translate(-50%,-100%);text-align:center;font-size:12px;text-shadow:0 1px 3px #000}#mk b{display:block;width:12px;height:12px;margin:0 auto 4px;border:2px solid #ffd34d;transform:rotate(45deg)}
-#use{position:absolute;left:50%;top:60%;transform:translateX(-50%);padding:9px 16px;border-radius:3px;background:rgba(10,11,13,.7);border:1px solid rgba(255,211,77,.7);font-size:13px;letter-spacing:.1em;pointer-events:auto;--p:0;background-image:linear-gradient(90deg,rgba(255,211,77,.45) calc(var(--p)*100%),transparent 0)}
+#use{position:fixed;z-index:8;touch-action:none;left:50%;top:60%;transform:translateX(-50%);padding:9px 16px;border-radius:3px;background:rgba(10,11,13,.7);border:1px solid rgba(255,211,77,.7);font-size:13px;letter-spacing:.1em;pointer-events:auto;--p:0;background-image:linear-gradient(90deg,rgba(255,211,77,.45) calc(var(--p)*100%),transparent 0)}
 #mbars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:6;transition:height .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}#mbars i:first-child{top:0}#mbars i:last-child{bottom:0}#mbars.on i{height:10vh}
 #mcard{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);z-index:7;text-align:center;pointer-events:none;opacity:0;padding:26px 20px 30px}
 #mcard .band{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(4,5,7,.8) 18%,rgba(4,5,7,.8) 82%,transparent);transform:scaleX(0)}
@@ -52,7 +52,7 @@ button.alt{background:rgba(14,15,17,.7);color:#ecebe6;border-color:rgba(236,235,
 #hb .bar{height:3px;background:rgba(255,255,255,.15);margin-bottom:5px}#hb .bar i{display:block;height:100%;width:100%;background:#e8e4da}#hb .bar.st i{background:#8fb7ff}
 #slats{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#050403 0 26px,transparent 26px 34px),radial-gradient(ellipse at center,transparent 30%,#000 75%)}
 #tLight{right:calc(30px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom));width:74px;height:74px}#tCro{right:calc(112px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom))}
-</style></head><body>
+@media (pointer:coarse){#use{padding:16px 26px!important;font-size:16px!important;top:56%!important;border-width:2px!important}}</style></head><body>
 <canvas id="c"></canvas>
 <div id="loading" class="scr"><h1>HUSH<span>.</span></h1><div class="sub" id="loadTxt">Loading…</div></div>
 <div id="title" class="scr" hidden>
@@ -582,7 +582,7 @@ function updatePlayer(dt) {
   if (PL.dead) { PL.deadT += dt; return; }
   const sens = 0.0021 * SAVE.sens; PL.yaw -= look.dx * sens; PL.pitch = clamp(PL.pitch - look.dy * sens, -1.35, 1.35); look.dx = look.dy = 0;
   const lag = 1 - Math.exp(-dt * 22); PL.cy += (PL.yaw - PL.cy) * lag; PL.cp += (PL.pitch - PL.cp) * lag;
-  if (PL.hide) { PL.yaw = clamp(PL.yaw, PL.hide.yaw - 0.6, PL.hide.yaw + 0.6); PL.pitch = clamp(PL.pitch, -0.3, 0.2); if (keys.KeyE || touch.use) { if (!PL.eHeld) leaveHide(); PL.eHeld = true; } else PL.eHeld = false; PL.stamina = Math.min(1, PL.stamina + dt * 0.2); return; }
+  if (PL.hide) { $('use').hidden = false; $('use').textContent = (IS_TOUCH ? '' : 'E · ') + 'Leave wardrobe'; PL.yaw = clamp(PL.yaw, PL.hide.yaw - 0.6, PL.hide.yaw + 0.6); PL.pitch = clamp(PL.pitch, -0.3, 0.2); if (keys.KeyE || touch.use) { if (!PL.eHeld) leaveHide(); PL.eHeld = true; } else PL.eHeld = false; PL.stamina = Math.min(1, PL.stamina + dt * 0.2); return; }
   const [mx, mz] = readMove(), mv = Math.hypot(mx, mz), wantRun = (keys.ShiftLeft || keys.ShiftRight) && mz < -0.3 && PL.stamina > 0.05 && !PL.wantCrouch;
   PL.sprint += ((wantRun ? 1 : 0) - PL.sprint) * Math.min(1, dt * 6);
   PL.stamina = clamp(PL.stamina + (PL.sprint > 0.5 && mv > 0.2 ? -dt * 0.15 : dt * 0.15), 0, 1);
@@ -594,12 +594,12 @@ function updatePlayer(dt) {
   if (PL.flash) { PL.battery = Math.max(0, PL.battery - dt * 0.006 * NI.drain); if (PL.battery <= 0) { PL.flash = false; flashlight.visible = false; } }
   flashlight.intensity = 55 * Math.min(1, PL.battery * 4) * (PL.battery < 0.15 && Math.random() < 0.08 ? 0.2 : 1);
   // pick-ups, the fuse box, the door, wardrobes
-  const t = interact(); $('use').hidden = !t; if (t) $('use').textContent = (IS_TOUCH ? '' : 'E · ') + t.label;
+  const t = interact(); $('use').hidden = !t; if (!t) touch.use = false; if (t) $('use').textContent = (IS_TOUCH ? '' : 'E · ') + t.label;
   if (t && (keys.KeyE || touch.use)) { if (!PL.eHeld) { holdE += dt; if (holdE >= t.hold) { t.fn(); holdE = 0; PL.eHeld = true; } } } else { holdE = 0; if (!keys.KeyE && !touch.use) PL.eHeld = false; }
   $('use').style.setProperty('--p', t ? Math.min(1, holdE / t.hold) : 0);
 }
 function interact() {
-  for (const i of ITEMS) if (!i.got && Math.hypot(i.p.x - PL.pos.x, i.p.z - PL.pos.z) < 1.3) return { label: i.kind === 'fuse' ? 'Pick up fuse' : 'Take battery', hold: 0.25, fn: () => { i.got = true; scene.remove(i.g); AUD.pick(); if (i.kind === 'fuse') PL.fuses++; else { PL.battery = Math.min(1, PL.battery + 0.5); } objective(); } };
+  for (const i of ITEMS) if (!i.got && Math.hypot(i.p.x - PL.pos.x, i.p.z - PL.pos.z) < 1.3) return { label: i.kind === 'fuse' ? 'Pick up fuse' : 'Take battery', hold: 0.25, fn: () => { i.got = true; scene.remove(i.g); AUD.pick(); if (i.kind === 'fuse') PL.fuses++; else { PL.battery = Math.min(1, PL.battery + 0.5); if (!PL.flash) { PL.flash = true; flashlight.visible = true; } } objective(); } };
   if (fuseBox && PL.fuses > 0 && PL.pos.distanceTo(fuseBox.p.clone().setY(0)) < 1.8) return { label: `Insert ${PL.fuses} fuse${PL.fuses > 1 ? 's' : ''}`, hold: 0.8, fn: () => { PL.placed += PL.fuses; PL.fuses = 0; AUD.fuse(); objective(); makeNoise(12);
     if (PL.placed >= NI.need) { fuseBox.g.userData.led.material.color.setRGB(0.3, 4, 0.6); AUD.whisper(); MON.forEach(m => { m.state = 'hunt'; m.path = null; }); card('RUN', 'The lights are back. <b>So is it.</b>', 'fail', 2.5); for (const l of LV.lights) { l.on = true; l.flick = true; l.mesh.material = MAT.lamp; } } } };
   for (const h of LV.hides) if (Math.hypot(h.x - PL.pos.x, h.z - PL.pos.z) < 1.25) return { label: 'Hide in wardrobe', hold: 0.35, fn: () => enterHide(h) };

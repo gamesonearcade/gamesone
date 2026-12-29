@@ -11257,7 +11257,7 @@ requestAnimationFrame(frame);
    pack:{n:"MULTIPLAYER GAME PACK",col:"#18a0f2",packArt:"two",dash:2},four:{n:"4 PLAYER GAMES",col:"#ff5f57",packArt:"four",dash:4},
    off:{n:"OFFLINE GAMES",ids:OFFL,col:"#ffb21e",art:"crush",dash:3},og:{n:"GAMESONE CLASSICS",ids:TABS.map(t=>t[0]).filter(id=>!NEWS.includes(id)&&id!=="duo"),col:"#2fb34a",art:"fp",dash:2},nw:{n:"NEW GAMES",ids:NEWS,col:"#e55a4b",art:"mech",dash:1}};
   H.innerHTML=head(view?CATS[view].n:null)+'<div class="body">'+(view?'':'<div class="srch"><input type="search" placeholder="Search games" aria-label="Search games"></div>')+'<div class="grid"></div></div>';const G=H.querySelector(".grid");
-  const si=H.querySelector(".srch input");if(si){si.addEventListener("keydown",e=>e.stopPropagation());si.oninput=()=>{const q=si.value.trim().toLowerCase();G.querySelectorAll(".card").forEach(c=>{const h=c.querySelector("h3");c.style.display=!q||(h&&h.textContent.toLowerCase().includes(q))?"":"none"});G.querySelectorAll(".sec").forEach(x=>x.style.display=q?"none":"")}}
+  const si=H.querySelector(".srch input");if(si){si.addEventListener("keydown",e=>e.stopPropagation());si.oninput=()=>{const q=si.value.trim().toLowerCase();G.querySelectorAll(".card").forEach(c=>{const h=c.querySelector("h3");const isGame=c.classList.contains("gc");c.style.display=q?(isGame&&h&&h.textContent.toLowerCase().includes(q)?"":"none"):(isGame?"none":"")});G.querySelectorAll(".sec").forEach(x=>x.style.display="none")}}
   H.querySelector('[data-a=home]')&&(H.querySelector('[data-a=home]').onclick=()=>show(null));
   H.querySelector('[data-a=off]')&&(H.querySelector('[data-a=off]').onclick=()=>show("off"));
   H.querySelector('[data-a=menu]')&&(H.querySelector('[data-a=menu]').onclick=openMenu);
@@ -11265,11 +11265,9 @@ requestAnimationFrame(frame);
   const packCard=(gid)=>{const g=PACK.games[gid];return card(g.n,`<svg class="art" viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice">${g.a}</svg>`,g.c,()=>openPack(gid),{tag:["sumo","tanks","math","dots"].includes(gid)?"NEW!":"",off:1})};
   if(!view){
    for(const k of ["og","pack","real","off","nw","four"]){const c=CATS[k];const art=c.packArt?`<svg class="art" viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice">${PACK.art[c.packArt]}</svg>`:svgArt(c.art);G.appendChild(card(c.n,art,c.col,()=>show(k),{cat:1,dash:c.dash}))}
-   const s1=document.createElement("div");s1.className="sec";s1.style.gridColumn="1/-1";s1.textContent="ALL GAMES";G.appendChild(s1);
-   for(const t of TABS){const id=t[0];if(id==="duo")continue;G.appendChild(card(NM(id),svgArt(id),cardBg(id),()=>open(id),{tag:NEWS.includes(id)?"NEW!":"",off:OFFL.includes(id)}))}
-   const s2=document.createElement("div");s2.className="sec";s2.style.gridColumn="1/-1";s2.textContent="MULTIPLAYER GAME PACK · ONE PHONE, 2–4 PLAYERS";G.appendChild(s2);
-   for(const gid of PACK.two)G.appendChild(packCard(gid));if(!PACK.two.includes("pop"))G.appendChild(packCard("pop"));
-   const so=document.createElement("div");so.className="card soon";so.innerHTML='<svg viewBox="0 0 60 40" width="80"><path d="M4 36V8l14 12L30 2l12 18L56 8v28z" fill="#f2c34e"/></svg>MORE<br>COMING<br>SOON!';G.appendChild(so);
+   for(const t of TABS){const id=t[0];if(id==="duo")continue;const c=card(NM(id),svgArt(id),cardBg(id),()=>open(id),{tag:NEWS.includes(id)?"NEW!":"",off:OFFL.includes(id)});c.classList.add("gc");c.style.display="none";G.appendChild(c)}
+   for(const gid of PACK.two.concat(PACK.two.includes("pop")?[]:["pop"])){const c=packCard(gid);c.classList.add("gc");c.style.display="none";G.appendChild(c)}
+   const so=document.createElement("div");so.className="card soon";so.innerHTML='<svg viewBox="0 0 60 40" width="80"><path d="M4 36V8l14 12L30 2l12 18L56 8v28z" fill="#f2c34e"/></svg>MORE<br>COMING<br>SOON!';so.classList.add('cat');G.appendChild(so);
   } else if(view==="pack"||view==="four"){for(const gid of (view==="pack"?PACK.two:PACK.four))G.appendChild(packCard(gid));if(view==="pack")G.appendChild(packCard("pop"))}
   else{for(const id of CATS[view].ids.filter(has))G.appendChild(card(NM(id),svgArt(id),cardBg(id),()=>open(id),{tag:NEWS.includes(id)?"NEW!":"",off:OFFL.includes(id)}));
    if(view==="off"){const n=document.createElement("div");n.className="offnote";n.innerHTML='These games keep working with <b>no Wi-Fi</b> once they are saved on this device. Tap <b>Save for offline</b> once while you have internet. With no internet later, open GamesOne and these games still play.';G.prepend(n);

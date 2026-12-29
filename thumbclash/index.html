@@ -675,8 +675,6 @@ function updTro() { $('troN').textContent = S.tro; }
 function card(title, art, col, onclick, o = {}) { const b = document.createElement('button'); b.className = 'card'; b.style.background = col; b.innerHTML = svg(art) + `<h3 style="color:${o.tcol || '#fff'}">${title}</h3>` + (o.dash ? `<div class="dash" style="color:${o.tcol || '#fff'};top:${o.dtop || 52}px">${'<b></b>'.repeat(o.dash)}</div>` : '') + (o.tag ? `<span class="tag">${o.tag}</span>` : ''); b.onclick = () => { SND.click(); onclick(); }; return b; }
 function home() { const g = $('homeGrid'); g.innerHTML = '';
   for (const [k, c] of Object.entries(CATS)) g.appendChild(card(c.name, ART[k], c.col, () => openCat(k), { dash: c.dash, dtop: 64 }));
-  const all = document.createElement('div'); all.className = 'sec'; all.style.gridColumn = '1/-1'; all.textContent = 'ALL GAMES'; g.appendChild(all);
-  const seen = new Set(); for (const k of Object.values(CATS).flatMap(c => c.games)) { if (seen.has(k)) continue; seen.add(k); const G = GAMES[k]; g.appendChild(card(G.name, ART[k], G.card, () => intro(k), { tag: NEW.includes(k) ? 'NEW!' : '' })); }
   const soon = document.createElement('div'); soon.className = 'card soon'; soon.innerHTML = '<svg viewBox="0 0 60 40" width="80"><path d="M4 36V8l14 12L30 2l12 18L56 8v28z" fill="#f2c34e"/></svg>MORE<br>COMING<br>SOON!'; g.appendChild(soon);
   show('home'); updTro(); }
 let catNow = null;
