@@ -7331,7 +7331,7 @@ function hubGlobal(){if(typeof online!=="function"||!online())return;rpc("arcade
 (function(){
  const nav=$("tabs");if(!nav)return;
  const NAME=id=>{const t=TABS.find(x=>x[0]===id);return t?t[1].replace(/^\S+\s/,""):id};
- const OFF=["gun","crush","ridge","deep","cage","turbo","storm","night","hollow","moth","split","hook"];
+ const OFF=["pine","mech","hush","feed","bdig","gun","crush","ridge","deep","cage","turbo","storm","night","hollow","moth","split","hook"];
  const TWO=["duo"];
  const SV=(d,w)=>`<svg class="g1L-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
  const IC={all:SV('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
@@ -11242,7 +11242,7 @@ requestAnimationFrame(frame);
  const $h=id=>document.getElementById(id);
  const has=id=>typeof TABS!=="undefined"&&TABS.some(t=>t[0]===id);
  const NM=id=>{const t=TABS.find(x=>x[0]===id);return t?t[1].replace(/^\S+\s/,""):id};
- const OFFL=(typeof OFF!=="undefined"?OFF:[]).concat(["mech","feed","hush","duo","bdig","crush","ridge"]);
+ const OFFL=(typeof OFF!=="undefined"?OFF:[]).concat(["pine","mech","feed","hush","duo","bdig","crush","ridge"]);
  const NEWS=["bdig","duo","mech","hush","feed","gun","crush","ridge"];
  const svgArt=id=>{const bg=(typeof GI_BG!=="undefined"&&GI_BG[id])||["#555","#222"],sv=(typeof GI_SVG!=="undefined"&&GI_SVG[id])||'<circle cx="32" cy="32" r="12" fill="#fff"/>';
   return `<svg class="art" viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gh_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="100" height="125" fill="url(#gh_${id})"/><g transform="translate(14 36) scale(1.13)">${sv}</g></svg>`};
