@@ -11249,9 +11249,11 @@ requestAnimationFrame(frame);
  const cardBg=id=>{const bg=(typeof GI_BG!=="undefined"&&GI_BG[id])||["#555","#222"];return bg[0]};
  function card(title,art,bg,fn,o){o=o||{};const b=document.createElement("button");b.className="card"+(o.cat?" cat":"");b.style.background=bg;
   b.innerHTML=art+`<h3>${title}</h3>`+(o.dash?`<div class="dash">${"<b></b>".repeat(o.dash)}</div>`:"")+(o.tag?`<span class="tag">${o.tag}</span>`:"")+(o.off?`<span class="offb">⬇ offline</span>`:"");b.onclick=fn;return b}
+ const HOMEV=window.G1ONLY?"off":null;
  const H=document.createElement("div");H.id="g1H";H.hidden=true;document.body.appendChild(H);
- const BK=document.createElement("button");BK.id="g1Back";BK.hidden=true;BK.innerHTML='<span style="font-size:20px">‹</span> ALL GAMES';BK.onclick=()=>show(null);document.body.appendChild(BK);
+ const BK=document.createElement("button");BK.id="g1Back";BK.hidden=true;BK.innerHTML='<span style="font-size:20px">‹</span> '+(window.G1ONLY?'OFFLINE GAMES':'ALL GAMES');BK.onclick=()=>show(HOMEV);document.body.appendChild(BK);
  function head(title){const coins=(typeof S!=="undefined"&&S&&S.coins)|0;
+  if(window.G1ONLY&&title==="OFFLINE GAMES")return `<div class="hd"><div class="logo">Games<span>One</span></div><div class="ttl" style="flex:1;text-align:left;margin-left:10px">OFFLINE</div><button class="ib" data-a="menu" aria-label="Menu">☰</button></div>`;
   return title?`<div class="hd"><button class="ib" data-a="home" aria-label="Back">‹</button><div class="ttl">${title}</div><div style="width:46px"></div></div>`
    :`<div class="hd"><div class="logo">Games<span>One</span></div><button class="pill coin" data-a="coins" title="Your GamesOne coins"><b>🪙</b>${coins.toLocaleString()}</button><button class="pill off" data-a="off">⬇ OFFLINE</button><button class="ib" data-a="menu" aria-label="Menu">☰</button></div>`}
  function show(view){H.hidden=false;BK.hidden=true;document.body.classList.add("g1Hon");try{window.dmPauseGames&&dmPauseGames()}catch(e){}
@@ -11260,7 +11262,7 @@ requestAnimationFrame(frame);
    off:{n:"OFFLINE GAMES",ids:OFFL,col:"#ffb21e",art:"crush",dash:3},og:{n:"GAMESONE CLASSICS",ids:TABS.map(t=>t[0]).filter(id=>!NEWS.includes(id)&&id!=="duo"),col:"#2fb34a",art:"fp",dash:2},nw:{n:"NEW GAMES",ids:NEWS,col:"#e55a4b",art:"mech",dash:1}};
   H.innerHTML=head(view?CATS[view].n:null)+'<div class="body">'+(view?'':'<div class="srch"><input type="search" placeholder="Search games" aria-label="Search games"></div>')+'<div class="grid"></div></div>';const G=H.querySelector(".grid");
   const si=H.querySelector(".srch input");if(si){si.addEventListener("keydown",e=>e.stopPropagation());si.oninput=()=>{const q=si.value.trim().toLowerCase();G.querySelectorAll(".card").forEach(c=>{const h=c.querySelector("h3");const isGame=c.classList.contains("gc");c.style.display=q?(isGame&&h&&h.textContent.toLowerCase().includes(q)?"":"none"):(isGame?"none":"")});G.querySelectorAll(".sec").forEach(x=>x.style.display="none")}}
-  H.querySelector('[data-a=home]')&&(H.querySelector('[data-a=home]').onclick=()=>show(null));
+  H.querySelector('[data-a=home]')&&(H.querySelector('[data-a=home]').onclick=()=>show(HOMEV));
   H.querySelector('[data-a=off]')&&(H.querySelector('[data-a=off]').onclick=()=>show("off"));
   H.querySelector('[data-a=menu]')&&(H.querySelector('[data-a=menu]').onclick=openMenu);
   H.querySelector('[data-a=coins]')&&(H.querySelector('[data-a=coins]').onclick=()=>alert("GamesOne coins: you earn them by playing games here (harder difficulty pays more). Spend them in the games' shops on skins and upgrades."));
@@ -11280,7 +11282,7 @@ requestAnimationFrame(frame);
  function openMenu(){const chips=[...document.querySelectorAll(".k-top .k-chips .k-chip")].filter(c=>!c.hidden&&c.offsetParent!==null||c.id==="setBtn"||c.id==="musChip");
   MN.innerHTML='<div class="in"><h2>Menu</h2></div>';const box=MN.firstChild;
   const label={setBtn:"⚙ Settings",musChip:"🎵 Music"};
-  for(const c of [...document.querySelectorAll(".k-top .k-chips .k-chip")]){if(c.hidden)continue;const b=document.createElement("button");b.textContent=label[c.id]||c.textContent.trim();b.onclick=()=>{MN.hidden=true;hide();c.click();setTimeout(()=>{const m=$h("kModal");if(m&&!m.hidden){const ob=new MutationObserver(()=>{if(m.hidden){ob.disconnect();show(null)}});ob.observe(m,{attributes:true,attributeFilter:["hidden"]})}else show(null)},120)};box.appendChild(b)}
+  for(const c of [...document.querySelectorAll(".k-top .k-chips .k-chip")]){if(c.hidden)continue;const b=document.createElement("button");b.textContent=label[c.id]||c.textContent.trim();b.onclick=()=>{MN.hidden=true;hide();c.click();setTimeout(()=>{const m=$h("kModal");if(m&&!m.hidden){const ob=new MutationObserver(()=>{if(m.hidden){ob.disconnect();show(HOMEV)}});ob.observe(m,{attributes:true,attributeFilter:["hidden"]})}else show(HOMEV)},120)};box.appendChild(b)}
   const x=document.createElement("button");x.className="x";x.textContent="Done";x.onclick=()=>MN.hidden=true;box.appendChild(x);MN.hidden=false}
  function tileFor(id){let el=document.querySelector(`.g1A[data-g="${id}"]`);if(!el){const ch=document.querySelector('.g1L-sec[data-s="all"]');ch&&ch.click();el=document.querySelector(`.g1A[data-g="${id}"]`)}return el}
  function open(id){hide();try{showTab(id)}catch(e){const el=tileFor(id);el&&el.click()}document.body.classList.remove("k-gopen");setTimeout(()=>{const v=$h("v-"+id);v&&v.scrollIntoView({block:"start",behavior:"smooth"})},60)}
@@ -11293,7 +11295,7 @@ requestAnimationFrame(frame);
  // the 2 Player section in the old launcher becomes the pack menu
  document.body.classList.add("g1Hon");
  const two=document.querySelector('.g1L-sec[data-s="two"]');if(two){two.innerHTML=two.innerHTML.replace(/2 Player<i>\d+<\/i>/,"Multiplayer<i>"+PACK.two.length+"</i>");two.addEventListener("click",e=>{e.stopImmediatePropagation();show("pack")},true)}
- const start=()=>{const q=new URLSearchParams(location.search).get("game");if(q&&has(q)){open(q);return}if(window.KA_SOLO||/[?&](dm|g)=/.test(location.search))return hide();show(null)};
+ const start=()=>{const q=new URLSearchParams(location.search).get("game");if(q&&has(q)){open(q);return}if(window.KA_SOLO||/[?&](dm|g)=/.test(location.search))return hide();show(HOMEV)};
  if(document.readyState==="complete")setTimeout(start,50);else addEventListener("load",()=>setTimeout(start,50));
 })();
 /*/G1HOME-JS*/
