@@ -58,13 +58,13 @@ button.alt{background:rgba(14,15,17,.7);color:#ecebe6;border-color:rgba(236,235,
 <div id="title" class="scr" hidden>
   <div style="text-align:center"><h1>HUSH<span>.</span></h1><div class="sub">Find the fuses · keep quiet · get out</div></div>
   <div id="mlist"></div>
-  <div class="row"><button id="sQ"></button><button id="sS"></button><button id="sM"></button></div>
+  <div class="row"><button id="sB"></button><button id="sH"></button><button id="sQ"></button><button id="sS"></button><button id="sM"></button></div>
   <div class="hint" id="help"></div>
 </div>
 <div id="pause" class="scr" hidden><div class="panel"><h2>PAUSED</h2><button class="big" id="pRes">Resume</button><button id="pRetry">Restart mission</button><button id="pMenu">Missions</button></div></div>
 <div id="res" class="scr" hidden><div class="panel"><h2 id="rH"></h2><div id="rS"></div><button class="big" id="rNext">Next mission</button><button class="big alt" id="rRetry">Retry</button><button id="rList">Missions</button></div></div>
 <div id="hud" hidden>
-  <div id="obj"></div><div id="fz"></div>
+  <div id="obj"></div><div id="fz"></div><div id="mk"><b></b><span></span></div>
   <div id="hb"><div class="lab">LIGHT</div><div class="bar"><i id="bat"></i></div><div class="bar st"><i id="sta"></i></div></div>
 </div>
 <div id="slats" hidden></div>
@@ -211,7 +211,7 @@ function buildLevel(seed) {
         LV.hides = LV.hides || []; LV.hides.push({ x: px, z: pz, m, along }); } }
     // ceiling fixtures: fluorescent troffers, some dead, some flickering
     const nl = 1;
-    for (let k = 0; k < nl; k++) { const lx = nl === 1 ? r.cx : lerp(r.x0, r.x1, (k + 1) / (nl + 1)), lz = nl === 1 ? r.cz : r.cz, st = R(); const dead = st < 0.62, flick = st > 0.8;
+    for (let k = 0; k < nl; k++) { const lx = nl === 1 ? r.cx : lerp(r.x0, r.x1, (k + 1) / (nl + 1)), lz = nl === 1 ? r.cz : r.cz, st = R(); const dead = st < 0.45, flick = st > 0.8;
       const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), dead ? MAT.lampOff : MAT.lamp); f.position.set(lx, H - 0.45, lz); LV.group.add(f); const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.4, 4), MAT.dark); cord.position.set(lx, H - 0.22, lz); LV.group.add(cord);
       LV.lights.push({ x: lx, z: lz, on: !dead, flick, baseFlick: flick, mesh: f, pl: null, ph: R() * 10 }); }
   }
@@ -467,10 +467,11 @@ const REAL = (() => {
 
 // ---------------- HUSH: find the fuses, power the door, get out. Something lives here. ----------------
 const NIGHTS = [
-  { id: 'n1', name: 'NIGHT ONE', seed: 13, fuses: 3, monsters: 1, chase: 4.1, drain: 1, line: 'The power is out. <b>Find 3 fuses</b>, put them in the fuse box by the door, and get out. <b>Don\'t let it see you.</b>' },
-  { id: 'n2', name: 'NIGHT TWO', seed: 57, fuses: 4, monsters: 1, chase: 4.5, drain: 1.25, line: 'It knows the house better now. <b>4 fuses.</b> Hide in a wardrobe if it comes.' },
-  { id: 'n3', name: 'NIGHT THREE', seed: 91, fuses: 5, monsters: 2, chase: 4.6, drain: 1.5, line: 'There are <b>two of them</b>. Batteries are running out. <b>5 fuses.</b>' }];
+  { id: 'n1', name: 'NIGHT ONE', seed: 13, fuses: 3, monsters: 1, chase: 3.3, sight: 0.78, drain: 1, line: 'The power is out. <b>Find 3 fuses</b>, put them in the fuse box by the door, and get out. <b>Don\'t let it see you.</b>' },
+  { id: 'n2', name: 'NIGHT TWO', seed: 57, fuses: 4, monsters: 1, chase: 3.75, sight: 0.95, drain: 1.2, line: 'It knows the house better now. <b>4 fuses.</b> Hide in a wardrobe if it comes.' },
+  { id: 'n3', name: 'NIGHT THREE', seed: 91, fuses: 5, monsters: 2, chase: 3.45, sight: 0.82, drain: 1.4, line: 'There are <b>two of them</b>. Batteries are running out. <b>5 fuses.</b>' }];
 const PL = { pos: new V3(), yaw: 0, pitch: 0, cy: 0, cp: 0, crouch: 0, wantCrouch: false, bob: 0, stepT: 0, flash: true, battery: 1, stamina: 1, sprint: 0, moveK: 0, dead: false, deadT: 0, hide: null, fuses: 0, placed: 0 };
+let HEMI = null; const BRIGHT = [['Dim', 0.85, 0.18], ['Normal', 1.25, 0.3], ['Bright', 1.7, 0.55]];
 let state = 'loading', paused = false, NI = null, MON = [], ITEMS = [], simT = 0, cardT = 0, endT = 0, fear = 0, holdE = 0, exitPos = new V3(), fuseBox = null, flashlight, scareT = 0, scareM = null, noise = null;
 const look = { dx: 0, dy: 0 }, keys = {}, touch = { mx: 0, my: 0, id: null, lid: null, ox: 0, oy: 0, lx: 0, ly: 0, use: false };
 
@@ -558,8 +559,10 @@ function startNight(id) {
   const away = rooms.filter(r => Math.hypot(r.cx - sp.x, r.cz - sp.z) > 8);
   for (let k = 0; k < n.fuses; k++) { const p = freeIn(away[k % away.length], R); if (p) item('fuse', p); }
   for (let k = 0; k < Math.round(5 / n.drain); k++) { const p = freeIn(rooms[(R() * rooms.length) | 0], R); if (p) item('battery', p); }
-  for (let k = 0; k < n.monsters; k++) { const r = away[(k * 3) % away.length], p = freeIn(r, R) || new V3(r.cx, 0, r.cz); const P = makeMonster(R); scene.add(P.root);
-    MON.push({ P, pos: p.clone(), yaw: 0, state: 'patrol', path: null, pathT: 0, t: 0, mv: 0, look: 0, ph: R() * 6, target: null, lostT: 0, seeT: 0, stepT: 0, breathT: 2, searchT: 0, lastP: null, grace: 6 + k * 4, saw: false }); }
+  const inRoom = (r, q) => q.x > r.x0 && q.x < r.x1 && q.z > r.z0 && q.z < r.z1;
+  const lairs = rooms.filter(r => Math.hypot(r.cx - sp.x, r.cz - sp.z) > 10 && !ITEMS.some(i => inRoom(r, i.p)));
+  for (let k = 0; k < n.monsters; k++) { const r = lairs[k % Math.max(1, lairs.length)] || rooms[k], p = freeIn(r, R) || new V3(r.cx, 0, r.cz); const P = makeMonster(R); scene.add(P.root);
+    MON.push({ P, pos: p.clone(), yaw: 0, state: 'patrol', path: null, pathT: 0, t: 0, mv: 0, look: 0, ph: R() * 6, target: null, lostT: 0, seeT: 0, stepT: 0, breathT: 2, searchT: 0, lastP: null, grace: 14 + k * 10, saw: false, stun: 0 }); }
   NI.need = ITEMS.filter(i => i.kind === 'fuse').length;
   state = 'play'; paused = false; showScreen(null); $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; flashlight.visible = true;
   card(n.name, n.line, 'intro', 4.5); objective(); if (!IS_TOUCH) lockMouse();
@@ -582,7 +585,7 @@ function updatePlayer(dt) {
   if (PL.hide) { PL.yaw = clamp(PL.yaw, PL.hide.yaw - 0.6, PL.hide.yaw + 0.6); PL.pitch = clamp(PL.pitch, -0.3, 0.2); if (keys.KeyE || touch.use) { if (!PL.eHeld) leaveHide(); PL.eHeld = true; } else PL.eHeld = false; PL.stamina = Math.min(1, PL.stamina + dt * 0.2); return; }
   const [mx, mz] = readMove(), mv = Math.hypot(mx, mz), wantRun = (keys.ShiftLeft || keys.ShiftRight) && mz < -0.3 && PL.stamina > 0.05 && !PL.wantCrouch;
   PL.sprint += ((wantRun ? 1 : 0) - PL.sprint) * Math.min(1, dt * 6);
-  PL.stamina = clamp(PL.stamina + (PL.sprint > 0.5 && mv > 0.2 ? -dt * 0.22 : dt * 0.12), 0, 1);
+  PL.stamina = clamp(PL.stamina + (PL.sprint > 0.5 && mv > 0.2 ? -dt * 0.15 : dt * 0.15), 0, 1);
   PL.crouch += ((PL.wantCrouch ? 1 : 0) - PL.crouch) * Math.min(1, dt * 8);
   const spd = (2.6 + PL.sprint * 2.9) * (1 - PL.crouch * 0.55), s = Math.sin(PL.yaw), c = Math.cos(PL.yaw);
   PL.pos.x += (mx * c + mz * s) * spd * dt; PL.pos.z += (-mx * s + mz * c) * spd * dt; collide(PL.pos, 0.3);
@@ -613,23 +616,24 @@ function updateMonster(m, dt) {
   const P = m.P, dx = PL.pos.x - m.pos.x, dz = PL.pos.z - m.pos.z, dist = Math.hypot(dx, dz), toP = Math.atan2(-dx, -dz);
   m.grace -= dt;
   // can it see you? the flashlight gives you away
-  const facingMe = Math.cos(m.yaw - toP) > -0.1, vis = (PL.flash ? 1 : 0.4) * (1 - PL.crouch * 0.35), range = 3 + 13 * vis;
+  const facingMe = Math.cos(m.yaw - toP) > 0.1, vis = (PL.flash ? 1 : 0.4) * (1 - PL.crouch * 0.4), range = (2.5 + 11 * vis) * (NI.sight || 1);
   const sees = !PL.hide && !PL.dead && m.grace <= 0 && dist < range && (facingMe || dist < 2.2) && sightTo(m, PL.pos);
   m.seeT = sees ? m.seeT + dt : Math.max(0, m.seeT - dt);
-  if (m.seeT > 0.35 && m.state !== 'chase') { m.state = 'chase'; AUD.scream(m.pos, dist); m.path = null; }
+  if (m.seeT > 0.55 + dist * 0.03 && m.state !== 'chase' && m.state !== 'hunt') { m.state = 'chase'; m.stun = dist < 3 ? 1.5 : 1.0; AUD.scream(m.pos, dist); m.path = null; }
+  if (m.stun > 0) { m.stun -= dt; m.yaw = turnTo(m.yaw, toP, dt * 4); m.mv *= 0.85; poseMonster(m, dt); P.root.position.copy(m.pos); P.root.rotation.set(0, m.yaw, 0); return dist; }
   if (noise && simT - noise.t < 0.1 && m.state !== 'chase' && Math.hypot(noise.p.x - m.pos.x, noise.p.z - m.pos.z) < noise.r && m.grace <= 0) { m.state = 'investigate'; m.target = noise.p.clone(); m.path = null; }
   let speed = 1.05;
   if (m.state === 'chase' || m.state === 'hunt') {
     speed = m.state === 'hunt' ? NI.chase * 0.92 : NI.chase;
     if (sees || m.state === 'hunt') { m.lastP = PL.pos.clone(); m.lostT = 0; } else m.lostT += dt;
     if (PL.hide && !m.sawHide && m.state === 'chase') m.lostT += dt * 2;
-    if (m.state === 'chase' && m.lostT > 4) { m.state = 'search'; m.searchT = 0; m.target = m.lastP; m.path = null; }
+    if (m.state === 'chase' && m.lostT > 2.5) { m.state = 'search'; m.searchT = 0; m.target = m.lastP; m.path = null; }
     if (PL.hide && m.sawHide) m.lastP = PL.hide.h;
     const goal = m.lastP || PL.pos;
     if (sees && dist < 6) { moveDirect(m, PL.pos, dt, speed); }
     else { if (!m.path || m.pathT <= 0) { m.path = findPath(m.pos.x, m.pos.z, goal.x, goal.z) || []; m.pathT = 0.4; } m.pathT -= dt; followPath(m, dt, speed); }
     // caught
-    if (!PL.dead && !NI.over && (dist < 1.05 && !PL.hide || (PL.hide && m.sawHide && Math.hypot(PL.hide.h.x - m.pos.x, PL.hide.h.z - m.pos.z) < 1.3))) caught(m);
+    if (!PL.dead && !NI.over && (dist < 0.85 && !PL.hide || (PL.hide && m.sawHide && Math.hypot(PL.hide.h.x - m.pos.x, PL.hide.h.z - m.pos.z) < 1.3))) caught(m);
   } else if (m.state === 'investigate' || m.state === 'search') {
     speed = m.state === 'investigate' ? 1.9 : 1.3;
     if (!m.path || m.pathT <= 0) { m.path = m.target ? findPath(m.pos.x, m.pos.z, m.target.x, m.target.z) || [] : []; m.pathT = 3; } m.pathT -= dt;
@@ -672,6 +676,10 @@ function updateHUD(dt) {
   $('bat').style.width = (PL.battery * 100) + '%'; $('bat').style.background = PL.battery < 0.2 ? '#ff4a36' : '#e8e4da';
   $('sta').style.width = (PL.stamina * 100) + '%'; $('sta').parentNode.style.opacity = PL.stamina < 0.98 ? 1 : 0.25;
   $('fz').textContent = `FUSES ${PL.placed + PL.fuses}/${NI ? NI.need : 0}`;
+  let tg = null; if (NI && !NI.over && !PL.hide) { if (PL.placed >= NI.need) tg = exitPos; else if (PL.fuses + PL.placed >= NI.need) tg = fuseBox.p; else { let bd = 1e9; for (const i of ITEMS) if (!i.got && i.kind === 'fuse') { const d = Math.hypot(i.p.x - PL.pos.x, i.p.z - PL.pos.z); if (d < bd) { bd = d; tg = i.p; } } if (PL.fuses > 0 && bd > 12) tg = fuseBox.p; } }
+  const mk = $('mk'); if (tg && SAVE.hints !== false) { const p = new V3(tg.x, 1.0, tg.z).project(camera), dist = Math.hypot(tg.x - PL.pos.x, tg.z - PL.pos.z), on = p.z < 1 && Math.abs(p.x) < 0.9 && Math.abs(p.y) < 0.85;
+    let x = (p.x * 0.5 + 0.5) * innerWidth, y = (-p.y * 0.5 + 0.5) * innerHeight; if (!on) { let vx = p.x, vy = p.y; if (p.z > 1) { vx = -vx; vy = -vy; } const a = Math.atan2(-vy, vx), r = Math.min(innerWidth, innerHeight) * 0.4; x = innerWidth / 2 + Math.cos(a) * r; y = innerHeight / 2 + Math.sin(a) * r; }
+    mk.style.display = 'block'; mk.style.left = x + 'px'; mk.style.top = y + 'px'; mk.style.opacity = on ? 0.55 : 0.4; mk.lastChild.textContent = Math.round(dist) + ' m'; } else mk.style.display = 'none';
 }
 
 // ---------------- loop ----------------
@@ -703,7 +711,7 @@ function render(dt) {
   const turn = Math.abs(PL.cy - lastYaw) / Math.max(dt, 1e-3); lastYaw = PL.cy; smear += (clamp(turn * 0.05, 0, 0.35) - smear) * 0.3;
   const U = camP.u; U.tIn.value = rtScene.texture; U.tPrev.value = rtPrev.texture; U.tBloom.value = rtA.texture; U.uTime.value = simT; U.uSmear.value = state === 'play' ? smear : 0;
   U.uHurt.value = state === 'play' ? fear * 0.8 : 0; U.uFlash.value = scareT > 0 ? 0.6 : 0; U.uDead.value = PL.dead ? Math.min(1, PL.deadT) : 0; U.uStatic.value = state === 'play' ? clamp(fear * 0.9 - 0.15, 0, 0.8) + (scareT > 0 ? 0.6 : 0) : 0.05;
-  U.uExp.value = state === 'title' ? 1.2 : 1.15;
+  const BR = BRIGHT[SAVE.bright ?? 1]; U.uExp.value = (state === 'title' ? 1.2 : 1.15) * BR[1]; if (HEMI) HEMI.intensity = BR[2];
   REAL.frame(camP.u, simT); renderer.setRenderTarget(null); renderer.render(camP.s, fsCam);
   copyP.u.tIn.value = rtScene.texture; renderer.setRenderTarget(rtPrev); renderer.render(copyP.s, fsCam); renderer.setRenderTarget(null);
 }
@@ -726,7 +734,9 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function togglePause() { if (state !== 'play') return; paused = !paused; showScreen(paused ? 'pause' : null); if (!paused) { $('hud').hidden = false; $('touch').hidden = !IS_TOUCH; lockMouse(); } }
 function showScreen(id) { for (const s of ['title', 'pause', 'res']) $(s).hidden = s !== id; if (id === 'title' || id === 'res') { $('hud').hidden = true; $('touch').hidden = true; $('slats').hidden = true; } if (id === 'title') nightList(); }
 function nightList() { const box = $('mlist'); box.innerHTML = ''; NIGHTS.forEach((n, i) => { const b = document.createElement('button'); b.className = 'mi' + (SAVE.done[n.id] ? ' done' : ''); b.innerHTML = `<span class="n">${i + 1}</span><span class="t">${n.name}</span><span class="d">${n.line.replace(/<[^>]+>/g, '')}</span><span class="s">${SAVE.done[n.id] ? '✓ escaped in ' + fmtT(SAVE.done[n.id]) : n.fuses + ' fuses · ' + n.monsters + (n.monsters > 1 ? ' of them' : ' of it')}</span>`; b.onclick = () => { AUD.unlock(); startNight(n.id); }; box.appendChild(b); }); syncSet(); }
-function syncSet() { $('sQ').textContent = 'Graphics: ' + (SAVE.quality === 'high' ? 'High' : 'Low'); $('sS').textContent = 'Sound: ' + (SAVE.sound ? 'On' : 'Off'); $('sM').textContent = 'Look speed: ' + SAVE.sens.toFixed(1); }
+function syncSet() { $('sH').textContent = 'Objective marker: ' + (SAVE.hints === false ? 'Off' : 'On'); $('sB').textContent = 'Brightness: ' + BRIGHT[SAVE.bright ?? 1][0]; $('sQ').textContent = 'Graphics: ' + (SAVE.quality === 'high' ? 'High' : 'Low'); $('sS').textContent = 'Sound: ' + (SAVE.sound ? 'On' : 'Off'); $('sM').textContent = 'Look speed: ' + SAVE.sens.toFixed(1); }
+$('sH').onclick = () => { SAVE.hints = SAVE.hints === false; persist(); syncSet(); };
+$('sB').onclick = () => { SAVE.bright = ((SAVE.bright ?? 1) + 1) % 3; persist(); syncSet(); };
 $('sQ').onclick = () => { SAVE.quality = SAVE.quality === 'high' ? 'low' : 'high'; persist(); makeTargets(); syncSet(); };
 $('sS').onclick = () => { SAVE.sound = !SAVE.sound; persist(); AUD.mute(!SAVE.sound); syncSet(); };
 $('sM').onclick = () => { SAVE.sens = SAVE.sens >= 2 ? 0.5 : +(SAVE.sens + 0.25).toFixed(2); persist(); syncSet(); };
@@ -749,8 +759,8 @@ addEventListener('resize', () => makeTargets());
 (function boot() {
   try {
     makeMaterials(); FX.init();
-    scene.fog = new THREE.FogExp2(0x060504, 0.06); scene.add(new THREE.HemisphereLight(0x3a4250, 0x140e0a, 0.16));
-    flashlight = new THREE.SpotLight(0xfff0d8, 55, 24, 0.44, 0.6, 1.6); flashlight.castShadow = true; flashlight.shadow.mapSize.set(QL().shadow, QL().shadow); flashlight.shadow.bias = -0.0005; flashlight.shadow.camera.near = 0.2;
+    scene.fog = new THREE.FogExp2(0x060504, 0.045); HEMI = new THREE.HemisphereLight(0x46506a, 0x1a120c, 0.3); scene.add(HEMI);
+    flashlight = new THREE.SpotLight(0xfff0d8, 55, 26, 0.55, 0.55, 1.5); flashlight.castShadow = true; flashlight.shadow.mapSize.set(QL().shadow, QL().shadow); flashlight.shadow.bias = -0.0005; flashlight.shadow.camera.near = 0.2;
     flashlight.position.set(0.18, -0.2, 0.05); camera.add(flashlight); camera.add(flashlight.target); flashlight.target.position.set(0, -0.15, -5); camera.fov = 75;
     REAL.init(flashlight, 1.4);
     buildLevel(5); makeTargets(); state = 'title'; showScreen('title'); $('loading').hidden = true; requestAnimationFrame(tick);
