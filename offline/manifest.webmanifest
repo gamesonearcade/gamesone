@@ -1,7 +1,7 @@
 {
  "name": "GamesOne Offline",
- "short_name": "GamesOne",
- "description": "12 GamesOne games that play with no internet.",
+ "short_name": "G1 Offline",
+ "description": "The GamesOne games that play with no internet.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
