@@ -1014,7 +1014,7 @@ void main(){
 SH.postFrag = /* glsl */`
 uniform sampler2D uScene, uDepth, uVol, uBloom;
 uniform mat4 uInvViewProj, uPrevViewProj;
-uniform float uBlur, uExposure, uTime, uFlash, uVig, uSpeedFx, uFringe, uGfx;
+uniform float uBlur, uExposure, uTime, uFlash, uVig, uSpeedFx, uFringe, uGfx, uFocus, uDof; uniform vec3 uCamP;
 uniform int uBlurN;
 uniform vec2 uRes;
 varying vec2 vUv;
@@ -1042,6 +1042,19 @@ void main(){
         if(textureLod(uScene,uv,0.).a>0.5){ acc += comp(uv); wsum += 1.; }
       }
       col = acc/wsum;
+    }
+  }
+  // depth of field: a 22mm-ish lens focused on your truck; the far arena and the dirt right under the lens go soft
+  if(uDof>0. && s0.a>0.5){
+    float d = textureLod(uDepth,vUv,0.).r;
+    vec4 wp = uInvViewProj*vec4(vUv*2.-1., d*2.-1., 1.); wp/=wp.w; float z = length(wp.xyz-uCamP);
+    float coc = clamp((z-uFocus)/(uFocus*2.2),0.,1.)*0.0055 + clamp((uFocus*0.45-z)/(uFocus*0.45),0.,1.)*0.006;
+    coc *= uDof;
+    if(coc>0.0006){
+      vec3 acc=col; float ws=1.; float rot=hash(vUv*uRes)*6.283;
+      for(int i=0;i<12;i++){ float a=float(i)*2.39996+rot, r=sqrt((float(i)+0.5)/12.); vec2 o=vec2(cos(a),sin(a))*r*coc*vec2(uRes.y/uRes.x,1.);
+        vec2 uv=vUv+o; if(textureLod(uScene,uv,0.).a>0.5){ acc+=comp(uv); ws+=1.; } }
+      col=acc/ws;
     }
   }
   col *= uExposure;
@@ -1308,7 +1321,7 @@ const volPass = fsPass(SH.volFrag, volU);
 const brightU = { uScene: { value: null }, uVol: { value: null }, uExposure: { value: 0.8 } };
 const brightPass = fsPass(SH.brightFrag, brightU);
 const postU = {
-  uScene: { value: null }, uDepth: { value: null }, uVol: { value: null }, uBloom: { value: null }, uInvViewProj: { value: new THREE.Matrix4() }, uPrevViewProj: { value: new THREE.Matrix4() },
+  uScene: { value: null }, uDepth: { value: null }, uVol: { value: null }, uBloom: { value: null }, uInvViewProj: { value: new THREE.Matrix4() }, uPrevViewProj: { value: new THREE.Matrix4() }, uFocus: { value: 14 }, uDof: { value: 1 }, uCamP: { value: new V3() },
   uBlur: { value: 0.5 }, uExposure: brightU.uExposure, uTime: { value: 0 }, uFlash: { value: 0 }, uVig: { value: 0.3 }, uSpeedFx: { value: 0 }, uFringe: { value: 0.01 }, uGfx: { value: 0 },
   uBlurN: { value: 6 }, uRes: { value: new THREE.Vector2() }
 };
@@ -1511,7 +1524,7 @@ async function buildWorld() {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(50000, 32, 16), new THREE.ShaderMaterial({ vertexShader: SH.skyDomeVert, fragmentShader: SH.skyDomeFrag, uniforms: U, side: THREE.BackSide, depthWrite: false }));
   dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome); window.__dome = dome;
   loadMsg('Parking the junk cars…'); await nextFrame();
-  buildGround(); buildProps(); buildCars(); buildGates(); buildTruck(PLAYER, MODELS[0]); AIS.forEach((t, i) => { buildTruck(t, AI_LOOKS[i]); t.vis.truck.visible = false; }); FX.init();
+  buildGround(); buildProps(); buildStands(); buildCars(); buildGates(); buildTruck(PLAYER, MODELS[0]); AIS.forEach((t, i) => { buildTruck(t, AI_LOOKS[i]); t.vis.truck.visible = false; }); FX.init();
   const bog = new THREE.PlaneGeometry(BOG.r * 2.2, BOG.r * 2.2, 110, 110); bog.rotateX(-Math.PI / 2);
   const bogM = new THREE.Mesh(bog, new THREE.ShaderMaterial({ vertexShader: SH.mudVert, fragmentShader: SH.mudFrag, uniforms: Object.assign({}, U, { uRip: { value: RIPS } }) }));
   bogM.position.set(BOG.x, WATER_Y, BOG.z); bogM.receiveShadow = true; scene.add(bogM);
@@ -1533,6 +1546,29 @@ function buildGround() {
   };
   U.uTri.value = Q.tri;
   arenaMesh = mk(ARENA, Q.seg, GA, NAg, false); outerMesh = mk(OUTER, Q.oseg, GO, NOg, true);
+}
+// grandstands ringing the pit, packed with instanced fans who jump when you crush something
+const CROWD = { u: { uCheer: { value: 0.3 }, uCT: { value: 0 } }, hypeV: 0.3, hype(k) { this.hypeV = Math.min(1.2, this.hypeV + k); }, update(dt) { this.hypeV += (0.3 - this.hypeV) * Math.min(1, dt * 0.6); this.u.uCheer.value = this.hypeV; this.u.uCT.value += dt; } };
+function buildStands() {
+  const tiers = 12, r0 = 157, segN = 200, step = 1.6, rise = 0.85, towers = [0, 1, 2, 3, 4, 5].map(i => i / 6 * Math.PI * 2 + 0.3);
+  let yb = -1e9; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283; yb = Math.max(yb, terrainH(Math.cos(a) * r0, Math.sin(a) * r0)); }
+  const conc = new THREE.MeshStandardMaterial({ color: 0x8a857c, roughness: 0.92 }), seat = new THREE.MeshStandardMaterial({ color: 0x2a4f7a, roughness: 0.6 });
+  const segs = []; for (let i = 0; i < segN; i++) { const a = (i + 0.5) / segN * Math.PI * 2; if (towers.some(t => Math.abs(Math.atan2(Math.sin(a - t), Math.cos(a - t))) < 0.07)) continue; segs.push(a); }
+  const arcW = 2 * Math.PI * r0 / segN + 0.05, tg = new THREE.BoxGeometry(arcW, 1, step), tInst = new THREE.InstancedMesh(tg, conc, segs.length * tiers), m4 = new THREE.Matrix4(), q = new Q4();
+  let k = 0; for (const a of segs) for (let t = 0; t < tiers; t++) { const r = r0 + t * step, h = (t + 1) * rise + 3; q.setFromAxisAngle(new V3(0, 1, 0), -a + Math.PI / 2); m4.compose(new V3(Math.cos(a) * r, yb + (t + 1) * rise - h / 2, Math.sin(a) * r), q, new V3(1, h, 1)); tInst.setMatrixAt(k++, m4); }
+  tInst.receiveShadow = true; tInst.castShadow = true; scene.add(tInst);
+  // fans: a body and a head per seat, coloured shirts, skin tones, facing the pit
+  const many = Q.blur > 0 ? 5 : 3, n = segs.length * tiers * many, bG = new THREE.BoxGeometry(0.42, 0.62, 0.26); bG.translate(0, 0.62, 0); const hG = new THREE.SphereGeometry(0.12, 8, 6); hG.translate(0, 1.08, 0);
+  const cheer = mat => { mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, CROWD.u); sh.vertexShader = 'uniform float uCheer, uCT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    float sd = fract(sin(float(gl_InstanceID)*12.9898)*43758.5453); float j = max(0., sin(uCT*(6.+sd*4.)+sd*40.)); transformed.y += j*j*0.32*uCheer + sin(uCT*1.3+sd*30.)*0.02;`); }; return mat; };
+  const bM = cheer(new THREE.MeshStandardMaterial({ roughness: 0.85 })), hM = cheer(new THREE.MeshStandardMaterial({ roughness: 0.6 }));
+  const bodies = new THREE.InstancedMesh(bG, bM, n), heads = new THREE.InstancedMesh(hG, hM, n), c = new THREE.Color();
+  const shirts = [0xc8402e, 0xe8b23a, 0x2d5fa3, 0xe9e6dd, 0x1c1d20, 0x3f8f4a, 0xd96a1e, 0x7a3a8a, 0x8d9aa3], skins = [0xc69478, 0xa8775a, 0x8a5a3e, 0x6b4630, 0xe0b49a];
+  k = 0; for (const a of segs) for (let t = 0; t < tiers; t++) for (let f = 0; f < many; f++) { if (Math.random() < 0.12) continue; const r = r0 + t * step + 0.2, aa = a + (f / many - 0.5 + (Math.random() - 0.5) * 0.08) * arcW / r0;
+    q.setFromAxisAngle(new V3(0, 1, 0), -aa - Math.PI / 2 + (Math.random() - 0.5) * 0.4); const s2 = 0.9 + Math.random() * 0.2; m4.compose(new V3(Math.cos(aa) * r, yb + (t + 1) * rise, Math.sin(aa) * r), q, new V3(s2, s2, s2));
+    bodies.setMatrixAt(k, m4); heads.setMatrixAt(k, m4); bodies.setColorAt(k, c.setHex(shirts[Math.random() * shirts.length | 0]).multiplyScalar(0.7 + Math.random() * 0.4)); heads.setColorAt(k, c.setHex(skins[Math.random() * skins.length | 0])); k++; }
+  bodies.count = heads.count = k; for (const m of [bodies, heads]) { m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
+  CROWD.n = k;
 }
 // concrete barriers on the berm + floodlight towers
 function buildProps() {
@@ -1833,6 +1869,10 @@ const FX = (() => {
   function dust(p, v, amt, size = 1) {
     for (let i = 0; i < amt; i++) emit({ p: p.clone().add(new V3((R() - 0.5) * 0.8, 0.1, (R() - 0.5) * 0.8)), v: v.clone().add(new V3((R() - 0.5) * 4, 1 + R() * 3, (R() - 0.5) * 4)), life: 1.8 + R() * 2.4, age: 0, size: (0.7 + R() * 0.9) * size, grow: 1.8 * size, col: DUST, a: 0.4, drag: 1.5, grav: -0.25, kind: 0 });
   }
+  function smoke(p, v, amt, heavy = 1) {
+    for (let i = 0; i < amt; i++) emit({ p: p.clone().add(new V3((R() - 0.5) * 0.6, 0.25, (R() - 0.5) * 0.6)), v: v.clone().multiplyScalar(0.3).add(new V3((R() - 0.5) * 1.5 + U.uWind.value.x * 0.15, 0.6 + R() * 1.2, (R() - 0.5) * 1.5 + U.uWind.value.y * 0.15)),
+      life: 3.5 + R() * 3, age: 0, size: (1.1 + R() * 0.8) * heavy, grow: 2.6 * heavy, col: [0.42, 0.34, 0.25], a: 0.26, drag: 0.9, grav: -0.18, kind: 0 });
+  }
   function roost(p, wf, n, side, speed) {
     const base = wf.clone().multiplyScalar(-(3 + speed * 0.35)).addScaledVector(n, 3.5 + R() * 3).addScaledVector(side, 2 + R() * 2);
     for (let i = 0; i < 3; i++) emit({ p: p.clone().addScaledVector(n, 0.2), v: base.clone().add(new V3((R() - 0.5) * 2.5, R() * 2, (R() - 0.5) * 2.5)), life: 0.7 + R() * 0.6, age: 0, size: 0.07 + R() * 0.12, grow: 0, col: DIRT, a: 0.95, drag: 0.6, grav: 9.8, kind: 1, ground: true });
@@ -1860,7 +1900,7 @@ const FX = (() => {
     }
     for (const n of ['position', 'aCol', 'aSize', 'aSeed', 'aKind']) geo.attributes[n].needsUpdate = true;
   }
-  return { init, dust, roost, splash, debris, update, clear() { parts = new Array(N); } };
+  return { init, dust, smoke, roost, splash, debris, update, clear() { parts = new Array(N); } };
 })();
 // ---------------- physics (fixed 120 Hz) ----------------
 function mkTruck(isPlayer) {
@@ -1941,6 +1981,7 @@ function physStep(dt) {
       if (!gc && !wetW) {
         stampTrack(wh.cp.x, wh.cp.z, dt * Fs / 9000);
         if ((Math.abs(vS) > 2.5 || (Math.abs(vL) > 7 && Math.random() < 0.5)) && Math.random() < 0.35) FX.dust(wh.cp, vp.clone().multiplyScalar(-0.15), 1, 1 + Math.abs(vS) * 0.1);
+        if (Math.abs(vS) > 4 && Math.random() < dt * (6 + Math.abs(vS) * 1.5)) FX.smoke(wh.cp, vp, 1, Math.min(1.6, 0.7 + Math.abs(vS) * 0.06));
         // rooster tails: two wings of dirt thrown back off the rear tyres under power
         if (!wh.front && CTRL.thr > 0.3 && Math.abs(vL) > 2.5 && Math.random() < 0.5) FX.roost(wh.cp, wf, n, ws.clone().multiplyScalar(wh.left ? -1 : 1), Math.abs(vL));
       }
@@ -2037,9 +2078,9 @@ function addTrick(name, pts, big) {
 }
 function bankCombo() { if (!TR.combo.length) return; const tot = Math.round(TR.comboPts * TR.mult); TR.score += tot; MS.comboMax = Math.max(MS.comboMax, tot); if (TR.combo.length > 1) trickPop(`COMBO x${TR.mult}`, tot, true); TR.combo = []; TR.comboPts = 0; TR.mult = 1; }
 function loseCombo(msg) { if (TR.combo.length) trickPop(msg, 0, false); TR.combo = []; TR.comboPts = 0; TR.mult = 1; }
-function onCrush(c) { if (!TK.isPlayer) { FX.debris(new V3(c.x, c.base + 1.2, c.z), 14); return; } MS.crush++; if (c.kind === 'bus') MS.bus++; AUD.crunch(c.kind === 'bus'); FX.debris(new V3(c.x, c.base + 1.2, c.z), 26); shake = Math.max(shake, 0.35); TR.stats.crush++; addTrick(c.kind === 'bus' ? 'BUS CRUSH' : 'CAR CRUSH', c.kind === 'bus' ? 900 : 250, c.kind === 'bus'); }
+function onCrush(c) { if (!TK.isPlayer) { FX.debris(new V3(c.x, c.base + 1.2, c.z), 14); return; } CROWD.hype(0.7); MS.crush++; if (c.kind === 'bus') MS.bus++; AUD.crunch(c.kind === 'bus'); FX.debris(new V3(c.x, c.base + 1.2, c.z), 26); shake = Math.max(shake, 0.35); TR.stats.crush++; addTrick(c.kind === 'bus' ? 'BUS CRUSH' : 'CAR CRUSH', c.kind === 'bus' ? 900 : 250, c.kind === 'bus'); }
 let lastLand = 0;
-function landingHit(v, p) { if (!TK.isPlayer) { if (Math.random() < 0.2) FX.dust(p, new V3(0, 0, 0), Math.min(16, v), 2); return; } const now = simT; if (now - lastLand < 0.25) return; lastLand = now; AUD.thud(Math.min(1, v / 14)); shake = Math.max(shake, Math.min(1, v / 16)); FX.dust(p, new V3(0, 0, 0), Math.min(30, v * 2), 2.2); }
+function landingHit(v, p) { if (TK.isPlayer && v > 6) CROWD.hype(Math.min(0.6, v / 25)); if (!TK.isPlayer) { if (Math.random() < 0.2) FX.dust(p, new V3(0, 0, 0), Math.min(16, v), 2); return; } const now = simT; if (now - lastLand < 0.25) return; lastLand = now; AUD.thud(Math.min(1, v / 14)); shake = Math.max(shake, Math.min(1, v / 16)); FX.dust(p, new V3(0, 0, 0), Math.min(30, v * 2), 2.2); }
 function trickUpdate(dt) {
   const up = toWorld(_d.set(0, 1, 0), new V3()), fw = toWorld(_d.set(0, 0, -1), new V3()), rt = toWorld(_d.set(1, 0, 0), new V3());
   const airborne = B.grounded === 0 && !B.bodyHit;
@@ -2737,6 +2778,7 @@ function render(dt) {
   curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   postU.uVol.value = dst.texture; postU.uInvViewProj.value.copy(curVP).invert(); postU.uPrevViewProj.value.copy(prevVP);
   postU.uBlurN.value = state === 'title' ? 0 : Q.blur; postU.uBlur.value = window.__CP_BLUR || clamp((1 / 60) / Math.max(dt, 1e-3), 0.3, 1.5) * 0.45;
+  CROWD.update(dt); postU.uCamP.value.copy(camera.position); postU.uFocus.value += (Math.max(4, camera.position.distanceTo(B.pos)) - postU.uFocus.value) * Math.min(1, dt * 6); postU.uDof.value = state === 'title' ? 0.6 : Q.blur > 0 ? 1 : 0;
   postU.uTime.value = simT; postU.uFlash.value = flash; postU.uSpeedFx.value = clamp(B.vel.length() / 30, 0, 1) * 0.5;
   renderer.setRenderTarget(null); renderer.render(postPass.s, fsCam); GT.end();
   prevVP.copy(curVP); frame++;
